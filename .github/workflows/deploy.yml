@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Normalize custom-domain URLs and AdSense tags
+        run: python3 scripts/prepare-site.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
