@@ -4,6 +4,7 @@
   <url><loc>https://harshaldeore412.github.io/toolnova/calculators/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/text-tools/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/image-tools/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/calculators/age-calculator/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/calculators/percentage-calculator/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/calculators/bmi-calculator/</loc></url>
@@ -32,4 +33,11 @@
   <url><loc>https://harshaldeore412.github.io/toolnova/image-tools/image-to-base64/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/image-tools/image-color-picker/</loc></url>
   <url><loc>https://harshaldeore412.github.io/toolnova/image-tools/image-dimensions-checker/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/json-formatter/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/json-validator/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/base64-encoder-decoder/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/url-encoder-decoder/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/html-formatter/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/css-minifier/</loc></url>
+  <url><loc>https://harshaldeore412.github.io/toolnova/developer-tools/javascript-minifier/</loc></url>
 </urlset>
