@@ -6,7 +6,7 @@ ToolNova brings calculators, text utilities, image tools, developer utilities, a
 
 ## Release plan
 
-The project is delivered in verified stages. Phase 1 (calculators) and Phase 2 (text tools) are implemented in the repository. Image, developer, and everyday tools remain planned until each tool is implemented and tested; we will not publish non-working placeholder tools as finished products.
+The project is delivered in verified stages. Phase 1 (calculators), Phase 2 (text tools) and Phase 3 (image tools) are implemented in the repository. Developer and everyday tools remain planned until each tool is implemented and tested; we will not publish non-working placeholder tools as finished products.
 
 ## Stack
 
@@ -28,6 +28,7 @@ Open http://localhost:8000.
 - `index.html` — homepage
 - `calculators/` — calculator category and individual pages
 - `text-tools/` — text-tool category and individual pages
+- `image-tools/` — image-tool category and individual pages
 - `assets/css/` — shared styles
 - `assets/js/` — shared scripts, calculator logic and text-tool logic
 - `tests/` — automated tests
@@ -35,7 +36,7 @@ Open http://localhost:8000.
 
 ## Privacy
 
-Calculations run in your browser. Avoid entering sensitive information on shared devices.
+Calculations, text processing and image processing run in your browser. Images are not uploaded to a ToolNova server. Avoid entering sensitive information on shared devices.
 
 ## Roadmap
 
