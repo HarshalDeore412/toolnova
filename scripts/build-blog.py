@@ -94,7 +94,7 @@ def main():
     blog_root = ROOT / "blog"
     blog_root.mkdir(exist_ok=True)
     all_cards = "".join(card(p) for p in POSTS)
-    category_links = "".join(f'<a class="blog-category-link" href="/blog/category/{slug}/">{escape(name)}</a>' for slug,(name,_) in CATEGORIES.items())
+    category_links = "".join(f'<a class="blog-category-link" href="/blog/category/{slug}/" data-filter="{slug}">{escape(name)}</a>' for slug,(name,_) in CATEGORIES.items())
     index_body = f'''<div class="breadcrumbs"><a href="/">Home</a> / Blog</div><p class="eyebrow">TOOLNOVA LEARNING CENTRE</p><h1 class="page-title">Practical guides for everyday digital tasks</h1><p class="lead">Step-by-step tutorials, clear examples and useful tips for PDFs, calculators, images and developer tools.</p><div class="blog-controls"><label for="blog-search">Search articles</label><input id="blog-search" type="search" placeholder="Search PDF, GST, JSON, image..." autocomplete="off"><div class="blog-categories"><a class="blog-category-link active" href="/blog/" data-filter="all">All guides</a>{category_links}</div></div><p id="blog-results-count" class="blog-results-count">{len(POSTS)} guides</p><div class="blog-grid" id="blog-grid">{all_cards}</div><p class="blog-empty" id="blog-empty" hidden>No guides match your search. Try another keyword or category.</p>'''
     (blog_root / "index.html").write_text(shell("ToolNova Blog — Free Online Tool Guides","Practical free guides for PDF tools, GST and EMI calculations, image editing and developer utilities.",index_body),encoding="utf-8")
     for slug,(name,description) in CATEGORIES.items():
