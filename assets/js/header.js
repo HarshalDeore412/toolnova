@@ -9,6 +9,7 @@
     { label: "Calculators", href: "/calculators/", key: "calculators" },
     { label: "Text Tools", href: "/text-tools/", key: "text-tools" },
     { label: "Image Tools", href: "/image-tools/", key: "image-tools" },
+    { label: "PDF Tools", href: "/pdf-tools/", key: "pdf-tools" },
     { label: "Developer", href: "/developer-tools/", key: "developer-tools" },
     { label: "Everyday", href: "/everyday-tools/", key: "everyday-tools" }
   ];
