@@ -2,6 +2,12 @@
   "use strict";
 
   var storageKey = "toolnova-theme";
+  if (!document.querySelector('script[src="/assets/js/header.js"]')) {
+    var headerScript = document.createElement("script");
+    headerScript.src = "/assets/js/header.js";
+    headerScript.async = false;
+    document.head.appendChild(headerScript);
+  }
   var root = document.documentElement;
   var saved = null;
   try { saved = localStorage.getItem(storageKey); } catch (_) {}
@@ -35,8 +41,8 @@
       try { localStorage.setItem(storageKey, next); } catch (_) {}
       applyTheme(next);
     });
-    var nav = header.querySelector("nav");
-    if (nav) header.insertBefore(button, nav.nextSibling);
+    var actions = header.querySelector(".header-actions");
+    if (actions) actions.appendChild(button);
     else header.appendChild(button);
     applyTheme(root.getAttribute("data-theme") || initial);
   }
