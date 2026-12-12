@@ -1,0 +1,15 @@
+"use strict";
+const assert = require("node:assert/strict");
+require("../assets/js/developer-tools.js");
+const dev = globalThis.ToolNovaDev;
+assert.equal(dev.tools.length, 7);
+assert.equal(dev.process("json-format", '{"a":1}'), '{\n  "a": 1\n}');
+assert.equal(dev.process("json-validate", '{"ok":true}'), "Valid JSON");
+assert.throws(() => dev.process("json-validate", "{bad}"), SyntaxError);
+const sample = "ToolNova ✓ café";
+assert.equal(dev.process("base64", dev.process("base64", sample, "encode"), "decode"), sample);
+assert.equal(dev.process("url", "hello world & ✓", "decode"), "hello world & ✓");
+assert.match(dev.process("html", "<main><p>Hello</p></main>"), /\n  <p>/);
+assert.equal(dev.process("css", "/*x*/ .a { color: red; }"), ".a{color:red}");
+assert.match(dev.process("js", "// comment\nconst x = 1;"), /const x = 1;/);
+console.log("Developer tools tests passed (7 tools).");
