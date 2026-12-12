@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+require('../assets/js/calculators.js');
+const run = globalThis.ToolNova.run;
+assert.match(run('percentage-calculator',{a:'200',b:'15'}),/30/);
+assert.match(run('discount-calculator',{price:'1000',discount:'20'}),/₹800/);
+assert.match(run('gst-calculator',{amount:'1000',rate:'18',mode:'exclusive'}),/₹180/);
+assert.match(run('loan-emi-calculator',{principal:'100000',rate:'12',years:'1'}),/Monthly EMI/);
+assert.match(run('simple-interest-calculator',{principal:'1000',rate:'10',years:'2'}),/₹200/);
+assert.match(run('compound-interest-calculator',{principal:'1000',rate:'10',years:'2',frequency:'1'}),/₹1,210/);
+assert.match(run('bmi-calculator',{height:'170',weight:'65'}),/BMI:/);
+assert.match(run('salary-calculator',{gross:'30000',pf:'1800',tax:'500',other:'200'}),/₹27,500/);
+assert.match(run('date-difference-calculator',{start:'2026-01-01',end:'2026-01-11'}),/10 days/);
+assert.match(run('age-calculator',{date:'2099-01-01'}),/valid date/);
+console.log('ToolNova calculator tests passed.');
