@@ -1,44 +1,216 @@
 #!/usr/bin/env python3
-"""Normalize ToolNova URLs and inject the AdSense verification tag."""
+"""Build SEO metadata, useful category copy, internal links and sitemap for ToolNova."""
 from pathlib import Path
+from html import escape
+import json
 import re
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+DOMAIN = "https://toolnova.click"
 OLD = "https://harshaldeore412.github.io/toolnova"
-NEW = "https://toolnova.click"
-ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6654729011337755" crossorigin="anonymous"></script>'
+PUBLISHER = "ca-pub-6654729011337755"
+ADSENSE = f'<script async src="https://pagead.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUBLISHER}" crossorigin="anonymous"></script>'
+LOADER = '<script defer src="/assets/js/adsense.js"></script>'
+CATEGORIES = {
+    "calculators": {
+        "heading": "Free calculators for everyday decisions",
+        "copy": "Use online calculators to work out percentages, discounts, age, BMI, dates, interest and monthly loan payments. For India-focused calculations, the GST calculator helps estimate tax-inclusive or tax-exclusive amounts, while the salary calculator provides an estimate based on the inputs you enter. Check assumptions and applicable rules before using a result for a financial decision.",
+        "links": [("GST Calculator", "gst-calculator"), ("Loan EMI Calculator", "loan-emi-calculator"), ("Percentage Calculator", "percentage-calculator"), ("Salary Calculator", "salary-calculator")]
+    },
+    "text-tools": {
+        "heading": "Free text tools for writing and editing",
+        "copy": "Clean up text, count words and characters, convert letter case, compare two versions, remove duplicate lines and create URL-friendly slugs. These browser-based utilities are useful when preparing articles, website copy, documents, social posts or developer content. Review the output before publishing, especially when formatting or comparing multilingual text.",
+        "links": [("Word Counter", "word-counter"), ("Character Counter", "character-counter"), ("Case Converter", "case-converter"), ("Text Diff Checker", "text-diff-checker")]
+    },
+    "image-tools": {
+        "heading": "Free online image tools for common file tasks",
+        "copy": "Resize images to specific dimensions, compress supported image formats, crop a picture, convert JPG to PNG or PNG to JPG, inspect image dimensions, pick pixel colours and create Base64 image data. Processing takes place in your browser for these tools. Keep an original copy of important images and check the downloaded file before using it.",
+        "links": [("Image Resizer", "image-resizer"), ("Image Compressor", "image-compressor"), ("JPG to PNG Converter", "jpg-to-png"), ("PNG to JPG Converter", "png-to-jpg")]
+    },
+    "pdf-tools": {
+        "heading": "Free PDF tools to manage documents in your browser",
+        "copy": "Merge PDF files, split a document into smaller files, extract selected pages, rotate or reorder pages, add a text watermark, convert PDF pages to JPG or PNG, and combine images into a PDF. ToolNova processes PDF files on your device using browser libraries; files are not uploaded to ToolNova. The PDF compressor rebuilds pages as images, so selectable text, forms, links and vector details may not be preserved.",
+        "links": [("Merge PDF", "pdf-merger"), ("Compress PDF", "pdf-compressor"), ("Split PDF", "pdf-splitter"), ("PDF to JPG / PNG", "pdf-to-images")]
+    },
+    "developer-tools": {
+        "heading": "Free browser-based developer utilities",
+        "copy": "Format and validate JSON, encode or decode Base64 and URL components, format HTML, and reduce CSS or JavaScript whitespace with lightweight minifiers. These tools are intended for quick development tasks and inspection. Always review generated or minified code and run your own tests before using it in production.",
+        "links": [("JSON Formatter", "json-formatter"), ("JSON Validator", "json-validator"), ("Base64 Encoder / Decoder", "base64-encoder-decoder"), ("URL Encoder / Decoder", "url-encoder-decoder")]
+    },
+    "everyday-tools": {
+        "heading": "Free online utilities for everyday tasks",
+        "copy": "Create QR codes, generate random passwords, convert common measurement units, compare times across time zones and run a countdown timer. These small utilities are designed for quick tasks without an account. For passwords, use a unique value for each service and store it in a trusted password manager.",
+        "links": [("QR Code Generator", "qr-code-generator"), ("Password Generator", "password-generator"), ("Unit Converter", "unit-converter"), ("Time Zone Converter", "time-zone-converter")]
+    }
+}
 
-# Match AdSense loader tags already present, regardless of attribute order/spacing.
-adsense_tag = re.compile(
-    r"""<script\b[^>]*src=["']https://pagead\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*>\s*</script>""",
-    re.IGNORECASE | re.DOTALL,
-)
-head_close = re.compile(r"</head\s*>", re.IGNORECASE)
+def text_of(pattern, source, default=""):
+    match = re.search(pattern, source, re.I | re.S)
+    return re.sub(r"<[^>]+>", "", match.group(1)).strip() if match else default
+
+def page_url(path):
+    rel = path.relative_to(ROOT).as_posix()
+    if rel == "index.html":
+        return DOMAIN + "/"
+    if rel.endswith("/index.html"):
+        return DOMAIN + "/" + rel[:-10]
+    return DOMAIN + "/" + rel
+
+def inject_before_main_end(source, html):
+    return re.sub(r"</main\s*>", html + "\n</main>", source, count=1, flags=re.I)
+
+def seo_links_block(category, current_path):
+    folder = ROOT / category
+    links = []
+    if not folder.exists():
+        return ""
+    for candidate in sorted(folder.glob("*/index.html")):
+        if candidate == current_path:
+            continue
+        sibling_title = text_of(r"<h1[^>]*>(.*?)</h1>", candidate.read_text(encoding="utf-8"), candidate.parent.name.replace("-", " ").title())
+        rel = Path(__import__("os").path.relpath(candidate.parent, current_path.parent)).as_posix()
+        links.append((sibling_title, rel.rstrip("/") + "/"))
+    if not links:
+        return ""
+    links = links[:7]
+    items = "".join(f'<li><a href="{escape(url, quote=True)}">{escape(label)}</a></li>' for label, url in links)
+    return (f'<section class="content-block seo-support" aria-label="Related {escape(category)} tools">'
+            f'<h2>Related free {escape(category.replace("-", " "))} tools</h2>'
+            f'<p>Explore other ToolNova utilities in this category:</p><ul class="seo-related-links">{items}</ul></section>')
+
+def category_block(category):
+    data = CATEGORIES[category]
+    items = "".join(f'<li><a href="{slug}/">{escape(label)}</a></li>' for label, slug in data["links"])
+    return (f'<section class="content-block seo-support"><h2>{escape(data["heading"])}</h2>'
+            f'<p>{escape(data["copy"])}</p><h3>Popular {escape(category.replace("-", " "))}</h3>'
+            f'<ul class="seo-related-links">{items}</ul></section>')
+
+def add_meta(source, name, content, attr="name"):
+    pattern = re.compile(rf'<meta\s+[^>]*{attr}=["\']{re.escape(name)}["\'][^>]*>', re.I)
+    tag = f'<meta {attr}="{escape(name, quote=True)}" content="{escape(content, quote=True)}">'
+    if pattern.search(source):
+        return pattern.sub(tag, source, count=1)
+    return re.sub(r"</head\s*>", tag + "\n</head>", source, count=1, flags=re.I)
+
+def build_schema(source, url, title, description, heading):
+    crumbs = []
+    crumb_match = re.search(r'<div[^>]*class=["\'][^"\']*breadcrumbs[^"\']*["\'][^>]*>(.*?)</div>', source, re.I | re.S)
+    if crumb_match:
+        for href, label in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
+            clean = re.sub(r"<[^>]+>", "", label).strip()
+            if clean:
+                abs_url = href if href.startswith("http") else (DOMAIN + (href if href.startswith("/") else "/" + href))
+                crumbs.append({"name": clean, "item": abs_url})
+        last = re.sub(r"<[^>]+>", "", crumb_match.group(1)).split("/")[-1].strip()
+        if last:
+            crumbs.append({"name": last, "item": url})
+    if not crumbs:
+        crumbs = [{"name": "Home", "item": DOMAIN + "/"}, {"name": heading or title, "item": url}]
+    schema = [{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": title,
+        "description": description,
+        "url": url,
+        "isPartOf": {"@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"}
+    }, {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x["name"], "item": x["item"]} for i, x in enumerate(crumbs)]
+    }]
+    if url == DOMAIN + "/":
+        schema.append({"@context": "https://schema.org", "@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"})
+    return '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False, separators=(",", ":")) + '</script>'
+
+html_files = sorted(ROOT.rglob("*.html"))
 html_count = 0
-
-for path in ROOT.rglob("*"):
-    if not path.is_file() or path.suffix.lower() not in {".html", ".xml", ".txt"}:
-        continue
+for path in html_files:
     if ".git" in path.parts or "node_modules" in path.parts:
         continue
-    try:
-        source = path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        continue
+    source = path.read_text(encoding="utf-8")
+    updated = source.replace(OLD, DOMAIN).replace("/toolnova/assets/js/adsense.js", "/assets/js/adsense.js")
 
-    updated = source.replace(OLD, NEW)
-    updated = updated.replace("/toolnova/assets/js/adsense.js", "/assets/js/adsense.js")
-    if path.suffix.lower() == ".html":
-        updated = adsense_tag.sub("", updated)
-        if not re.search(r"<head\b", updated, re.IGNORECASE):
-            raise SystemExit(f"HTML page has no <head>: {path}")
-        updated, count = head_close.subn(ADSENSE + "\n</head>", updated, count=1)
-        if count != 1:
-            raise SystemExit(f"HTML page has no closing </head>: {path}")
-        html_count += 1
+    # Correct stale factual copy found during the site-wide content audit.
+    updated = updated.replace("40 tools across five categories", "48 tools across six categories")
+    updated = updated.replace("calculators, text tools, image tools, developer tools and everyday utilities", "calculators, text tools, image tools, PDF tools, developer tools and everyday utilities")
+
+    title = text_of(r"<title[^>]*>(.*?)</title>", updated, "ToolNova — Free Online Tools")
+    description = text_of(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', updated)
+    heading = text_of(r"<h1[^>]*>(.*?)</h1>", updated, title)
+    url = page_url(path)
+
+    # Keep one canonical URL per page and complete social preview metadata.
+    canonical_tag = f'<link rel="canonical" href="{escape(url, quote=True)}">'
+    if re.search(r'<link\s+rel=["\']canonical["\'][^>]*>', updated, re.I):
+        updated = re.sub(r'<link\s+rel=["\']canonical["\'][^>]*>', canonical_tag, updated, count=1, flags=re.I)
+    else:
+        updated = re.sub(r"</head\s*>", canonical_tag + "\n</head>", updated, count=1, flags=re.I)
+    updated = add_meta(updated, "og:type", "website", "property")
+    updated = add_meta(updated, "og:site_name", "ToolNova", "property")
+    updated = add_meta(updated, "og:title", title, "property")
+    updated = add_meta(updated, "og:description", description, "property")
+    updated = add_meta(updated, "og:url", url, "property")
+    updated = add_meta(updated, "twitter:card", "summary")
+    updated = add_meta(updated, "twitter:title", title)
+    updated = add_meta(updated, "twitter:description", description)
+    updated = add_meta(updated, "theme-color", "#ffffff")
+
+    # Add a stable site-wide navigation/theme loader reference on every page.
+    if not re.search(r'<script[^>]+src=["\']/assets/js/adsense\.js["\']', updated, re.I):
+        updated = re.sub(r"</head\s*>", LOADER + "\n</head>", updated, count=1, flags=re.I)
+
+    # Add useful, static text and contextual internal links to category pages.
+    rel = path.relative_to(ROOT).as_posix()
+    if rel == "index.html":
+        if 'class="seo-support seo-home"' not in updated:
+            home = ('<section class="content-block seo-support seo-home"><h2>Free online tools for PDF, images, text and calculations</h2>'
+                    '<p>ToolNova brings together free online PDF tools, calculators, image converters, text utilities and developer tools in one place. Merge or split PDF files, resize images, count words, calculate GST or loan EMI, format JSON and create QR codes. Most tools work directly in your browser without an account.</p>'
+                    '<ul class="seo-related-links"><li><a href="/pdf-tools/">Free PDF tools</a></li><li><a href="/calculators/">Online calculators</a></li><li><a href="/image-tools/">Image tools</a></li><li><a href="/text-tools/">Text tools</a></li><li><a href="/developer-tools/">Developer tools</a></li><li><a href="/everyday-tools/">Everyday tools</a></li></ul></section>')
+            updated = inject_before_main_end(updated, home)
+    elif path.parent.name in CATEGORIES and path.name == "index.html":
+        if 'class="content-block seo-support"' not in updated:
+            updated = inject_before_main_end(updated, category_block(path.parent.name))
+    elif len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
+        block = seo_links_block(path.parent.parent.name, path)
+        if block and 'class="content-block seo-support"' not in updated:
+            updated = inject_before_main_end(updated, block)
+
+    # Add machine-readable page and breadcrumb context, replacing any old generated copy.
+    updated = re.sub(r'<script type=["\']application/ld\+json["\'][^>]*>.*?</script>', "", updated, flags=re.I | re.S)
+    schema = build_schema(updated, url, title, description, heading)
+    updated = re.sub(r"</head\s*>", schema + "\n</head>", updated, count=1, flags=re.I)
+
+    # Deduplicate and place the AdSense verification snippet in the document head.
+    updated = re.sub(r'<script\b[^>]*src=["\']https://pagead\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*>\s*</script>', "", updated, flags=re.I | re.S)
+    updated = re.sub(r"</head\s*>", ADSENSE + "\n</head>", updated, count=1, flags=re.I)
 
     if updated != source:
         path.write_text(updated, encoding="utf-8")
-        print(f"Normalized {path.relative_to(ROOT)}")
+    html_count += 1
 
-print(f"AdSense verification tag inserted into {html_count} HTML pages.")
+# Generate sitemap from the actual published HTML files to prevent missing pages.
+urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+for path in html_files:
+    if ".git" in path.parts or "node_modules" in path.parts:
+        continue
+    loc = ET.SubElement(urlset, "url")
+    ET.SubElement(loc, "loc").text = page_url(path)
+ET.indent(urlset, space="  ")
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(urlset, encoding="unicode") + "\n", encoding="utf-8")
+
+css_path = ROOT / "assets/css/style.css"
+css = css_path.read_text(encoding="utf-8")
+css_add = """
+/* SEO content and contextual navigation */
+.seo-support{margin:34px 0 18px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
+.seo-support h2{margin-top:0}.seo-support h3{margin:18px 0 8px;font-size:16px}
+.seo-support p{max-width:900px;line-height:1.75;color:var(--muted)}
+.seo-related-links{display:flex;flex-wrap:wrap;gap:9px 18px;margin:12px 0 0;padding-left:20px}
+.seo-related-links li{padding:2px 0}.seo-related-links a{color:var(--purple);font-weight:700}
+html[data-theme="dark"] .seo-support{background:var(--surface);border-color:var(--line)}
+"""
+if "/* SEO content and contextual navigation */" not in css:
+    css_path.write_text(css + "\n" + css_add, encoding="utf-8")
+
+print(f"SEO build complete: {html_count} HTML pages processed; canonical/social metadata, structured data, contextual links and sitemap generated.")
