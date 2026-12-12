@@ -5,6 +5,7 @@ from html import escape
 import json
 import re
 import xml.etree.ElementTree as ET
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://toolnova.click"
@@ -100,7 +101,7 @@ def build_schema(source, url, title, description, heading):
         for href, label in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
             clean = re.sub(r"<[^>]+>", "", label).strip()
             if clean:
-                abs_url = href if href.startswith("http") else (DOMAIN + (href if href.startswith("/") else "/" + href))
+                abs_url = urljoin(url, href)
                 crumbs.append({"name": clean, "item": abs_url})
         last = re.sub(r"<[^>]+>", "", crumb_match.group(1)).split("/")[-1].strip()
         if last:
