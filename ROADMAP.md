@@ -1,0 +1,28 @@
+# ToolNova roadmap
+
+## Release principles
+- A tool gets its own indexable URL only when it works and has been tested.
+- Each page needs a unique title, description, H1, instructions, examples, FAQs and related-tool links.
+- Prefer local browser processing for privacy and low infrastructure cost.
+- Validate mobile layout, keyboard access, error states and calculations before release.
+
+## Phase 1 — Calculators
+Age, Percentage, BMI, Discount, GST, Loan EMI, Simple Interest, Compound Interest, Date Difference and Salary calculators.
+
+## Phase 2 — Text tools
+Word Counter, Character Counter, Case Converter, Remove Extra Spaces, Text Reverser, Duplicate Line Remover, Lorem Ipsum Generator, Text to Slug Converter, Reading Time Calculator and Text Diff Checker.
+
+## Phase 3 — Image tools
+Image Resizer, Image Compressor, JPG to PNG, PNG to JPG, Image Cropper, Image to Base64, Image Color Picker and Image Dimensions Checker.
+
+## Phase 4 — Developer tools
+JSON Formatter, JSON Validator, Base64 Encoder/Decoder, URL Encoder/Decoder, HTML Formatter, CSS Minifier and JavaScript Minifier.
+
+## Phase 5 — Everyday tools
+QR Code Generator, Password Generator, Unit Converter, Time Zone Converter and Countdown Timer.
+
+## Automation and growth
+- GitHub Actions: run automated checks on pull requests and deploy approved changes.
+- SEO: sitemap, robots.txt, canonical URLs, structured data and internal linking.
+- Google Search Console: monitor indexing, impressions, clicks and queries.
+- AdSense: apply only after the site has substantial original content and complies with current publisher policies.
