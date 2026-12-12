@@ -97,3 +97,25 @@ Avoid making every page target the same broad phrase. Each tool page should own 
 - Keep every feature claim accurate. In particular, the PDF compressor rasterizes pages and can remove selectable text, forms, links and vector details.
 - Do not repeat exact-match keywords unnaturally or create near-duplicate doorway pages.
 - Keep ads away from the tool controls and main content; ads should not interrupt task completion.
+
+
+## PDF blog article targets added — 13 December 2026
+
+These are supporting informational queries. The corresponding tool pages remain the primary targets for direct tool-intent searches.
+
+| Article URL | Primary informational query | Supporting queries |
+|---|---|---|
+| /blog/convert-pdf-to-jpg-or-png/ | how to convert PDF to JPG | convert PDF pages to images, PDF to PNG, PDF page to picture |
+| /blog/convert-jpg-images-to-one-pdf/ | how to convert JPG to PDF | combine images into one PDF, multiple pictures to PDF, PNG images to PDF |
+| /blog/how-to-rotate-and-reorder-pdf-pages/ | how to rotate and reorder PDF pages | rearrange PDF pages, change PDF page order, rotate one PDF page |
+| /blog/how-to-add-a-watermark-to-a-pdf/ | how to add a watermark to a PDF | text watermark PDF, add draft watermark, watermark PDF online |
+| /blog/how-to-extract-pages-from-a-pdf/ | how to extract pages from a PDF | save selected PDF pages, extract PDF page range, separate pages from PDF |
+
+### Measurement and iteration
+
+- In Search Console, inspect each article URL's queries after it has accumulated impressions.
+- Compare impressions, clicks, CTR and average position by query and page; do not judge a new article after only a few days.
+- If a page gets impressions but weak CTR, test a more specific title and description that accurately match the query.
+- If users land on an article but do not continue to a tool, improve the placement and clarity of the relevant tool link.
+- Do not create near-duplicate articles for small wording variations such as "PDF to JPG" and "convert PDF to JPG online"; consolidate overlapping intent into one useful page.
+- Keyword demand and competition must be validated using the site's own Search Console data and an up-to-date keyword research source. These targets are not measured volume estimates.
