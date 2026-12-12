@@ -2,16 +2,17 @@
 
 **Free online tools that are simple, fast, and accessible.**
 
-ToolNova brings 40 free browser-first tools together across calculators, text, images, developer utilities and everyday tasks.
+ToolNova brings 48 free browser-first tools together across calculators, text, images, PDF management, developer utilities and everyday tasks.
 
 ## Release status
 
-All five planned phases are implemented:
+Six categories are available:
 - Phase 1: 10 calculators
 - Phase 2: 10 text tools
 - Phase 3: 8 image tools
 - Phase 4: 7 developer tools
 - Phase 5: 5 everyday tools
+- PDF tools: 8 PDF management and conversion tools
 
 ## Stack
 
