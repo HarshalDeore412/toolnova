@@ -9,7 +9,7 @@ const tools=[
 const units={
 length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,yd:.9144,ft:.3048,in:.0254},
 weight:{kg:1,g:.001,mg:.000001,lb:.45359237,oz:.028349523125,ton:1000},
-volume:{l:1,ml:.001,m3:1000,gal:3.785411784,qt:.946352946, cup:.2365882365},
+volume:{l:1,ml:.001,m3:1000,gal:3.785411784,qt:.946352946,cup:.2365882365},
 area:{m2:1,km2:1e6,cm2:.0001,ft2:.09290304,acre:4046.8564224},
 speed:{mps:1,kph:1/3.6,mph:.44704,kn: .514444}
 };
@@ -21,7 +21,7 @@ return n*units[category][from]/units[category][to];
 }
 function generatePassword(length,options){
 const sets=[];if(options.lower)sets.push("abcdefghijklmnopqrstuvwxyz");if(options.upper)sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");if(options.numbers)sets.push("0123456789");if(options.symbols)sets.push("!@#$%^&*()-_=+[]{};:,.?");if(!sets.length)throw Error("Select at least one character type.");
-const all=sets.join("");const size=Math.max(1,Math.min(128,Math.floor(Number(length)||16)));const bytes=new Uint32Array(size+sets.length);crypto.getRandomValues(bytes);const chars=sets.map(s=>s[bytes[sets.indexOf(s)]%s.length]);for(let i=sets.length;i<size;i++)chars.push(all[bytes[i]%all.length]);for(let i=chars.length-1;i>0;i--){const j=bytes[i+sets.length]% (i+1);const t=chars[i];chars[i]=chars[j];chars[j]=t;}return chars.slice(0,size).join("");
+const all=sets.join("");const size=Math.max(1,Math.min(128,Math.floor(Number(length)||16)));const bytes=new Uint32Array(size+sets.length*2);crypto.getRandomValues(bytes);const chars=sets.map(s=>s[bytes[sets.indexOf(s)]%s.length]);for(let i=sets.length;i<size;i++)chars.push(all[bytes[i]%all.length]);for(let i=chars.length-1;i>0;i--){const j=bytes[i+sets.length]% (i+1);const t=chars[i];chars[i]=chars[j];chars[j]=t;}return chars.slice(0,size).join("");
 }
 function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":");}
 const api={tools,convertUnit,generatePassword,formatTime,units};if(typeof globalThis!=="undefined")globalThis.ToolNovaEveryday=api;if(typeof document==="undefined")return;
