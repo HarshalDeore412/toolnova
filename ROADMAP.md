@@ -9,7 +9,7 @@
 ## Phase 1 — Calculators
 Age, Percentage, BMI, Discount, GST, Loan EMI, Simple Interest, Compound Interest, Date Difference and Salary calculators.
 
-## Phase 2 — Text tools <badge>Completed in code</badge>
+## Phase 2 — Text tools — implemented
 Word Counter, Character Counter, Case Converter, Remove Extra Spaces, Text Reverser, Duplicate Line Remover, Lorem Ipsum Generator, Text to Slug Converter, Reading Time Calculator and Text Diff Checker.
 
 ## Phase 3 — Image tools (next)
