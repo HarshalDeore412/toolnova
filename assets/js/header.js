@@ -25,8 +25,8 @@
         var current = item.key === active || (item.key !== "home" && path.indexOf(item.href.replace(/\/$/, "") + "/") === 0);
         return '<a href="' + item.href + '"' + (current ? ' class="active" aria-current="page"' : "") + '>' + item.label + '</a>';
       }).join("") +
-      '<a class="nav-secondary" href="/about/">About</a>' +
-      '<a class="nav-secondary" href="/contact/">Contact</a>' +
+      '<a href="/about/"' + (active === "about" ? ' class="nav-secondary active" aria-current="page"' : ' class="nav-secondary"') + '>About</a>' +
+      '<a href="/contact/"' + (active === "contact" ? ' class="nav-secondary active" aria-current="page"' : ' class="nav-secondary"') + ' >Contact</a>' +
     '</nav><div class="header-actions"></div>';
 
   var toggle = header.querySelector(".mobile-nav-toggle");
