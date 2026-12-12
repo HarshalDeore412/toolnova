@@ -2,16 +2,21 @@
 
 **Free online tools that are simple, fast, and accessible.**
 
-ToolNova brings calculators, text utilities, image tools, developer utilities, and everyday tools together in one clean website.
+ToolNova brings 40 free browser-first tools together across calculators, text, images, developer utilities and everyday tasks.
 
-## Release plan
+## Release status
 
-The project is delivered in verified stages. Phases 1–4 are implemented: calculators, text tools, image tools and developer tools. Phase 5 everyday tools remains planned until each tool is implemented and tested.
+All five planned phases are implemented:
+- Phase 1: 10 calculators
+- Phase 2: 10 text tools
+- Phase 3: 8 image tools
+- Phase 4: 7 developer tools
+- Phase 5: 5 everyday tools
 
 ## Stack
 
 - Semantic HTML, responsive CSS, vanilla JavaScript
-- Browser-first processing for privacy and low operating cost
+- Browser-first processing for privacy and low infrastructure cost
 - Static hosting compatible with GitHub Pages
 - GitHub Actions for automated checks and deployment
 
@@ -26,18 +31,20 @@ Open http://localhost:8000.
 ## Project structure
 
 - `index.html` — homepage
-- `calculators/` — calculator category and individual pages
-- `text-tools/` — text-tool category and individual pages
-- `image-tools/` — image-tool category and individual pages\n- `developer-tools/` — developer-tool category and individual pages
+- `calculators/` — 10 calculator pages
+- `text-tools/` — 10 text-tool pages
+- `image-tools/` — 8 image-tool pages
+- `developer-tools/` — 7 developer-tool pages
+- `everyday-tools/` — 5 everyday-tool pages
 - `assets/css/` — shared styles
-- `assets/js/` — shared scripts, calculator, text, image and developer-tool logic
+- `assets/js/` — shared browser-side tool engines
 - `tests/` — automated tests
 - `.github/workflows/` — CI and deployment
 
 ## Privacy
 
-Calculations, text processing and image processing run in your browser. Images are not uploaded to a ToolNova server. Avoid entering sensitive information on shared devices.
+Most processing runs locally in your browser. The QR Code Generator loads its QR rendering library from jsDelivr; the QR content itself is processed in the browser and is not sent to ToolNova. Time-zone conversion uses the browser's built-in time-zone database. Avoid entering sensitive information on shared devices.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). MIT licensed; see [LICENSE](LICENSE).
+All five planned phases are complete. See [ROADMAP.md](ROADMAP.md). MIT licensed; see [LICENSE](LICENSE).
