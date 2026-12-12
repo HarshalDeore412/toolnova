@@ -4,6 +4,8 @@ from pathlib import Path
 from html import escape
 import json
 import re
+import sys
+import subprocess
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
 
@@ -122,7 +124,13 @@ def build_schema(source, url, title, description, heading):
     }]
     if url == DOMAIN + "/":
         schema.append({"@context": "https://schema.org", "@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"})
+    if url.startswith(DOMAIN + "/blog/") and "/blog/category/" not in url:
+        published = re.search(r"blog-byline[^>]*>.*?(20[0-9]{2}-[0-9]{2}-[0-9]{2})", source, re.I | re.S)
+        date_value = published.group(1) if published else "2026-12-13"
+        schema.append({"@context": "https://schema.org", "@type": "BlogPosting", "headline": heading or title, "description": description, "datePublished": date_value, "dateModified": date_value, "author": {"@type": "Organization", "name": "ToolNova Editorial Team"}, "publisher": {"@type": "Organization", "name": "ToolNova"}, "mainEntityOfPage": {"@type": "WebPage", "@id": url}, "articleSection": "ToolNova Guides"})
     return '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False, separators=(",", ":")) + '</script>'
+
+subprocess.run([sys.executable, str(ROOT / "scripts" / "build-blog.py")], check=True)
 
 html_files = sorted(ROOT.rglob("*.html"))
 html_count = 0
@@ -183,7 +191,7 @@ for path in html_files:
         '<p>Free online tools for PDF documents, calculations, images, text and development.</p>'
         '<nav class="footer-navigation" aria-label="Footer navigation">'
         '<a href="/">Home</a><a href="/calculators/">Calculators</a><a href="/text-tools/">Text Tools</a>'
-        '<a href="/image-tools/">Image Tools</a><a href="/pdf-tools/">PDF Tools</a>'
+        '<a href="/image-tools/">Image Tools</a><a href="/pdf-tools/">PDF Tools</a><a href="/blog/">Blog</a>'
         '<a href="/developer-tools/">Developer Tools</a><a href="/everyday-tools/">Everyday Tools</a>'
         '<a href="/about/">About</a><a href="/contact/">Contact</a>'
         '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a>'
