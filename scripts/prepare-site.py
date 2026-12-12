@@ -124,7 +124,7 @@ def build_schema(source, url, title, description, heading):
     }]
     if url == DOMAIN + "/":
         schema.append({"@context": "https://schema.org", "@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"})
-    if url.startswith(DOMAIN + "/blog/") and "/blog/category/" not in url:
+    if url.startswith(DOMAIN + "/blog/") and url != DOMAIN + "/blog/" and "/blog/category/" not in url:
         published = re.search(r"blog-byline[^>]*>.*?(20[0-9]{2}-[0-9]{2}-[0-9]{2})", source, re.I | re.S)
         date_value = published.group(1) if published else "2026-12-13"
         schema.append({"@context": "https://schema.org", "@type": "BlogPosting", "headline": heading or title, "description": description, "datePublished": date_value, "dateModified": date_value, "author": {"@type": "Organization", "name": "ToolNova Editorial Team"}, "publisher": {"@type": "Organization", "name": "ToolNova"}, "mainEntityOfPage": {"@type": "WebPage", "@id": url}, "articleSection": "ToolNova Guides"})
