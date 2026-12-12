@@ -189,8 +189,8 @@ for path in html_files:
         '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a>'
         '</nav><small>© 2026 ToolNova. All rights reserved.</small></footer>'
     )
-    if re.search(r"<footer\\b[^>]*>.*?</footer>", updated, re.I | re.S):
-        updated = re.sub(r"<footer\\b[^>]*>.*?</footer>", standard_footer, updated, count=1, flags=re.I | re.S)
+    if re.search(r"<footer\b[^>]*>.*?</footer>", updated, re.I | re.S):
+        updated = re.sub(r"<footer\b[^>]*>.*?</footer>", standard_footer, updated, count=1, flags=re.I | re.S)
 
     # Add machine-readable page and breadcrumb context, replacing any old generated copy.
     updated = re.sub(r'<script type=["\']application/ld\+json["\'][^>]*>.*?</script>', "", updated, flags=re.I | re.S)
