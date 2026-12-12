@@ -6,6 +6,7 @@
     var headerScript = document.createElement("script");
     headerScript.src = "/assets/js/header.js";
     headerScript.async = false;
+    headerScript.onload = mountToggle;
     document.head.appendChild(headerScript);
   }
   var root = document.documentElement;
@@ -47,11 +48,7 @@
     applyTheme(root.getAttribute("data-theme") || initial);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountToggle, { once: true });
-  } else {
-    mountToggle();
-  }
+  if (document.querySelector('.site-header[data-unified-header="true"]')) mountToggle();
 
   if (window.matchMedia) {
     var preference = window.matchMedia("(prefers-color-scheme: dark)");
