@@ -177,6 +177,21 @@ for path in html_files:
         if block and 'class="content-block seo-support"' not in updated:
             updated = inject_before_main_end(updated, block)
 
+    # Use the same footer navigation and site identity on every published page.
+    standard_footer = (
+        '<footer class="site-footer"><a class="brand" href="/"><span class="brand-mark">T</span><span>ToolNova</span></a>'
+        '<p>Free online tools for PDF documents, calculations, images, text and development.</p>'
+        '<nav class="footer-navigation" aria-label="Footer navigation">'
+        '<a href="/">Home</a><a href="/calculators/">Calculators</a><a href="/text-tools/">Text Tools</a>'
+        '<a href="/image-tools/">Image Tools</a><a href="/pdf-tools/">PDF Tools</a>'
+        '<a href="/developer-tools/">Developer Tools</a><a href="/everyday-tools/">Everyday Tools</a>'
+        '<a href="/about/">About</a><a href="/contact/">Contact</a>'
+        '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a>'
+        '</nav><small>© 2026 ToolNova. All rights reserved.</small></footer>'
+    )
+    if re.search(r"<footer\\b[^>]*>.*?</footer>", updated, re.I | re.S):
+        updated = re.sub(r"<footer\\b[^>]*>.*?</footer>", standard_footer, updated, count=1, flags=re.I | re.S)
+
     # Add machine-readable page and breadcrumb context, replacing any old generated copy.
     updated = re.sub(r'<script type=["\']application/ld\+json["\'][^>]*>.*?</script>', "", updated, flags=re.I | re.S)
     schema = build_schema(updated, url, title, description, heading)
