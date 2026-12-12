@@ -1,10 +1,10 @@
 {
   "name": "toolnova",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Free browser-first online tools",
   "scripts": {
-    "test": "node tests/calculators.test.js && node tests/text-tools.test.js"
+    "test": "node tests/calculators.test.js && node tests/text-tools.test.js && node tests/image-tools.test.js"
   },
   "engines": {
     "node": ">=20"
