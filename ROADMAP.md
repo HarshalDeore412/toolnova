@@ -15,13 +15,13 @@ Word Counter, Character Counter, Case Converter, Remove Extra Spaces, Text Rever
 ## Phase 3 — Image tools — implemented
 Image Resizer, Image Compressor, JPG to PNG, PNG to JPG, Image Cropper, Image to Base64, Image Color Picker and Image Dimensions Checker.
 
-## Phase 4 — Developer tools (next)
+## Phase 4 — Developer tools — implemented
 JSON Formatter, JSON Validator, Base64 Encoder/Decoder, URL Encoder/Decoder, HTML Formatter, CSS Minifier and JavaScript Minifier.
 
-## Phase 5 — Everyday tools
+## Phase 5 — Everyday tools (next)
 QR Code Generator, Password Generator, Unit Converter, Time Zone Converter and Countdown Timer.
 
-## Phase 3 implementation notes
+## Phase 4 implementation notes\n- Added seven developer-tool pages and a shared browser-side processing module.\n- Added JSON formatting and validation, UTF-8 Base64 conversion, URL component encoding/decoding, HTML formatting, and lightweight CSS/JavaScript minification.\n- Added automated tests and updated homepage, navigation, documentation and sitemap.\n- JavaScript minification is intentionally conservative and is not a parser-based production minifier.\n\n## Phase 3 implementation notes
 - Added eight individual image-tool pages and a shared browser-side image processing module.
 - Added image resizing, compression, format conversion, cropping, Base64 conversion, pixel color reading and dimension inspection.
 - Added automated module tests and updated the homepage, navigation and XML sitemap.
