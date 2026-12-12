@@ -1,0 +1,99 @@
+# ToolNova SEO Keyword & Content Plan
+
+Last updated: 13 December 2026
+
+## Research note
+
+This is an intent-led keyword map based on the actual tools available on ToolNova and the language people use when looking for a tool. It is **not** a report of measured monthly search volume, CPC, or keyword difficulty. No paid keyword database or verified Google Search Console query export was available for this review. Do not treat the phrases below as volume-ranked terms. Validate them in Google Search Console and Google's Keyword Planner after the site has impressions.
+
+## Site-wide positioning
+
+**Core positioning:** Free online tools that work directly in the browser for PDF tasks, calculators, image editing, text utilities, developer formatting and everyday conversions.
+
+**Primary homepage theme:** free online tools
+
+**Supporting homepage themes:** free PDF tools online, online calculators, image tools online, text tools, free developer tools.
+
+Avoid making every page target the same broad phrase. Each tool page should own one clear search intent; category pages should target the broader category terms.
+
+## Priority keyword clusters
+
+| Priority | Page | Primary query target | Supporting long-tail queries / intent |
+|---|---|---|---|
+| High | /pdf-tools/ | free PDF tools online | online PDF tools, PDF utilities in browser |
+| High | /pdf-tools/pdf-merger/ | merge PDF online free | combine PDF files, join multiple PDFs |
+| High | /pdf-tools/pdf-compressor/ | compress PDF online | reduce PDF file size, make PDF smaller |
+| High | /pdf-tools/pdf-splitter/ | split PDF online | split PDF by pages, divide PDF into files |
+| High | /pdf-tools/pdf-to-images/ | PDF to JPG converter | convert PDF to PNG, PDF pages to images |
+| High | /pdf-tools/images-to-pdf/ | JPG to PDF converter | PNG to PDF, convert images into one PDF |
+| Medium | /pdf-tools/pdf-organizer/ | reorder PDF pages | rotate PDF pages online, organize PDF pages |
+| Medium | /pdf-tools/pdf-watermark/ | add watermark to PDF | text watermark PDF online |
+| Medium | /pdf-tools/pdf-extractor/ | extract pages from PDF | save selected PDF pages, PDF page extractor |
+| High | /calculators/gst-calculator/ | GST calculator India | calculate GST, GST inclusive exclusive calculator |
+| High | /calculators/loan-emi-calculator/ | loan EMI calculator | monthly EMI calculator, loan interest estimate |
+| High | /calculators/percentage-calculator/ | percentage calculator | calculate percentage of a number, percentage increase |
+| Medium | /calculators/salary-calculator/ | salary calculator India | monthly take home salary estimate, salary after deductions |
+| Medium | /calculators/age-calculator/ | age calculator | calculate age in years months days, date of birth age |
+| Medium | /calculators/bmi-calculator/ | BMI calculator | body mass index calculator, BMI from height and weight |
+| Medium | /calculators/discount-calculator/ | discount calculator | sale price after discount, discount percentage |
+| Medium | /calculators/compound-interest-calculator/ | compound interest calculator | compound interest formula, investment future value |
+| Medium | /calculators/simple-interest-calculator/ | simple interest calculator | simple interest formula, calculate interest |
+| Medium | /calculators/date-difference-calculator/ | days between dates calculator | date difference in days, number of days between two dates |
+| High | /text-tools/word-counter/ | word counter online | count words in text, online word count |
+| High | /text-tools/character-counter/ | character counter | character count with spaces, count characters online |
+| Medium | /text-tools/case-converter/ | case converter | uppercase to lowercase, title case converter |
+| Medium | /text-tools/text-diff-checker/ | text compare tool | online diff checker, compare two text blocks |
+| Medium | /text-tools/remove-extra-spaces/ | remove extra spaces from text | remove multiple spaces, clean whitespace |
+| Medium | /text-tools/duplicate-line-remover/ | remove duplicate lines | duplicate line remover online |
+| Medium | /text-tools/text-to-slug-converter/ | URL slug generator | text to slug, SEO friendly URL slug |
+| Medium | /text-tools/reading-time-calculator/ | reading time calculator | estimate reading time, words per minute calculator |
+| Low–medium | /text-tools/text-reverser/ | reverse text online | reverse words, reverse letters |
+| Low–medium | /text-tools/lorem-ipsum-generator/ | Lorem Ipsum generator | placeholder text generator, dummy text |
+| High | /image-tools/image-resizer/ | image resizer online | resize image in pixels, resize JPG online |
+| High | /image-tools/image-compressor/ | image compressor online | compress JPG, compress PNG, reduce image file size |
+| Medium | /image-tools/jpg-to-png/ | JPG to PNG converter | convert JPEG to PNG online |
+| Medium | /image-tools/png-to-jpg/ | PNG to JPG converter | convert PNG image to JPEG |
+| Medium | /image-tools/image-cropper/ | crop image online | crop photo, online image cropper |
+| Medium | /image-tools/image-dimensions-checker/ | image size checker | check image dimensions, image width and height |
+| Medium | /image-tools/image-color-picker/ | image color picker | pick HEX color from image, RGB color picker |
+| Low–medium | /image-tools/image-to-base64/ | image to Base64 converter | convert image to data URL, Base64 image encoder |
+| High | /developer-tools/json-formatter/ | JSON formatter online | format JSON, pretty print JSON |
+| High | /developer-tools/json-validator/ | JSON validator online | validate JSON syntax, check JSON errors |
+| Medium | /developer-tools/base64-encoder-decoder/ | Base64 encoder decoder | encode text to Base64, decode Base64 online |
+| Medium | /developer-tools/url-encoder-decoder/ | URL encoder decoder | percent encode URL, decode URL component |
+| Medium | /developer-tools/html-formatter/ | HTML formatter online | beautify HTML, format HTML code |
+| Medium | /developer-tools/css-minifier/ | CSS minifier | minify CSS online, compress CSS code |
+| Low–medium | /developer-tools/javascript-minifier/ | JavaScript minifier | minify JavaScript online, reduce JS whitespace |
+| Medium | /everyday-tools/qr-code-generator/ | QR code generator free | create QR code for URL, download QR code |
+| High | /everyday-tools/password-generator/ | password generator | random password generator, strong password generator |
+| Medium | /everyday-tools/unit-converter/ | unit converter online | length converter, weight converter, temperature converter |
+| Medium | /everyday-tools/time-zone-converter/ | time zone converter | convert India time to US time, world clock conversion |
+| Low–medium | /everyday-tools/countdown-timer/ | online countdown timer | free countdown timer, timer with pause and reset |
+
+## Content improvements applied by the SEO build
+
+- Unique canonical URL per HTML page using the custom domain.
+- Open Graph and Twitter summary metadata based on each page's title and description.
+- WebPage and BreadcrumbList JSON-LD for page context.
+- Expanded static explanatory copy on each category landing page.
+- Static internal links to relevant sibling tools on tool pages.
+- Static homepage copy and links to all six tool categories.
+- Consistent navigation/footer on published pages.
+- Sitemap generated from the actual HTML pages in the build.
+- Updated the About page's outdated count from 40 tools / five categories to 48 tools / six categories.
+
+## How to decide which keywords are actually winning
+
+1. Verify toolnova.click in Google Search Console and submit https://toolnova.click/sitemap.xml.
+2. After indexing, export Search Console Performance data by query and page for the last 28 and 90 days.
+3. Prioritize queries with impressions but low CTR: rewrite title and meta description to better match the query and the tool's real benefit.
+4. Prioritize pages ranking around positions 5–20: improve their examples, instructions, limitations and relevant internal links.
+5. Do not add a separate page for every keyword variation. Improve the one page that best satisfies that search intent.
+6. Recheck page indexing, canonical selection, mobile usability and Core Web Vitals. A sitemap submission does not guarantee indexing or rankings.
+
+## Important quality rules
+
+- Do not promise that a page will rank or claim a specific search volume without data.
+- Keep every feature claim accurate. In particular, the PDF compressor rasterizes pages and can remove selectable text, forms, links and vector details.
+- Do not repeat exact-match keywords unnaturally or create near-duplicate doorway pages.
+- Keep ads away from the tool controls and main content; ads should not interrupt task completion.
