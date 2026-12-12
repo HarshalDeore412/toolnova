@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize ToolNova's static-site URLs and add the AdSense verification tag."""
+"""Normalize ToolNova URLs and inject the AdSense verification tag."""
 from pathlib import Path
 import re
 
@@ -8,13 +8,14 @@ OLD = "https://harshaldeore412.github.io/toolnova"
 NEW = "https://toolnova.click"
 ADSENSE = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6654729011337755" crossorigin="anonymous"></script>'
 
+# Match AdSense loader tags already present, regardless of attribute order/spacing.
 adsense_tag = re.compile(
-    r"""<script\b(?=[^>]*src=["']https://pagead2?\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*)(?:[^>]*)>\s*</script>""",
+    r"""<script\b[^>]*src=["']https://pagead\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*>\s*</script>""",
     re.IGNORECASE | re.DOTALL,
 )
-head_close = re.compile(r'</head\s*>', re.IGNORECASE)
-
+head_close = re.compile(r"</head\s*>", re.IGNORECASE)
 html_count = 0
+
 for path in ROOT.rglob("*"):
     if not path.is_file() or path.suffix.lower() not in {".html", ".xml", ".txt"}:
         continue
@@ -28,9 +29,8 @@ for path in ROOT.rglob("*"):
     updated = source.replace(OLD, NEW)
     updated = updated.replace("/toolnova/assets/js/adsense.js", "/assets/js/adsense.js")
     if path.suffix.lower() == ".html":
-        # Remove existing copies, then put exactly one static verification tag in <head>.
         updated = adsense_tag.sub("", updated)
-        if not re.search(r'<head\b', updated, re.IGNORECASE):
+        if not re.search(r"<head\b", updated, re.IGNORECASE):
             raise SystemExit(f"HTML page has no <head>: {path}")
         updated, count = head_close.subn(ADSENSE + "\n</head>", updated, count=1)
         if count != 1:
