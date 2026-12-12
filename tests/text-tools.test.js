@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');require('../assets/js/text-tools.js');const run=globalThis.ToolNovaText.run;
+assert.match(run('word-counter',{text:'Hello world.\nAgain!'}),/Words: 3/);
+assert.match(run('character-counter',{text:'ab c'}),/Characters: 4/);
+assert.equal(run('case-converter',{text:'hello world',mode:'upper'}),'HELLO WORLD');
+assert.equal(run('case-converter',{text:'hello world',mode:'title'}),'Hello World');
+assert.equal(run('remove-extra-spaces',{text:' hello   world \n\n next '}),'hello world\nnext');
+assert.equal(run('text-reverser',{text:'one two',mode:'words'}),'two one');
+assert.equal(run('duplicate-line-remover',{text:'a\nb\na'}),'a\nb');
+assert.equal(run('text-to-slug-converter',{text:'Hello, World! 2026'}),'hello-world-2026');
+assert.match(run('reading-time-calculator',{text:Array(250).fill('word').join(' ')}),/2 minute/);
+assert.match(run('text-diff-checker',{original:'a\nb',updated:'a\nc'}),/Added lines \(1\):\nc/);
+assert.match(run('lorem-ipsum-generator',{count:'2',unit:'paragraphs'}),/\n\n/);
+console.log('ToolNova text tool tests passed.');
