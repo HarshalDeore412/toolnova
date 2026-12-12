@@ -9,10 +9,10 @@
 ## Phase 1 — Calculators
 Age, Percentage, BMI, Discount, GST, Loan EMI, Simple Interest, Compound Interest, Date Difference and Salary calculators.
 
-## Phase 2 — Text tools
+## Phase 2 — Text tools <badge>Completed in code</badge>
 Word Counter, Character Counter, Case Converter, Remove Extra Spaces, Text Reverser, Duplicate Line Remover, Lorem Ipsum Generator, Text to Slug Converter, Reading Time Calculator and Text Diff Checker.
 
-## Phase 3 — Image tools
+## Phase 3 — Image tools (next)
 Image Resizer, Image Compressor, JPG to PNG, PNG to JPG, Image Cropper, Image to Base64, Image Color Picker and Image Dimensions Checker.
 
 ## Phase 4 — Developer tools
@@ -20,6 +20,12 @@ JSON Formatter, JSON Validator, Base64 Encoder/Decoder, URL Encoder/Decoder, HTM
 
 ## Phase 5 — Everyday tools
 QR Code Generator, Password Generator, Unit Converter, Time Zone Converter and Countdown Timer.
+
+## Phase 2 implementation notes
+- Added ten individual text-tool pages and a shared browser-side text processing module.
+- Added automated tests for all ten text tools.
+- Updated the homepage, category navigation and XML sitemap.
+- Run `npm test` and check the GitHub Actions result before considering the phase verified for release.
 
 ## Automation and growth
 - GitHub Actions: run automated checks on pull requests and deploy approved changes.
