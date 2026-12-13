@@ -1,0 +1,39 @@
+name: ToolNova Full Site Browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - "assets/**"
+      - "scripts/**"
+      - "developer-tools/**"
+      - "tests/full-site-browser-qa.cjs"
+      - ".github/workflows/full-site-browser-qa.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Build complete static site
+        run: python3 scripts/prepare-site.py
+      - name: Test every page at desktop and mobile sizes and exercise developer tools
+        run: node tests/full-site-browser-qa.cjs
+      - name: Upload screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolnova-full-site-browser-qa
+          path: test-results/full-site/
+          if-no-files-found: warn
+          retention-days: 14
