@@ -1,0 +1,17 @@
+"use strict";
+const assert=require("node:assert/strict");
+require("../assets/js/developer-tools-advanced.js");
+const d=globalThis.ToolNovaAdvanced;
+assert.equal(d.tools.length,8);
+assert.match(d.uuid(),/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+assert.deepEqual(d.jwt("eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjMifQ.sig").payload,{sub:"123"});
+assert.throws(()=>d.jwt("not.a.jwt.token"));
+assert.equal(d.regex("(\\w+)","g","one two").length,2);
+assert.throws(()=>d.regex("[","g","abc"));
+assert.equal(d.cron("*/15 * * * *",new Date("2026-01-01T00:00:00")).next.length,5);
+assert.throws(()=>d.cron("61 * * * *"));
+assert.deepEqual(d.parseCSV('name,city\n"Ada, A.","New\nYork"'),[["name","city"],["Ada, A.","New\nYork"]]);
+assert.deepEqual(d.csvToJson("name,age\nAda,36"),[{name:"Ada",age:"36"}]);
+assert.equal(d.jsonToCsv('[{"name":"Ada","city":"New York"}]'),"name,city\r\nAda,New York");
+assert.throws(()=>d.jsonToCsv('{"name":"Ada"}'));
+console.log("Advanced developer tools unit tests passed (8 tools).");
