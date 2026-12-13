@@ -54,9 +54,11 @@ async function main() {
           h1: document.querySelector("h1")?.innerText || "",
           width: document.documentElement.scrollWidth,
           viewport: innerWidth,
-          brokenImages: [...document.images].filter(i=>i.getAttribute("src") && i.complete && i.naturalWidth===0).map(i=>i.src)
+          brokenImages: [...document.images].filter(i=>i.getAttribute("src") && i.complete && i.naturalWidth===0).map(i=>i.src),
+          yearElements: document.querySelectorAll("#year").length
         }));
         if (!info.title || !info.h1) throw new Error(viewport.name+" missing title/H1: "+route);
+        if (info.yearElements !== 1) throw new Error(viewport.name+" expected exactly one #year footer element on "+route+", found "+info.yearElements);
         if (info.width > info.viewport + 1) throw new Error(viewport.name+" horizontal overflow "+route+" ("+info.width+"/"+info.viewport+")");
         if (info.brokenImages.length) throw new Error(viewport.name+" broken images "+route+": "+info.brokenImages.join(", "));
         record(viewport.name+" page smoke: "+route,"PASS","HTTP 200; title/H1; no overflow; images OK");
