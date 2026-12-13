@@ -195,7 +195,7 @@ for path in html_files:
         '<a href="/developer-tools/">Developer Tools</a><a href="/everyday-tools/">Everyday Tools</a>'
         '<a href="/about/">About</a><a href="/contact/">Contact</a>'
         '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a>'
-        '</nav><small>© 2026 ToolNova. All rights reserved.</small></footer>'
+        '</nav><small>© <span id="year">2026</span> ToolNova. All rights reserved.</small></footer>'
     )
     if re.search(r"<footer\b[^>]*>.*?</footer>", updated, re.I | re.S):
         updated = re.sub(r"<footer\b[^>]*>.*?</footer>", standard_footer, updated, count=1, flags=re.I | re.S)
