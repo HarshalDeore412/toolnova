@@ -1,7 +1,7 @@
 # ToolNova: 100-Day Tool Expansion Plan
 
 **Planning window:** 100 days from approval  
-**Current catalogue:** 40 tools across five categories  
+**Current catalogue:** 56 tools across six categories  
 **Target:** Add up to 36 well-tested tools, prioritising high-intent utility searches and useful clusters.
 
 ## How to interpret demand
@@ -31,6 +31,8 @@ This is a product-priority roadmap, not a claim of verified monthly search volum
 14. **Favicon generator** — generate favicon sizes plus a web manifest.
 15. **Passport/photo-size maker** — presets by country and print dimensions; label presets clearly.
 16. **Image to PDF** — multi-image upload, ordering, page size and margins.
+
+**Priority 2 status:** Implemented in ToolNova as eight browser-based tools. Browser codec support, CDN availability, photo-rule compliance and OCR accuracy still require real-device QA; see the release gates below.
 
 ## Priority 3 — Developer utilities (Days 46–65)
 
