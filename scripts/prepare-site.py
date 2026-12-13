@@ -15,7 +15,8 @@ DOMAIN = "https://toolnova.click"
 OLD = "https://harshaldeore412.github.io/toolnova"
 PUBLISHER = "ca-pub-6654729011337755"
 ADSENSE = f'<script async src="https://pagead.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUBLISHER}" crossorigin="anonymous"></script>'
-LOADER = '<script defer src="/assets/js/adsense.js"></script>'
+LOADER = '<script defer src="/assets/js/theme.js"></script>'
+AD_LOADER = '<script async src="/assets/js/ad-loader.js"></script>'
 CATEGORIES = {
     "calculators": {
         "heading": "Free calculators for everyday decisions",
@@ -166,9 +167,30 @@ for path in html_files:
     updated = add_meta(updated, "twitter:description", description)
     updated = add_meta(updated, "theme-color", "#ffffff")
 
-    # Add a stable site-wide navigation/theme loader reference on every page.
-    if not re.search(r'<script[^>]+src=["\']/assets/js/adsense\.js["\']', updated, re.I):
+    # Keep the theme controller site-wide, but restrict AdSense to substantive pages.
+    rel = path.relative_to(ROOT).as_posix()
+    if not re.search(r'<script[^>]+src=["\']/assets/js/theme\.js["\']', updated, re.I):
         updated = re.sub(r"</head\s*>", LOADER + "\n</head>", updated, count=1, flags=re.I)
+    is_tool_detail = (
+        len(path.relative_to(ROOT).parts) == 3
+        and path.name == "index.html"
+        and path.parent.parent.name in CATEGORIES
+    )
+    is_blog_article = (
+        rel.startswith("blog/")
+        and rel.endswith("/index.html")
+        and rel.count("/") == 2
+        and "/category/" not in rel
+    )
+    # Remove legacy ad loaders, then apply the explicit content-page allowlist.
+    updated = re.sub(
+        r'<script\b[^>]*src=["\'][^"\']*(?:adsense\.js|ad-loader\.js|pagead2?\.googlesyndication\.com/pagead/js/adsbygoogle\.js)[^"\']*["\'][^>]*>\s*</script>',
+        "",
+        updated,
+        flags=re.I | re.S,
+    )
+    if is_tool_detail or is_blog_article:
+        updated = re.sub(r"</head\s*>", AD_LOADER + "\n</head>", updated, count=1, flags=re.I)
 
     # Add useful, static text and contextual internal links to category pages.
     rel = path.relative_to(ROOT).as_posix()
@@ -216,9 +238,7 @@ for path in html_files:
     schema = build_schema(updated, url, title, description, heading)
     updated = re.sub(r"</head\s*>", schema + "\n</head>", updated, count=1, flags=re.I)
 
-    # Deduplicate and place the AdSense verification snippet in the document head.
-    updated = re.sub(r'<script\b[^>]*src=["\']https://pagead\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^>]*>\s*</script>', "", updated, flags=re.I | re.S)
-    updated = re.sub(r"</head\s*>", ADSENSE + "\n</head>", updated, count=1, flags=re.I)
+    # AdSense is loaded only on allowlisted content pages above.
 
     if updated != source:
         path.write_text(updated, encoding="utf-8")
