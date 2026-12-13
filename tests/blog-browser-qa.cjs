@@ -1,0 +1,72 @@
+"use strict";
+const { chromium } = require("playwright");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const base = "http://127.0.0.1:8767";
+const out = path.join(root, "test-results", "blog");
+fs.mkdirSync(out, {recursive:true});
+const results=[];
+function check(name, ok, detail="") {
+  results.push({name,status:ok?"PASS":"FAIL",detail});
+  process.stdout.write((ok?"PASS: ":"FAIL: ")+name+(detail?" — "+detail:"")+"\n");
+  if(!ok) throw new Error(name+(detail?": "+detail:""));
+}
+async function main(){
+  const server=spawn("python3",["-m","http.server","8767","--bind","127.0.0.1"],{cwd:root,stdio:"ignore"});
+  let browser;
+  try{
+    await new Promise((resolve,reject)=>{const start=Date.now();const poll=async()=>{try{const r=await fetch(base+"/blog/");if(r.ok)return resolve();}catch{}if(Date.now()-start>15000)return reject(new Error("Server did not start"));setTimeout(poll,250);};poll();});
+    browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+    const page=await browser.newPage({viewport:{width:1365,height:900}});
+    const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
+    let response=await page.goto(base+"/blog/",{waitUntil:"networkidle"});
+    check("Blog index route loads",!!response&&response.status()===200);
+    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===13,"Expected 13 published guides");
+    check("Blog search control exists",await page.locator("#blog-search").isVisible());
+    await page.locator("#blog-search").fill("GST");
+    check("Blog search filters results",await page.locator("#blog-grid .blog-card:visible").count()===1);
+    check("Search result is GST guide",await page.locator("#blog-grid .blog-card:visible h2").innerText().then(x=>x.includes("GST")));
+    await page.locator("#blog-search").fill("no-such-guide-xyz");
+    check("No-result message appears",await page.locator("#blog-empty").isVisible());
+    await page.locator("#blog-search").fill("");
+    await page.locator('[data-filter="pdf"]').click();
+    check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===8);
+    check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
+    await page.locator('[data-filter="all"]').click();
+    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===13);
+    await page.locator('#blog-grid .blog-card h2 a').first().click();
+    await page.waitForLoadState("domcontentloaded");
+    check("Article links open a full guide",page.url().includes("/blog/")&&!page.url().endsWith("/blog/")&&await page.locator(".blog-article h1").isVisible());
+    check("Article has working tool CTA",await page.locator(".blog-tool-cta a").count()===1&&await page.locator(".blog-tool-cta a").getAttribute("href").then(x=>x.startsWith("/")));
+    await page.locator('.breadcrumbs a[href="/blog/"]').click();
+    await page.waitForLoadState("domcontentloaded");
+    check("Article breadcrumb returns to blog",page.url().endsWith("/blog/"));
+    response=await page.goto(base+"/blog/category/pdf/",{waitUntil:"networkidle"});
+    check("PDF archive route loads",!!response&&response.status()===200&&await page.locator("h1").innerText()==="PDF Guides");
+    check("PDF archive lists eight guides",await page.locator(".blog-grid .blog-card").count()===8);
+    response=await page.goto(base+"/blog/category/calculators/",{waitUntil:"networkidle"});
+    check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===2);
+    response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
+    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===2);
+    response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
+    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===1);
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+"/blog/",{waitUntil:"networkidle"});
+    const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
+    check("Blog mobile layout has no horizontal overflow",dims.scroll<=dims.viewport+1,JSON.stringify(dims));
+    await page.locator("#blog-search").fill("PDF");
+    check("Blog mobile search remains functional",await page.locator("#blog-grid .blog-card:visible").count()>0);
+    if(pageErrors.length) throw new Error("Uncaught browser errors: "+pageErrors.join(" | "));
+    check("No uncaught blog JavaScript errors",true);
+    await page.screenshot({path:path.join(out,"blog-mobile.png"),fullPage:true});
+    await page.setViewportSize({width:1365,height:900});
+    await page.goto(base+"/blog/",{waitUntil:"networkidle"});
+    await page.screenshot({path:path.join(out,"blog-desktop.png"),fullPage:true});
+    fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));
+    process.stdout.write("\nBLOG BROWSER QA PASSED: "+results.length+" checks.\n");
+  }catch(e){fs.writeFileSync(path.join(out,"results.json"),JSON.stringify(results,null,2));console.error(e.stack||e);process.exitCode=1;}
+  finally{if(browser)await browser.close();server.kill("SIGTERM");}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
