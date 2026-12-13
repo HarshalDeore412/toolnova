@@ -105,7 +105,7 @@ def footer():
     return '<footer><a class="brand" href="/"><span class="brand-mark">T</span>ToolNova</a><p>Free online tools and practical guides.</p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/privacy-policy/">Privacy</a> · <a href="/terms-and-conditions/">Terms</a></p></footer>'
 
 def shell(title, desc, body, extra_head=""):
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{escape(desc, quote=True)}"><title>{escape(title)}</title><link rel="stylesheet" href="/assets/css/style.css"><script defer src="/assets/js/adsense.js"></script>{extra_head}</head><body>{header()}<main class="page-wrap blog-wrap">{body}</main>{footer()}<script defer src="/assets/js/blog.js"></script></body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{escape(desc, quote=True)}"><title>{escape(title)}</title><link rel="stylesheet" href="/assets/css/style.css"><script defer src="/assets/js/theme.js"></script>{extra_head}</head><body>{header()}<main class="page-wrap blog-wrap">{body}</main>{footer()}<script defer src="/assets/js/blog.js"></script></body></html>'''
 
 def article_html(post):
     category_name = CATEGORIES[post["category"]][0]
