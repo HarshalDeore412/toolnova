@@ -142,6 +142,9 @@ for path in html_files:
 
     # Correct stale factual copy found during the site-wide content audit.
     updated = updated.replace("40 tools across five categories", "64 tools across six categories")
+    updated = updated.replace("56 tools across six categories", "64 free tools across six categories: 10 calculators, 10 text tools, 16 image tools, 8 PDF tools, 15 developer tools and 5 everyday utilities")
+    updated = updated.replace("56 working tools", "64 working tools")
+    updated = updated.replace('class="card-count">7 TOOLS</span><h3>Developer Tools', 'class="card-count">15 TOOLS</span><h3>Developer Tools')
     updated = updated.replace("calculators, text tools, image tools, developer tools and everyday utilities", "calculators, text tools, image tools, PDF tools, developer tools and everyday utilities")
 
     title = text_of(r"<title[^>]*>(.*?)</title>", updated, "ToolNova — Free Online Tools")
