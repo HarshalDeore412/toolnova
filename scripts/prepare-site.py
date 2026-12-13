@@ -38,8 +38,8 @@ CATEGORIES = {
     },
     "developer-tools": {
         "heading": "Free browser-based developer utilities",
-        "copy": "Format and validate JSON, encode or decode Base64 and URL components, format HTML, and reduce CSS or JavaScript whitespace with lightweight minifiers. These tools are intended for quick development tasks and inspection. Always review generated or minified code and run your own tests before using it in production.",
-        "links": [("JSON Formatter", "json-formatter"), ("JSON Validator", "json-validator"), ("Base64 Encoder / Decoder", "base64-encoder-decoder"), ("URL Encoder / Decoder", "url-encoder-decoder")]
+        "copy": "Format and validate JSON, encode or decode Base64 and URL components, format HTML, and reduce CSS or JavaScript whitespace. Generate UUID v4 identifiers and SHA-256 or SHA-512 hashes, decode JWT headers and payloads, test regular expressions, build cron schedules, convert YAML to JSON, format XML, and convert CSV and JSON. Inputs are processed locally where possible; review output and verify it in your target environment before production use.",
+        "links": [("UUID Generator", "uuid-generator"), ("Hash Generator", "hash-generator"), ("JWT Decoder", "jwt-decoder"), ("Regex Tester", "regex-tester"), ("Cron Expression Builder", "cron-expression-builder"), ("YAML to JSON", "yaml-to-json"), ("XML Formatter", "xml-formatter"), ("CSV to JSON / JSON to CSV", "csv-json-converter")]
     },
     "everyday-tools": {
         "heading": "Free online utilities for everyday tasks",
@@ -141,7 +141,7 @@ for path in html_files:
     updated = source.replace(OLD, DOMAIN).replace("/toolnova/assets/js/adsense.js", "/assets/js/adsense.js")
 
     # Correct stale factual copy found during the site-wide content audit.
-    updated = updated.replace("40 tools across five categories", "48 tools across six categories")
+    updated = updated.replace("40 tools across five categories", "64 tools across six categories")
     updated = updated.replace("calculators, text tools, image tools, developer tools and everyday utilities", "calculators, text tools, image tools, PDF tools, developer tools and everyday utilities")
 
     title = text_of(r"<title[^>]*>(.*?)</title>", updated, "ToolNova — Free Online Tools")
