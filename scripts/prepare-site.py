@@ -8,6 +8,7 @@ import sys
 import subprocess
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
+from tool_content import guide_block
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://toolnova.click"
@@ -184,6 +185,16 @@ for path in html_files:
         block = seo_links_block(path.parent.parent.name, path)
         if block and 'class="content-block seo-support"' not in updated:
             updated = inject_before_main_end(updated, block)
+
+    # Replace repetitive tool-page copy with a guide written for this exact utility.
+    if len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
+        guide = guide_block(path, updated)
+        if guide:
+            article_pattern = r'<article\\b[^>]*class=["\\'][^"\\']*content-block[^"\\']*["\\'][^>]*>.*?</article>'
+            if re.search(article_pattern, updated, re.I | re.S):
+                updated = re.sub(article_pattern, lambda _match: guide, updated, count=1, flags=re.I | re.S)
+            else:
+                updated = inject_before_main_end(updated, guide)
 
     # Use the same footer navigation and site identity on every published page.
     standard_footer = (
