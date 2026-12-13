@@ -1,7 +1,7 @@
 # ToolNova: 100-Day Tool Expansion Plan
 
 **Planning window:** 100 days from approval  
-**Current catalogue:** 56 tools across six categories  
+**Current catalogue:** 64 tools across six categories  
 **Target:** Add up to 36 well-tested tools, prioritising high-intent utility searches and useful clusters.
 
 ## How to interpret demand
@@ -34,7 +34,7 @@ This is a product-priority roadmap, not a claim of verified monthly search volum
 
 **Priority 2 status:** Implemented in ToolNova as eight browser-based tools. Browser codec support, CDN availability, photo-rule compliance and OCR accuracy still require real-device QA; see the release gates below.
 
-## Priority 3 — Developer utilities (Days 46–65)
+## Priority 3 — Developer utilities (Days 46–65) — IMPLEMENTED
 
 17. **UUID generator** — single and bulk UUID v4 generation.
 18. **Hash generator** — SHA-256/SHA-512 for text and files using Web Crypto.
@@ -45,7 +45,7 @@ This is a product-priority roadmap, not a claim of verified monthly search volum
 23. **XML formatter and validator** — indentation and useful parser errors.
 24. **CSV to JSON / JSON to CSV** — quote-safe parsing, headers and download.
 
-## Priority 4 — SEO and small-business tools (Days 66–82)
+**Priority 3 status:** All eight tools are implemented as browser-based pages. Automated unit and browser QA must pass before the release gate is complete. JWT decoding does not verify signatures; cron previews use standard five-field syntax; YAML parsing loads js-yaml from a public CDN.\n\n## Priority 4 — SEO and small-business tools (Days 66–82)
 
 25. **Meta tag generator** — title, description, canonical and social tags.
 26. **Open Graph preview** — inspect supplied metadata and render a share-card preview; remote URL fetching may need a proxy because of CORS.
