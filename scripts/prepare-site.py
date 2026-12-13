@@ -213,11 +213,11 @@ for path in html_files:
     if len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
         intro = quick_intro_block(path, updated)
         if intro:
-            intro_pattern = r"<section\\b[^>]*class=['\\"][^'\\"]*tool-quick-intro[^'\\"]*['\\"][^>]*>.*?</section>"
+            intro_pattern = r"<section\b[^>]*class=['\"][^'\"]*tool-quick-intro[^'\"]*['\"][^>]*>.*?</section>"
             if re.search(intro_pattern, updated, re.I | re.S):
                 updated = re.sub(intro_pattern, lambda _match: intro, updated, count=1, flags=re.I | re.S)
             else:
-                lead_pattern = r"(<p\\b[^>]*class=['\\"]lead['\\"][^>]*>.*?</p>)"
+                lead_pattern = r"(<p\b[^>]*class=['\"]lead['\"][^>]*>.*?</p>)"
                 if re.search(lead_pattern, updated, re.I | re.S):
                     updated = re.sub(lead_pattern, lambda match: match.group(1) + intro, updated, count=1, flags=re.I | re.S)
                 else:
@@ -225,11 +225,12 @@ for path in html_files:
 
         guide = guide_block(path, updated)
         if guide:
-            article_pattern = r"<article\\b[^>]*class=['\\"][^'\\"]*content-block[^'\\"]*['\\"][^>]*>.*?</article>"
+            article_pattern = r"<article\b[^>]*class=['\"][^'\"]*content-block[^'\"]*['\"][^>]*>.*?</article>"
             if re.search(article_pattern, updated, re.I | re.S):
                 updated = re.sub(article_pattern, lambda _match: guide, updated, count=1, flags=re.I | re.S)
             else:
                 updated = inject_before_main_end(updated, guide)
+
     # Use the same footer navigation and site identity on every published page.
     standard_footer = (
         '<footer class="site-footer"><a class="brand" href="/"><span class="brand-mark">T</span><span>ToolNova</span></a>'
