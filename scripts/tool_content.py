@@ -78,6 +78,45 @@ CATEGORY_NOTES = {
 "everyday-tools": ("Use the result in context", "Check the output where it will be used: scan a QR code with another device, test a conversion with known values, or confirm a scheduled time with attendees in the destination timezone.")
 }
 
+HOW_TO = {
+"calculators": [
+    "Enter every value in the unit shown, such as rupees, centimetres, kilograms or annual percentage.",
+    "Check the rate, period and calculation mode; do not mix monthly and annual values.",
+    "Run the calculation and read each returned figure, not just the headline result.",
+    "Compare the estimate with the relevant bill, lender schedule, payslip or official rule before acting."
+],
+"text-tools": [
+    "Paste the source text into the correct input area; use both panels when comparing two versions.",
+    "Select the transformation mode or matching option that describes the change you want.",
+    "Process the text and inspect the output for lost line breaks, unexpected casing or altered characters.",
+    "Copy the reviewed result into your editor and keep the original if the transformation is difficult to reverse."
+],
+"image-tools": [
+    "Choose the source image or images and wait for the preview or file details to appear.",
+    "Set the relevant dimensions, format, quality, crop, language or watermark options shown by this tool.",
+    "Process the image and check the output preview, dimensions, background and visual quality.",
+    "Download the result; for batch tools, extract the ZIP and verify each generated file."
+],
+"pdf-tools": [
+    "Select the source PDF files and confirm that you chose the correct documents.",
+    "Set page ranges, order, rotation, output format or other options offered by this specific PDF operation.",
+    "Start processing and keep the tab open while the browser library works on the documents.",
+    "Open the downloaded PDF and verify page count, order, orientation, readability and selectable text where relevant."
+],
+"developer-tools": [
+    "Paste a small representative input sample into the editor before processing a large file or payload.",
+    "Choose the required action, format or options; confirm that the input matches the expected syntax.",
+    "Run the operation and read any parser or validation error before using the output.",
+    "Copy or download the result, then test it with the actual runtime, parser or service that will consume it."
+],
+"everyday-tools": [
+    "Enter the value, text, date or duration the utility needs and check the selected options.",
+    "Run the generator, conversion or timer action and wait for its status message.",
+    "Test the result in its intended setting, such as scanning a QR code or checking a converted time zone.",
+    "Save or copy the result only after confirming that it behaves as expected."
+]
+}
+
 def guide_block(path, source):
     slug, category = path.parent.name, path.parent.parent.name
     if category not in CATEGORY_NOTES or slug not in DETAILS:
@@ -91,16 +130,8 @@ def guide_block(path, source):
         '<article class="content-block tool-guide" aria-label="' + e(title) + ' guide">'
         '<h2>What ' + e(title) + ' does</h2><p>' + e(purpose) + '</p>'
         '<h2>Worked example</h2><p>' + e(example) + '</p>'
-        '<h2>How to use this tool</h2><ol>'
-        '<li>Read the field labels and choose the correct input, file or value for this task.</li>'
-        '<li>Enter the information or select the source file. Use the example above to check units and expected format.</li>'
-        '<li>Choose the available options that match your intended output, then run the tool.</li>'
-        '<li>Review the result carefully. Copy or download it only after checking that it is complete and suitable.</li>'
-        '</ol><h2>' + e(note_heading) + '</h2><p>' + e(note) + '</p>'
+        '<h2>How to use this tool</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[category]) + '</ol>'
+        '<h2>' + e(note_heading) + '</h2><p>' + e(note) + '</p>'
         '<h2>Important limitations</h2><p>' + e(caution) + '</p>'
-        '<h2>Frequently asked questions</h2>'
-        '<div class="faq"><h3>Does this tool require an account?</h3><p>No account is required to use this ToolNova utility.</p></div>'
-        '<div class="faq"><h3>Where is processing performed?</h3><p>This tool is designed to process entered content in your browser. Some tools load supporting open-source libraries or language data from public CDNs when required. Keep the browser tab open until processing finishes.</p></div>'
-        '<div class="faq"><h3>Should I check the result before using it?</h3><p>Yes. Confirm that the output meets the requirements of the app, document, service or authority where you plan to use it.</p></div>'
         '<p><a href="../">Explore more ' + e(category.replace("-", " ")) + '</a> · <a href="/contact/">Contact ToolNova</a></p></article>'
     )
