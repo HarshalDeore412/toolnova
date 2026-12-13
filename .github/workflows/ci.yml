@@ -13,6 +13,7 @@ jobs:
         with:
           node-version: 20
       - run: node --check assets/js/pdf-tools.js
+      - run: node --check assets/js/image-tools-extra.js
       - name: Validate and build SEO pages
         run: |
           python3 -m py_compile scripts/prepare-site.py
