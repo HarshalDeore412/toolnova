@@ -117,7 +117,26 @@ HOW_TO = {
 ]
 }
 
+def quick_intro_block(path, source):
+    """Return a concise, tool-specific explanation placed before the interactive UI."""
+    slug, category = path.parent.name, path.parent.parent.name
+    if category not in CATEGORY_NOTES or slug not in DETAILS:
+        return ""
+    purpose, example, caution = DETAILS[slug]
+    match = re.search(r"<h1[^>]*>(.*?)</h1>", source, re.I | re.S)
+    title = re.sub(r"<[^>]+>", "", match.group(1)).strip() if match else slug.replace("-", " ").title()
+    e = escape
+    return (
+        '<section class="tool-quick-intro" aria-label="' + e(title) + ' overview">'
+        '<div class="tool-quick-intro-main"><p class="tool-section-kicker">AT A GLANCE</p>'
+        '<h2>What does this tool do?</h2><p class="tool-purpose">' + e(purpose) + '</p></div>'
+        '<div class="tool-quick-intro-example"><h3>Example</h3><p>' + e(example) + '</p></div>'
+        '</section>'
+    )
+
+
 def guide_block(path, source):
+    """Return the detailed, tool-specific guide shown after the working interface."""
     slug, category = path.parent.name, path.parent.parent.name
     if category not in CATEGORY_NOTES or slug not in DETAILS:
         return ""
@@ -128,9 +147,7 @@ def guide_block(path, source):
     e = escape
     return (
         '<article class="content-block tool-guide" aria-label="' + e(title) + ' guide">'
-        '<h2>What ' + e(title) + ' does</h2><p>' + e(purpose) + '</p>'
-        '<h2>Worked example</h2><p>' + e(example) + '</p>'
-        '<h2>How to use this tool</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[category]) + '</ol>'
+        '<h2>How to use ' + e(title) + '</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[category]) + '</ol>'
         '<h2>' + e(note_heading) + '</h2><p>' + e(note) + '</p>'
         '<h2>Important limitations</h2><p>' + e(caution) + '</p>'
         '<p><a href="../">Explore more ' + e(category.replace("-", " ")) + '</a> · <a href="/contact/">Contact ToolNova</a></p></article>'
