@@ -209,16 +209,27 @@ for path in html_files:
         if block and 'class="content-block seo-support"' not in updated:
             updated = inject_before_main_end(updated, block)
 
-    # Replace repetitive tool-page copy with a guide written for this exact utility.
+    # Put a concise, tool-specific explanation before the interactive controls.
     if len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
+        intro = quick_intro_block(path, updated)
+        if intro:
+            intro_pattern = r"<section\\b[^>]*class=['\\"][^'\\"]*tool-quick-intro[^'\\"]*['\\"][^>]*>.*?</section>"
+            if re.search(intro_pattern, updated, re.I | re.S):
+                updated = re.sub(intro_pattern, lambda _match: intro, updated, count=1, flags=re.I | re.S)
+            else:
+                lead_pattern = r"(<p\\b[^>]*class=['\\"]lead['\\"][^>]*>.*?</p>)"
+                if re.search(lead_pattern, updated, re.I | re.S):
+                    updated = re.sub(lead_pattern, lambda match: match.group(1) + intro, updated, count=1, flags=re.I | re.S)
+                else:
+                    updated = inject_before_main_end(updated, intro)
+
         guide = guide_block(path, updated)
         if guide:
-            article_pattern = r"<article\b[^>]*class=['\"][^'\"]*content-block[^'\"]*['\"][^>]*>.*?</article>"
+            article_pattern = r"<article\\b[^>]*class=['\\"][^'\\"]*content-block[^'\\"]*['\\"][^>]*>.*?</article>"
             if re.search(article_pattern, updated, re.I | re.S):
                 updated = re.sub(article_pattern, lambda _match: guide, updated, count=1, flags=re.I | re.S)
             else:
                 updated = inject_before_main_end(updated, guide)
-
     # Use the same footer navigation and site identity on every published page.
     standard_footer = (
         '<footer class="site-footer"><a class="brand" href="/"><span class="brand-mark">T</span><span>ToolNova</span></a>'
@@ -258,6 +269,21 @@ ET.indent(urlset, space="  ")
 css_path = ROOT / "assets/css/style.css"
 css = css_path.read_text(encoding="utf-8")
 css_add = """
+/* Clear tool explanations shown before the interactive controls */
+.tool-quick-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:18px;margin:22px 0 24px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
+.tool-quick-intro h2{margin:4px 0 8px;font-size:20px;color:var(--ink)}
+.tool-quick-intro h3{margin:0 0 7px;font-size:15px;color:var(--ink)}
+.tool-quick-intro p{margin:0;line-height:1.7;color:var(--muted)}
+.tool-quick-intro .tool-section-kicker{margin:0 0 5px;color:var(--purple);font-size:11px;font-weight:800;letter-spacing:.12em}
+.tool-quick-intro-example{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tool-guide{margin-top:30px}
+.tool-guide h2{margin:28px 0 10px;font-size:21px}
+.tool-guide h2:first-child{margin-top:0}
+.tool-guide p,.tool-guide li{line-height:1.75;color:var(--muted)}
+.tool-guide ol{padding-left:24px}
+@media(max-width:680px){.tool-quick-intro{grid-template-columns:1fr;padding:17px;gap:14px}.tool-quick-intro h2{font-size:18px}.tool-quick-intro-example{padding:14px}}
+html[data-theme="dark"] .tool-quick-intro{background:var(--surface);border-color:var(--line)}
+
 /* SEO content and contextual navigation */
 .seo-support{margin:34px 0 18px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
 .seo-support h2{margin-top:0}.seo-support h3{margin:18px 0 8px;font-size:16px}
