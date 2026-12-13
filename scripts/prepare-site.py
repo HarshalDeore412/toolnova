@@ -13,8 +13,6 @@ from tool_content import guide_block
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://toolnova.click"
 OLD = "https://harshaldeore412.github.io/toolnova"
-PUBLISHER = "ca-pub-6654729011337755"
-ADSENSE = f'<script async src="https://pagead.googlesyndication.com/pagead/js/adsbygoogle.js?client={PUBLISHER}" crossorigin="anonymous"></script>'
 LOADER = '<script defer src="/assets/js/theme.js"></script>'
 AD_LOADER = '<script async src="/assets/js/ad-loader.js"></script>'
 CATEGORIES = {
