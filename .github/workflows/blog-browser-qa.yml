@@ -1,0 +1,39 @@
+name: ToolNova Blog Browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-blog.py"
+      - "scripts/prepare-site.py"
+      - "assets/js/blog.js"
+      - "assets/css/style.css"
+      - "tests/blog-browser-qa.cjs"
+      - ".github/workflows/blog-browser-qa.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  blog-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Generate complete static site
+        run: python3 scripts/prepare-site.py
+      - name: Test blog pages and interactions on desktop and mobile
+        run: node tests/blog-browser-qa.cjs
+      - name: Upload blog screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolnova-blog-browser-qa
+          path: test-results/blog/
+          if-no-files-found: warn
+          retention-days: 14
