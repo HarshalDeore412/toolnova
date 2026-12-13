@@ -1,0 +1,162 @@
+const { chromium } = require("playwright");
+const sharp = require("sharp");
+const JSZip = require("jszip");
+const { PDFDocument } = require("pdf-lib");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawn, execFileSync } = require("node:child_process");
+
+const root = path.resolve(__dirname, "..");
+const base = "http://127.0.0.1:8765";
+const shots = path.join(root, "test-results", "image-tools");
+const fixtures = path.join(root, "test-results", "fixtures");
+fs.mkdirSync(shots, { recursive: true });
+fs.mkdirSync(fixtures, { recursive: true });
+
+async function makeFixtures() {
+  const svg = Buffer.from('<svg width="480" height="320" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><rect x="8" y="8" width="464" height="304" fill="#e8f0ff" stroke="#123456" stroke-width="8"/><text x="240" y="150" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#111">TOOLNOVA TEST</text><text x="240" y="205" text-anchor="middle" font-family="Arial" font-size="24" fill="#111">SAMPLE IMAGE 2026</text></svg>');
+  const png = path.join(fixtures, "sample.png");
+  await sharp(svg).png().toFile(png);
+  await sharp(svg).webp().toFile(path.join(fixtures, "sample.webp"));
+  await sharp(svg).avif({ quality: 70 }).toFile(path.join(fixtures, "sample.avif"));
+  await sharp(svg).resize(640, 480).png().toFile(path.join(fixtures, "sample-2.png"));
+  const heic = path.join(fixtures, "sample.heic");
+  execFileSync("heif-enc", ["-q", "85", "-o", heic, png], { stdio: "inherit" });
+  return { png, png2: path.join(fixtures, "sample-2.png"), webp: path.join(fixtures, "sample.webp"), avif: path.join(fixtures, "sample.avif"), heic };
+}
+
+async function main() {
+  const fixture = await makeFixtures();
+  const server = spawn("python3", ["-m", "http.server", "8765", "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore" });
+  let browser;
+  const errors = [];
+  const results = [];
+  const record = (name, status, detail = "") => { results.push({ name, status, detail }); process.stdout.write(status + ": " + name + (detail ? " — " + detail : "") + "\n"); };
+  try {
+    await new Promise((resolve, reject) => {
+      const start = Date.now();
+      const poll = async () => {
+        try { const r = await fetch(base); if (r.ok) return resolve(); } catch {}
+        if (Date.now() - start > 15000) return reject(new Error("Local preview server did not start"));
+        setTimeout(poll, 250);
+      };
+      poll();
+    });
+    browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+    const context = await browser.newContext({ acceptDownloads: true });
+    const page = await context.newPage();
+    page.on("pageerror", e => errors.push(e.message));
+
+    const slugs = ["webp-converter","heic-to-jpg","avif-converter","image-watermark","image-to-text-ocr","favicon-generator","passport-photo-maker","image-to-pdf"];
+    for (const viewport of [{ name: "desktop", width: 1365, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const slug of slugs) {
+        await page.goto(base + "/image-tools/" + slug + "/", { waitUntil: "domcontentloaded" });
+        await page.locator("#tool-form button").waitFor({ state: "visible", timeout: 15000 });
+        const layout = await page.evaluate(() => ({
+          width: document.documentElement.scrollWidth,
+          viewport: window.innerWidth,
+          title: document.querySelector("h1")?.innerText || "",
+          button: document.querySelector("#tool-form button")?.getBoundingClientRect().toJSON()
+        }));
+        if (layout.width > layout.viewport + 1) throw new Error(viewport.name + " horizontal overflow on " + slug + ": " + layout.width + "/" + layout.viewport);
+        if (!layout.title || !layout.button || layout.button.width <= 0) throw new Error(viewport.name + " page content missing on " + slug);
+        await page.screenshot({ path: path.join(shots, viewport.name + "-" + slug + ".png"), fullPage: true });
+        record(viewport.name + " layout: " + slug, "PASS", "viewport " + viewport.width + "px; no horizontal overflow");
+      }
+    }
+
+    async function open(slug) {
+      await page.setViewportSize({ width: 1365, height: 900 });
+      await page.goto(base + "/image-tools/" + slug + "/", { waitUntil: "domcontentloaded" });
+      await page.locator("#extra-files").waitFor();
+    }
+    async function downloadAfterSubmit() {
+      const pair = await Promise.all([
+        page.waitForEvent("download", { timeout: 120000 }),
+        page.locator("#tool-form button[type=submit]").click()
+      ]);
+      const download = pair[0];
+      const file = await download.path();
+      if (!file) throw new Error("Browser did not produce a downloadable file");
+      return { name: download.suggestedFilename(), data: fs.readFileSync(file) };
+    }
+    const imageFile = p => ({ name: path.basename(p), mimeType: p.endsWith(".webp") ? "image/webp" : p.endsWith(".avif") ? "image/avif" : p.endsWith(".heic") ? "image/heic" : "image/png", buffer: fs.readFileSync(p) });
+
+    await open("webp-converter");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.webp));
+    await page.locator("#output-format").selectOption("image/jpeg");
+    const webpOut = await downloadAfterSubmit();
+    if (!webpOut.name.endsWith(".jpg") || webpOut.data[0] !== 0xff || webpOut.data[1] !== 0xd8) throw new Error("WebP to JPG output is not a valid JPEG");
+    record("WebP to JPG real-file conversion", "PASS", webpOut.name + "; " + webpOut.data.length + " bytes");
+
+    await open("heic-to-jpg");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.heic));
+    if (!(await page.locator("#result").innerText()).includes("ready")) throw new Error("HEIC file selection did not complete");
+    const heicOut = await downloadAfterSubmit();
+    if (!heicOut.name.endsWith(".jpg") || heicOut.data[0] !== 0xff || heicOut.data[1] !== 0xd8) throw new Error("HEIC conversion output is not a valid JPEG");
+    record("HEIC to JPG real-file conversion", "PASS", heicOut.name + "; " + heicOut.data.length + " bytes");
+
+    await open("avif-converter");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.avif));
+    await page.locator("#output-format").selectOption("image/png");
+    const avifOut = await downloadAfterSubmit();
+    if (!avifOut.name.endsWith(".png") || avifOut.data.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("AVIF to PNG output is not a valid PNG");
+    record("AVIF to PNG real-file conversion", "PASS", avifOut.name + "; " + avifOut.data.length + " bytes");
+
+    await open("image-watermark");
+    await page.locator("#extra-files").setInputFiles([imageFile(fixture.png), imageFile(fixture.png2)]);
+    await page.locator("#wm-text").fill("TOOLNOVA QA");
+    const watermarkOut = await downloadAfterSubmit();
+    const watermarkZip = await JSZip.loadAsync(watermarkOut.data);
+    const watermarked = Object.keys(watermarkZip.files).filter(x => x.endsWith("-watermarked.png"));
+    if (watermarked.length !== 2) throw new Error("Watermark ZIP expected 2 images, found " + watermarked.length);
+    record("Image watermark batch and ZIP", "PASS", watermarked.length + " watermarked PNG files");
+
+    await open("image-to-text-ocr");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.png));
+    await page.locator("#tool-form button[type=submit]").click();
+    await page.waitForFunction(() => document.querySelector("#result")?.textContent.includes("OCR finished"), { timeout: 240000 });
+    const ocrText = await page.locator("#ocr-output").inputValue();
+    if (!/TOOLNOVA/i.test(ocrText)) throw new Error("OCR did not recognise expected sample text: " + ocrText.slice(0,100));
+    record("Image OCR real-file recognition", "PASS", "recognised TOOLNOVA; " + ocrText.length + " characters");
+
+    await open("favicon-generator");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.png));
+    await page.locator("#app-name").fill("ToolNova QA Site");
+    const faviconOut = await downloadAfterSubmit();
+    const faviconZip = await JSZip.loadAsync(faviconOut.data);
+    const iconNames = ["favicon-16x16.png","favicon-32x32.png","favicon-48x48.png","favicon-180x180.png","favicon-192x192.png","favicon-512x512.png","site.webmanifest","favicon-html-snippet.txt"];
+    for (const name of iconNames) if (!faviconZip.file(name)) throw new Error("Favicon pack missing " + name);
+    const icon512 = await faviconZip.file("favicon-512x512.png").async("nodebuffer");
+    const iconMeta = await sharp(icon512).metadata();
+    if (iconMeta.width !== 512 || iconMeta.height !== 512) throw new Error("Favicon 512 icon dimensions are wrong");
+    record("Favicon ZIP and icon dimensions", "PASS", iconNames.length + " expected files; 512x512 PNG verified");
+
+    await open("passport-photo-maker");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.png));
+    const photoOut = await downloadAfterSubmit();
+    const photoMeta = await sharp(photoOut.data).metadata();
+    if (photoMeta.width !== 413 || photoMeta.height !== 531 || photoMeta.format !== "jpeg") throw new Error("Unexpected passport photo output: " + JSON.stringify(photoMeta));
+    record("Passport photo dimensions and JPEG output", "PASS", photoMeta.width + "x" + photoMeta.height + "px; JPEG");
+
+    await open("image-to-pdf");
+    await page.locator("#extra-files").setInputFiles([imageFile(fixture.png), imageFile(fixture.png2)]);
+    const pdfOut = await downloadAfterSubmit();
+    const pdf = await PDFDocument.load(pdfOut.data);
+    if (pdf.getPageCount() !== 2) throw new Error("Expected a 2-page PDF, received " + pdf.getPageCount() + " pages");
+    record("Multiple images to PDF", "PASS", pdf.getPageCount() + " pages; " + pdfOut.data.length + " bytes");
+
+    if (errors.length) throw new Error("Uncaught browser errors: " + errors.join(" | "));
+    record("Browser JavaScript runtime errors", "PASS", "No uncaught page errors observed");
+    process.stdout.write("\nIMAGE TOOL QA PASSED: " + results.length + " checks\n");
+  } catch (error) {
+    record("Image browser QA", "FAIL", error.stack || error.message);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    server.kill("SIGTERM");
+    fs.writeFileSync(path.join(shots, "qa-results.json"), JSON.stringify(results, null, 2));
+  }
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });
