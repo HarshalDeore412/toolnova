@@ -1,0 +1,42 @@
+name: ToolNova Image Browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - "image-tools/**"
+      - "assets/js/image-tools-extra.js"
+      - "assets/css/**"
+      - "scripts/prepare-site.py"
+      - "tests/image-tools-browser.test.cjs"
+      - ".github/workflows/image-browser-qa.yml"
+  pull_request:
+    branches: [main]
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install image fixture encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libheif-examples
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save playwright sharp jszip pdf-lib
+          npx playwright install --with-deps chromium
+      - name: Build static site
+        run: python3 scripts/prepare-site.py
+      - name: Run desktop, mobile and real-file tests
+        run: node tests/image-tools-browser.test.cjs
+      - name: Upload browser screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toolnova-image-browser-qa
+          path: test-results/image-tools/
+          if-no-files-found: warn
+          retention-days: 14
