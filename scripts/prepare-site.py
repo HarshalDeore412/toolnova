@@ -28,8 +28,8 @@ CATEGORIES = {
     },
     "image-tools": {
         "heading": "Free online image tools for common file tasks",
-        "copy": "Resize images to specific dimensions, compress supported image formats, crop a picture, convert JPG to PNG or PNG to JPG, inspect image dimensions, pick pixel colours and create Base64 image data. Processing takes place in your browser for these tools. Keep an original copy of important images and check the downloaded file before using it.",
-        "links": [("Image Resizer", "image-resizer"), ("Image Compressor", "image-compressor"), ("JPG to PNG Converter", "jpg-to-png"), ("PNG to JPG Converter", "png-to-jpg")]
+        "copy": "Resize and compress images, convert JPG, PNG, WebP, HEIC and AVIF formats where browser decoding is supported, add text or logo watermarks, extract text with OCR, generate favicon packs, prepare common passport-photo dimensions and combine multiple images into a PDF. Image processing happens in your browser. Some tools load open-source libraries and language data from public CDNs on demand. Keep original copies and review outputs before use.",
+        "links": [("WebP to JPG / PNG", "webp-converter"), ("HEIC to JPG", "heic-to-jpg"), ("AVIF Converter", "avif-converter"), ("Image Watermark", "image-watermark"), ("Image to Text OCR", "image-to-text-ocr"), ("Favicon Generator", "favicon-generator"), ("Passport Photo Maker", "passport-photo-maker"), ("Image to PDF", "image-to-pdf")]
     },
     "pdf-tools": {
         "heading": "Free PDF tools to manage documents in your browser",
