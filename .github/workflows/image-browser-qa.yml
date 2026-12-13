@@ -23,7 +23,7 @@ jobs:
       - name: Install image fixture encoder
         run: |
           sudo apt-get update
-          sudo apt-get install -y libheif-examples
+          sudo apt-get install -y libheif-examples libheif-plugin-x265
       - name: Install browser test dependencies
         run: |
           npm install --no-save playwright sharp jszip pdf-lib
