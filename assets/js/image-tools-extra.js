@@ -35,7 +35,7 @@ converted=await Promise.all(files.map(async f=>{if(!/image\/hei[cf]/i.test(f.typ
 }
 const type=slug==="heic-to-jpg"?"image/jpeg":$("output-format").value;
 let done=0;
-for(const item of converted){const c=canvas(item.img.naturalWidth,item.img.naturalHeight),ctx=c.getContext("2d");if(type==="image/jpeg"){ctx.fillStyle=$("bg-color").value;ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(item.img,0,0);const b=await blob(c,type,.92);download(b,slugName(item.file.name)+"."+(type==="image/jpeg"?"jpg":type==="image/png"?"png":"webp"));done++}
+for(const item of converted){const c=canvas(item.img.naturalWidth,item.img.naturalHeight),ctx=c.getContext("2d");if(type==="image/jpeg"){const bg=$("bg-color");ctx.fillStyle=bg?bg.value:"#ffffff";ctx.fillRect(0,0,c.width,c.height)}ctx.drawImage(item.img,0,0);const b=await blob(c,type,.92);download(b,slugName(item.file.name)+"."+(type==="image/jpeg"?"jpg":type==="image/png"?"png":"webp"));done++}
 say("Converted "+done+" image(s). Your browser downloaded each output file.");
 return;
 }
