@@ -41,7 +41,7 @@ async function main() {
     browser = await chromium.launch({ headless:true, args:["--no-sandbox"] });
     const context = await browser.newContext({ acceptDownloads:true });
     const page = await context.newPage();
-    page.on("pageerror", e => errors.push(e.message));
+    page.on("pageerror", e => errors.push("route=" + page.url() + " | " + (e.stack || e.message)));
     const pages = [...new Set(collectHtml(root))].sort();
     for (const viewport of [{name:"desktop",width:1365,height:900},{name:"mobile",width:390,height:844}]) {
       await page.setViewportSize({width:viewport.width,height:viewport.height});
