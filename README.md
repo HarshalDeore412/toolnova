@@ -2,7 +2,7 @@
 
 **Free online tools that are simple, fast, and accessible.**
 
-ToolNova brings 56 free browser-first tools together across calculators, text, images, PDF management, developer utilities and everyday tasks.
+ToolNova brings 64 free browser-first tools together across calculators, text, images, PDF management, developer utilities and everyday tasks.
 
 ## Release status
 
@@ -10,7 +10,7 @@ Six categories are available:
 - Phase 1: 10 calculators
 - Phase 2: 10 text tools
 - Phase 3: 16 image tools
-- Phase 4: 7 developer tools
+- Phase 4: 15 developer tools
 - Phase 5: 5 everyday tools
 - PDF tools: 8 PDF management and conversion tools
 
@@ -35,7 +35,7 @@ Open http://localhost:8000.
 - `calculators/` — 10 calculator pages
 - `text-tools/` — 10 text-tool pages
 - `image-tools/` — 16 image-tool pages
-- `developer-tools/` — 7 developer-tool pages
+- `developer-tools/` — 15 developer-tool pages
 - `everyday-tools/` — 5 everyday-tool pages
 - `assets/css/` — shared styles
 - `assets/js/` — shared browser-side tool engines
@@ -48,4 +48,4 @@ Most processing runs locally in your browser. The QR Code Generator loads its QR
 
 ## Roadmap
 
-All five planned phases are complete. See [ROADMAP.md](ROADMAP.md). MIT licensed; see [LICENSE](LICENSE).
+Priority 3 developer tools are now included. See [ROADMAP-100-DAYS.md](ROADMAP-100-DAYS.md) for the internal development plan. MIT licensed; see [LICENSE](LICENSE).
