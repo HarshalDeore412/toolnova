@@ -145,3 +145,28 @@ These are supporting informational queries. The corresponding tool pages remain 
 - If users land on an article but do not continue to a tool, improve the placement and clarity of the relevant tool link.
 - Do not create near-duplicate articles for small wording variations such as "PDF to JPG" and "convert PDF to JPG online"; consolidate overlapping intent into one useful page.
 - Keyword demand and competition must be validated using the site's own Search Console data and an up-to-date keyword research source. These targets are not measured volume estimates.
+
+ 
+## Priority 3 developer tool keyword targets — 13 December 2026
+
+These are intent-led page targets, not measured search volumes. Validate them with Search Console after indexing.
+
+| Page | Primary query target | Supporting queries |
+|---|---|---|
+| /developer-tools/uuid-generator/ | UUID generator online | UUID v4 generator, bulk UUID generator |
+| /developer-tools/hash-generator/ | SHA-256 hash generator | SHA-512 hash generator, hash text online, file checksum generator |
+| /developer-tools/jwt-decoder/ | JWT decoder online | decode JWT token, JWT header and payload decoder |
+| /developer-tools/regex-tester/ | regex tester online | JavaScript regex tester, regular expression checker |
+| /developer-tools/cron-expression-builder/ | cron expression generator | cron expression builder, cron schedule tester, next cron run |
+| /developer-tools/yaml-to-json/ | YAML to JSON converter | convert YAML online, YAML validator, JSON converter |
+| /developer-tools/xml-formatter/ | XML formatter online | XML validator, beautify XML, format XML code |
+| /developer-tools/csv-json-converter/ | CSV to JSON converter | JSON to CSV converter, CSV parser online, convert CSV file to JSON |
+
+### Developer tool accuracy notes
+
+- UUID generation uses the browser's cryptographically secure random API.
+- SHA-256/SHA-512 use Web Crypto; file hashing reads the selected file locally.
+- JWT decoding is not signature verification and must never be presented as authentication or trust validation.
+- Cron preview supports standard five-field expressions and local browser time; scheduler dialects vary.
+- YAML parsing uses js-yaml from a public CDN. CSV parsing supports quoted commas, escaped quotes and multiline quoted cells.
+- XML validation checks well-formedness only, not XSD/DTD schema validity.
