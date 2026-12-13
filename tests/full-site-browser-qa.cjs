@@ -25,7 +25,7 @@ function collectHtml(dir, rel = "") {
     const abs = path.join(dir, entry.name);
     const next = path.join(rel, entry.name);
     if (entry.isDirectory()) found.push(...collectHtml(abs, next));
-    else if (entry.isFile() && entry.name.toLowerCase() === "index.html") found.push("/" + rel.replace(/\\/g,"/") + (rel ? "/" : "") );
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".html")) { const normalized = next.replace(/\\/g,"/"); found.push(normalized.endsWith("/index.html") ? "/" + normalized.slice(0,-"index.html".length) : "/" + normalized); }
   }
   return found;
 }
