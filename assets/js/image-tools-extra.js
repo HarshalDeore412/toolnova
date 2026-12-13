@@ -26,6 +26,8 @@ async function run(slug){
 const out=$("download-result");out.hidden=true;
 if(!files.length)throw new Error("Choose at least one image first.");
 if(slug==="webp-converter"||slug==="avif-converter"||slug==="heic-to-jpg"){
+const valid=slug==="webp-converter"?f=>f.type==="image/webp"||/\.webp$/i.test(f.name):slug==="avif-converter"?f=>f.type==="image/avif"||/\.avif$/i.test(f.name):f=>/image\/hei[cf]/i.test(f.type)||/\.(heic|heif)$/i.test(f.name);
+if(files.some(f=>!valid(f)))throw new Error("Please select only "+(slug==="webp-converter"?"WebP":slug==="avif-converter"?"AVIF":"HEIC/HEIF")+" files.");
 let converted=images;
 if(slug==="heic-to-jpg"){
 await loadScript("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js");
@@ -74,7 +76,7 @@ const b=new Blob([await pdf.save()],{type:"application/pdf"});download(b,"toolno
 function mount(){
 const slug=document.body.dataset.extraTool,tool=tools.find(t=>t.slug===slug);if(!tool)return;
 $("tool-name").textContent=tool.name;$("tool-description").textContent=tool.description;
-let html=fileInput(slug==="image-watermark"||slug==="image-to-pdf"||slug==="favicon-generator","image/*");
+let html=fileInput(slug==="image-watermark"||slug==="image-to-pdf","image/*");
 if(slug==="webp-converter"||slug==="avif-converter")html+='<label class="field">Output format<select id="output-format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><label class="field">Background for transparent pixels<input id="bg-color" type="color" value="#ffffff"></label><p class="helper">Conversion works when your browser can decode the selected source format. Transparent areas become the selected background for JPG; PNG and WebP can retain transparency.</p>';
 if(slug==="heic-to-jpg")html+='<p class="helper">Uses the heic2any browser library loaded from jsDelivr. Conversion happens on your device after the library loads.</p>';
 if(slug==="image-watermark")html+='<label class="field">Watermark text<input id="wm-text" type="text" maxlength="80" placeholder="© Your brand"></label><label class="field">Or choose a logo image<input id="wm-logo" type="file" accept="image/*"></label><div class="field-grid"><label class="field">Opacity (%)<input id="wm-opacity" type="number" min="5" max="100" value="35"></label><label class="field">Text size (% of image width)<input id="wm-size" type="number" min="1" max="20" value="4"></label></div><div class="field-grid"><label class="field">Position<select id="wm-position"><option value="bottom-right">Bottom right</option><option value="top-left">Top left</option><option value="center">Center</option></select></label><label class="field">Text colour<input id="wm-color" type="color" value="#ffffff"></label></div><p class="helper">Multiple selected images are packaged into one ZIP. A logo is scaled to fit each image.</p>';
