@@ -80,7 +80,33 @@ Avoid making every page target the same broad phrase. Each tool page should own 
 - Static homepage copy and links to all six tool categories.
 - Consistent navigation/footer on published pages.
 - Sitemap generated from the actual HTML pages in the build.
-- Updated the About page's outdated count from 40 tools / five categories to 48 tools / six categories.
+- Updated the About page's outdated count from 40 tools / five categories to 56 tools / six categories.
+
+
+## Priority 2 image tool keyword targets — 13 December 2026
+
+These are intent-led page targets, not measured search volumes. Match each page to one clear conversion or utility task and validate query demand using Search Console after indexing.
+
+| Page | Primary query target | Supporting queries |
+|---|---|---|
+| /image-tools/webp-converter/ | WebP to JPG converter | convert WebP to PNG, WebP image converter online |
+| /image-tools/heic-to-jpg/ | HEIC to JPG converter | convert iPhone HEIC to JPG, HEIF to JPEG online |
+| /image-tools/avif-converter/ | AVIF converter | convert AVIF to JPG, AVIF to PNG, AVIF to WebP |
+| /image-tools/image-watermark/ | add watermark to image | image watermark online, add logo watermark to photos, batch image watermark |
+| /image-tools/image-to-text-ocr/ | image to text converter OCR | extract text from image, photo to text, OCR online |
+| /image-tools/favicon-generator/ | favicon generator | create favicon from image, favicon PNG sizes, web manifest generator |
+| /image-tools/passport-photo-maker/ | passport photo maker | 35x45 mm photo maker, 2x2 inch photo, ID photo size maker |
+| /image-tools/image-to-pdf/ | image to PDF converter | JPG to PDF, combine images into one PDF, multiple photos to PDF |
+
+### Image tool content and accuracy notes
+
+- WebP and AVIF conversion require the browser to decode the source format. Do not imply that every browser/device supports every codec.
+- HEIC conversion loads the heic2any library from jsDelivr. Test representative iPhone files and disclose codec/library limitations.
+- OCR loads Tesseract.js and language data from public CDNs. State that output needs proofreading, especially for handwriting, tables and low-quality scans.
+- Favicon output is a PNG icon pack and web manifest, not an ICO generator. Explain that users must upload files to matching website paths.
+- Passport/photo presets are common dimensions only, not official compliance certification. Link or refer users to the relevant issuing authority's current rules.
+- Image-to-PDF rasterizes selected images into PDF pages. Explain that transparency is flattened and image quality can change.
+- Keep privacy copy precise: selected files are processed in the browser, while supporting scripts or language packs may be fetched from public CDNs.
 
 ## How to decide which keywords are actually winning
 
