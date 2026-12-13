@@ -54,7 +54,7 @@ async function main() {
           h1: document.querySelector("h1")?.innerText || "",
           width: document.documentElement.scrollWidth,
           viewport: innerWidth,
-          brokenImages: [...document.images].filter(i=>i.complete && i.naturalWidth===0).map(i=>i.src)
+          brokenImages: [...document.images].filter(i=>i.getAttribute("src") && i.complete && i.naturalWidth===0).map(i=>i.src)
         }));
         if (!info.title || !info.h1) throw new Error(viewport.name+" missing title/H1: "+route);
         if (info.width > info.viewport + 1) throw new Error(viewport.name+" horizontal overflow "+route+" ("+info.width+"/"+info.viewport+")");
