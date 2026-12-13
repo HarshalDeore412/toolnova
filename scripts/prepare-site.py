@@ -8,7 +8,7 @@ import sys
 import subprocess
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
-from tool_content import guide_block
+from tool_content import guide_block, quick_intro_block
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://toolnova.click"
