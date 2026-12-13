@@ -71,6 +71,16 @@ async function main() {
       const response=await page.goto(base+route,{waitUntil:"domcontentloaded"});
       if(!response?.ok()) throw new Error("Could not open "+route);
       await page.locator("#adv-run").waitFor({state:"visible"});
+      await page.locator("#adv-input").waitFor({state:"attached"});
+      const expectedModes = {
+        "uuid-generator":"uuid","hash-generator":"hash","jwt-decoder":"jwt",
+        "regex-tester":"regex","cron-expression-builder":"cron",
+        "yaml-to-json":"yaml","xml-formatter":"xml","csv-json-converter":"csv"
+      };
+      const actualMode = await page.locator("#advanced-tool-app").getAttribute("data-tool-mode");
+      if (actualMode !== expectedModes[slug]) {
+        throw new Error("Wrong tool mode for " + slug + ": expected " + expectedModes[slug] + ", got " + actualMode);
+      }
     }
     async function run() {
       await page.locator("#adv-run").click();
