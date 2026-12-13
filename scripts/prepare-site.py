@@ -190,7 +190,7 @@ for path in html_files:
     if len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
         guide = guide_block(path, updated)
         if guide:
-            article_pattern = r"<article\\b[^>]*class=['\"][^'\"]*content-block[^'\"]*['\"][^>]*>.*?</article>"
+            article_pattern = r"<article\b[^>]*class=['\"][^'\"]*content-block[^'\"]*['\"][^>]*>.*?</article>"
             if re.search(article_pattern, updated, re.I | re.S):
                 updated = re.sub(article_pattern, lambda _match: guide, updated, count=1, flags=re.I | re.S)
             else:
