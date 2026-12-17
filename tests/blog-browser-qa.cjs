@@ -23,7 +23,7 @@ async function main(){
     const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
     let response=await page.goto(base+"/blog/",{waitUntil:"networkidle"});
     check("Blog index route loads",!!response&&response.status()===200);
-    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===13,"Expected 13 published guides");
+    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===33,"Expected 33 published guides");
     check("Blog search control exists",await page.locator("#blog-search").isVisible());
     await page.locator("#blog-search").fill("GST");
     check("Blog search filters results",await page.locator("#blog-grid .blog-card:visible").count()===1);
@@ -35,7 +35,7 @@ async function main(){
     check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===8);
     check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
     await page.locator('[data-filter="all"]').click();
-    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===13);
+    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===33);
     await page.locator('#blog-grid .blog-card h2 a').first().click();
     await page.waitForLoadState("domcontentloaded");
     check("Article links open a full guide",page.url().includes("/blog/")&&!page.url().endsWith("/blog/")&&await page.locator(".blog-article h1").isVisible());
@@ -47,11 +47,15 @@ async function main(){
     check("PDF archive route loads",!!response&&response.status()===200&&await page.locator("h1").innerText()==="PDF Guides");
     check("PDF archive lists eight guides",await page.locator(".blog-grid .blog-card").count()===8);
     response=await page.goto(base+"/blog/category/calculators/",{waitUntil:"networkidle"});
-    check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===2);
+    check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
-    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===2);
+    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===6);
     response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
-    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===1);
+    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
+    response=await page.goto(base+"/blog/category/text/",{waitUntil:"networkidle"});
+    check("Text archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
+    response=await page.goto(base+"/blog/category/everyday/",{waitUntil:"networkidle"});
+    check("Everyday archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===4);
     await page.setViewportSize({width:390,height:844});
     await page.goto(base+"/blog/",{waitUntil:"networkidle"});
     const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
