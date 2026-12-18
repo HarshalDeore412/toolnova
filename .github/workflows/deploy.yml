@@ -80,7 +80,7 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: toolnova-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify live homepage and blog routes
+      - name: Verify live SEO content and canonical URLs
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
@@ -88,6 +88,7 @@ jobs:
           check_route() {
             route="$1"
             expected="$2"
+            canonical="$3"
             url="${PAGES_URL%/}${route}?__pages_verify=${GITHUB_SHA}"
             echo "Checking ${url}"
             code=$(curl --silent --show-error --location --output /tmp/pages-check.html --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 -H "Cache-Control: no-cache" "${url}")
@@ -102,13 +103,22 @@ jobs:
               exit 1
             fi
             if ! grep -Fq "${expected}" /tmp/pages-check.html; then
-              echo "Route ${route} returned HTML but not the expected ToolNova page content: ${expected}"
+              echo "Route ${route} is missing expected content: ${expected}"
               head -c 1500 /tmp/pages-check.html || true
               exit 1
             fi
-            echo "PASS ${url}: HTTP ${code} and expected content found"
+            if ! grep -Fq "<link rel=\"canonical\" href=\"${canonical}\">" /tmp/pages-check.html; then
+              echo "Route ${route} has an incorrect or missing self-canonical; expected ${canonical}"
+              grep -oi '<link[^>]*canonical[^>]*>' /tmp/pages-check.html || true
+              exit 1
+            fi
+            echo "PASS ${url}: HTTP ${code}, content and self-canonical verified"
           }
 
-          check_route "/" "ToolNova — Free Online Tools for Everyday Work"
-          check_route "/blog/" "Practical guides for everyday digital tasks"
-          check_route "/blog/category/pdf/" "PDF Tools"
+          check_route "/" "ToolNova — Free Online Tools for Everyday Work" "https://toolnova.click/"
+          check_route "/blog/" "Practical guides for everyday digital tasks" "https://toolnova.click/blog/"
+          check_route "/blog/category/pdf/" "PDF Tools" "https://toolnova.click/blog/category/pdf/"
+          check_route "/calculators/" "Free calculators for everyday decisions" "https://toolnova.click/calculators/"
+          check_route "/image-tools/" "Free online image tools for common file tasks" "https://toolnova.click/image-tools/"
+          check_route "/text-tools/" "Free text tools for writing and editing" "https://toolnova.click/text-tools/"
+          check_route "/pdf-tools/" "Free PDF tools to manage documents in your browser" "https://toolnova.click/pdf-tools/"
