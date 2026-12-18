@@ -14,6 +14,23 @@ CATEGORIES = {
     "text": ("Text Guides", "Practical ways to count, clean, compare and prepare text for writing and web publishing."),
     "everyday": ("Everyday Guides", "Step-by-step help for common QR code, password, unit and time-zone tasks.")
 }
+# Curated Unsplash photos. Each source page is linked in the article caption.
+BLOG_IMAGES = {
+    "pdf": {"src": "https://images.unsplash.com/photo-1583521214690-73421a1829a9?auto=format&fit=crop&w=1200&q=80", "alt": "Paper documents and file folders arranged in an office", "photographer": "Wesley Tingey", "page": "https://unsplash.com/photos/stacks-of-paper-documents-and-file-folders-snNHKZ-mGfE"},
+    "calculators": {"src": "https://images.unsplash.com/photo-1767423802472-f5fd07dfdb10?auto=format&fit=crop&w=1200&q=80", "alt": "Financial paperwork and money arranged on a desk", "photographer": "Jakub Żerdzicki", "page": "https://unsplash.com/photos/money-and-documents-on-a-desk-kA5YVMRfDxc"},
+    "images": {"src": "https://images.unsplash.com/photo-1679312995862-b6a43db982d6?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop and camera in a digital photography workspace", "photographer": "Kawê Rodrigues", "page": "https://unsplash.com/photos/a-person-sitting-at-a-desk-with-a-laptop-and-a-camera-d_XiPToXk3E"},
+    "developer": {"src": "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop displaying a code editor in a developer workspace", "photographer": "Unsplash contributor", "page": "https://unsplash.com/s/photos/laptop-code"},
+    "text": {"src": "https://images.unsplash.com/photo-1743796055651-41c743ff2465?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop and notebook used for writing and editing", "photographer": "Unsplash contributor", "page": "https://unsplash.com/s/photos/writing-notebook-laptop"},
+    "everyday": {"src": "https://images.unsplash.com/photo-1682072155213-856c2ab9d629?auto=format&fit=crop&w=1200&q=80", "alt": "Smartphone scanning a QR code", "photographer": "Marielle Ursua", "page": "https://unsplash.com/photos/a-person-holding-a-smart-phone-in-their-hand-wRrhYoqYIvM"}
+}
+
+def image_markup(post, featured=False):
+    photo = BLOG_IMAGES[post["category"]]
+    image = f'<img src="{photo["src"]}" alt="{escape(photo["alt"], quote=True)}" width="1200" height="675" loading="lazy" decoding="async">'
+    if featured:
+        return f'<figure class="blog-featured-image">{image}<figcaption>Photo by <a href="{photo["page"]}" target="_blank" rel="noopener noreferrer">{escape(photo["photographer"])}</a> · <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a></figcaption></figure>'
+    return f'<a class="blog-card-image" href="/blog/{post["slug"]}/" tabindex="-1" aria-hidden="true">{image}</a>'
+
 POSTS = [
 {
 "slug":"how-to-merge-pdf-files-online","category":"pdf","title":"How to Merge PDF Files Online for Free","description":"Learn how to combine multiple PDF files into one document, arrange their order and download the merged PDF in your browser.","date":"2026-12-13","minutes":5,"tool":"/pdf-tools/pdf-merger/","tool_name":"Free PDF Merger",
@@ -230,7 +247,7 @@ POSTS = [
 ]
 
 def card(post):
-    return f'<article class="blog-card" data-category="{post["category"]}"><p class="blog-card-meta">{escape(CATEGORIES[post["category"]][0])} · {post["minutes"]} min read</p><h2><a href="/blog/{post["slug"]}/">{escape(post["title"])}</a></h2><p>{escape(post["description"])}</p><a class="blog-read-more" href="/blog/{post["slug"]}/">Read guide →</a></article>'
+    return f'<article class="blog-card" data-category="{post["category"]}">{image_markup(post)}<p class="blog-card-meta">{escape(CATEGORIES[post["category"]][0])} · {post["minutes"]} min read</p><h2><a href="/blog/{post["slug"]}/">{escape(post["title"])}</a></h2><p>{escape(post["description"])}</p><a class="blog-read-more" href="/blog/{post["slug"]}/">Read guide →</a></article>'
 
 def header():
     return '<header class="site-header"><a class="brand" href="/"><span class="brand-mark">T</span><span>ToolNova</span></a><nav><a href="/">Home</a><a href="/calculators/">Calculators</a><a href="/pdf-tools/">PDF Tools</a><a href="/blog/">Blog</a></nav></header>'
@@ -256,7 +273,7 @@ def article_html(post):
     faqs = "".join(f'<div class="faq"><h3>{escape(q)}</h3><p>{escape(a)}</p></div>' for q,a in post["faqs"])
     related = [p for p in POSTS if p["category"] == post["category"] and p["slug"] != post["slug"]][:3]
     related_html = "".join(f'<li><a href="/blog/{p["slug"]}/">{escape(p["title"])}</a></li>' for p in related)
-    body = f'''<div class="breadcrumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/category/{post["category"]}/">{escape(category_name)}</a> / {escape(post["title"])}</div><article class="blog-article"><p class="eyebrow">{escape(category_name)}</p><h1 class="page-title">{escape(post["title"])}</h1><p class="lead">{escape(post["description"])}</p><p class="blog-byline">By ToolNova Editorial Team · {post["date"]} · {post["minutes"]} min read</p><p>{post["intro"]}</p>{''.join(sections)}<section class="blog-tool-cta"><h2>Try the free ToolNova tool</h2><p>Continue with the task using our browser-based tool.</p><a class="primary-btn" href="{post["tool"]}">Open {escape(post["tool_name"])} →</a></section><section><h2>Frequently asked questions</h2>{faqs}</section><section><h2>Related guides</h2><ul class="seo-related-links">{related_html}</ul></section></article>'''
+    body = f'''<div class="breadcrumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/category/{post["category"]}/">{escape(category_name)}</a> / {escape(post["title"])}</div><article class="blog-article"><p class="eyebrow">{escape(category_name)}</p><h1 class="page-title">{escape(post["title"])}</h1><p class="lead">{escape(post["description"])}</p><p class="blog-byline">By ToolNova Editorial Team · {post["date"]} · {post["minutes"]} min read</p>{image_markup(post, featured=True)}<p>{post["intro"]}</p>{''.join(sections)}<section class="blog-tool-cta"><h2>Try the free ToolNova tool</h2><p>Continue with the task using our browser-based tool.</p><a class="primary-btn" href="{post["tool"]}">Open {escape(post["tool_name"])} →</a></section><section><h2>Frequently asked questions</h2>{faqs}</section><section><h2>Related guides</h2><ul class="seo-related-links">{related_html}</ul></section></article>'''
     return shell(post["title"]+" | ToolNova", post["description"], body)
 
 def main():
