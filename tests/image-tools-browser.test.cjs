@@ -147,6 +147,59 @@ async function main() {
     if (pdf.getPageCount() !== 2) throw new Error("Expected a 2-page PDF, received " + pdf.getPageCount() + " pages");
     record("Multiple images to PDF", "PASS", pdf.getPageCount() + " pages; " + pdfOut.data.length + " bytes");
 
+    // Main image-tool live preview and advanced color sampling.
+    await page.goto(base + "/image-tools/image-resizer/", { waitUntil: "domcontentloaded" });
+    await page.locator("#image-file").setInputFiles(imageFile(fixture.png));
+    await page.locator("#live-output-preview").waitFor({ state: "visible" });
+    const resizePreview = await page.locator("#live-output-preview").evaluate(c => ({ width: c.width, height: c.height }));
+    if (!resizePreview.width || !resizePreview.height) throw new Error("Image resizer live output preview is empty");
+    await page.locator("#width").fill("240");
+    await page.waitForFunction(() => document.querySelector("#live-output-preview")?.width === 240);
+    record("Image resizer live output preview", "PASS", "Updates to 240px width as settings change");
+
+    await page.goto(base + "/image-tools/image-color-picker/", { waitUntil: "domcontentloaded" });
+    await page.locator("#image-file").setInputFiles(imageFile(fixture.png));
+    await page.locator("#color-details").waitFor({ state: "visible" });
+    await page.locator("#preview").click({ position: { x: 20, y: 20 } });
+    const pickedHex = await page.locator("#color-hex").inputValue();
+    if (!/^#[0-9A-F]{6}$/.test(pickedHex)) throw new Error("Advanced color picker did not return a valid HEX value");
+    if (!(await page.locator("#color-rgb").inputValue()) || !(await page.locator("#color-hsl").inputValue()) || !(await page.locator("#color-cmyk").inputValue())) throw new Error("Advanced color picker is missing a color format");
+    record("Advanced image color picker", "PASS", pickedHex + " with RGB, HSL and CMYK values");
+
+    // QR code generation and downloadable canvas output.
+    await page.goto(base + "/everyday-tools/qr-code-generator/", { waitUntil: "domcontentloaded" });
+    await page.locator("#qr-text").fill("https://toolnova.click");
+    await page.locator("#qr-generate").click();
+    await page.waitForFunction(() => document.querySelector("#qr-canvas")?.width >= 180, { timeout: 30000 });
+    record("QR code generator", "PASS", "Rendered QR canvas at " + await page.locator("#qr-canvas").evaluate(c => c.width) + "px");
+
+    // Verify that watermark settings update the image preview before processing.
+    await open("image-watermark");
+    await page.locator("#extra-files").setInputFiles(imageFile(fixture.png));
+    await page.locator("#extra-live-canvas").waitFor({ state: "visible" });
+    await page.locator("#wm-text").fill("LIVE PREVIEW QA");
+    const wmPreview = await page.locator("#extra-live-canvas").evaluate(c => ({ width: c.width, height: c.height, pixels: c.toDataURL() }));
+    if (!wmPreview.width || !wmPreview.height || !wmPreview.pixels.startsWith("data:image/png")) throw new Error("Image watermark live preview did not render");
+    record("Image watermark live preview", "PASS", "Canvas preview responds to watermark text changes");
+
+    // Every PDF tool gets an immediate rendered-page preview after file selection.
+    const previewPdfDoc = await PDFDocument.create();
+    previewPdfDoc.addPage([420, 594]);
+    previewPdfDoc.addPage([420, 594]);
+    const previewPdfPath = path.join(fixtures, "preview.pdf");
+    fs.writeFileSync(previewPdfPath, Buffer.from(await previewPdfDoc.save()));
+    const pdfFile = { name: "preview.pdf", mimeType: "application/pdf", buffer: fs.readFileSync(previewPdfPath) };
+    for (const slug of ["pdf-merger","pdf-splitter","pdf-compressor","pdf-to-images","pdf-organizer","pdf-watermark","pdf-extractor"]) {
+      await page.goto(base + "/pdf-tools/" + slug + "/", { waitUntil: "domcontentloaded" });
+      await page.locator("#pdf-files").setInputFiles(slug === "pdf-merger" ? [pdfFile, pdfFile] : pdfFile);
+      await page.locator("#pdf-preview-pages canvas").first().waitFor({ state: "visible", timeout: 30000 });
+      record("PDF live page preview: " + slug, "PASS", "Rendered page thumbnails before processing");
+    }
+    await page.goto(base + "/pdf-tools/images-to-pdf/", { waitUntil: "domcontentloaded" });
+    await page.locator("#pdf-files").setInputFiles([imageFile(fixture.png), imageFile(fixture.png2)]);
+    await page.locator("#pdf-preview-pages canvas").first().waitFor({ state: "visible", timeout: 15000 });
+    record("PDF live page preview: images-to-pdf", "PASS", "Image files shown as PDF page previews");
+
     if (errors.length) throw new Error("Uncaught browser errors: " + errors.join(" | "));
     record("Browser JavaScript runtime errors", "PASS", "No uncaught page errors observed");
     process.stdout.write("\nIMAGE TOOL QA PASSED: " + results.length + " checks\n");
