@@ -21,6 +21,12 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Normalize custom-domain URLs and AdSense tags
         run: python3 scripts/prepare-site.py
+      - name: Install and bundle the local QR engine
+        run: |
+          npm install --no-save --package-lock=false qrcode@1.5.4
+          mkdir -p assets/js/vendor
+          cp node_modules/qrcode/build/qrcode.min.js assets/js/vendor/qrcode.min.js
+          test -s assets/js/vendor/qrcode.min.js
       - name: Validate required published pages and sitemap
         run: |
           python3 - <<'PY'
