@@ -276,7 +276,7 @@ for path in html_files:
 
 # Fail the build if SEO transformations were not written into the actual publishable HTML.
 def visible_word_count(markup):
-    visible = re.sub(r"<(script|style|noscript)\\b[^>]*>.*?</\\1>", " ", markup, flags=re.I | re.S)
+    visible = re.sub(r"<(script|style|noscript)\b[^>]*>.*?</\1>", " ", markup, flags=re.I | re.S)
     visible = re.sub(r"<[^>]+>", " ", visible)
     visible = re.sub(r"&(?:nbsp|amp|quot|#39|lt|gt);", " ", visible, flags=re.I)
     return len(re.findall(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*", visible))
@@ -302,7 +302,7 @@ for path in html_files:
             raise SystemExit(f"SEO build failed: {rel} has insufficient visible text")
 
     markup = path.read_text(encoding="utf-8")
-    canonicals = re.findall(r'<link\\s+rel=["\\']canonical["\\']\\s+href=["\\']([^"\\']+)["\\']', markup, re.I)
+    canonicals = re.findall(r'<link\s+rel=["\']canonical["\']\s+href=["\']([^"\']+)["\']', markup, re.I)
     expected = page_url(path)
     if canonicals != [expected]:
         raise SystemExit(f"SEO build failed: {rel} canonical must be exactly {expected}; found {canonicals}")
