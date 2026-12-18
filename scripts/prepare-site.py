@@ -18,32 +18,32 @@ AD_LOADER = '<script async src="/assets/js/ad-loader.js"></script>'
 CATEGORIES = {
     "calculators": {
         "heading": "Free calculators for everyday decisions",
-        "copy": "Use online calculators to work out percentages, discounts, age, BMI, dates, interest and monthly loan payments. For India-focused calculations, the GST calculator helps estimate tax-inclusive or tax-exclusive amounts, while the salary calculator provides an estimate based on the inputs you enter. Check assumptions and applicable rules before using a result for a financial decision.",
+        "copy": "ToolNova’s free online calculators help you check everyday numbers without installing an app or creating an account. Calculate percentages and discounts, estimate age and BMI, compare dates, work out simple or compound interest, estimate loan EMIs, and explore GST and salary calculations. Each calculator is designed around clear inputs and an immediate result, so you can test different scenarios and understand how changing one value affects the outcome. For a useful estimate, enter accurate figures and check the units, compounding frequency, tax treatment and time period before comparing results. Loan, salary, GST and interest calculations are illustrative rather than financial, tax or legal advice; actual amounts can depend on lender terms, current rules, deductions and other conditions. Use the result as a starting point, then confirm important decisions with the relevant provider or official source.",
         "links": [("GST Calculator", "gst-calculator"), ("Loan EMI Calculator", "loan-emi-calculator"), ("Percentage Calculator", "percentage-calculator"), ("Salary Calculator", "salary-calculator")]
     },
     "text-tools": {
         "heading": "Free text tools for writing and editing",
-        "copy": "Clean up text, count words and characters, convert letter case, compare two versions, remove duplicate lines and create URL-friendly slugs. These browser-based utilities are useful when preparing articles, website copy, documents, social posts or developer content. Review the output before publishing, especially when formatting or comparing multilingual text.",
+        "copy": "ToolNova’s text utilities help prepare, inspect and transform text for documents, websites, study notes and everyday writing. Count words, characters and lines; convert text between upper, lower, title and sentence case; remove extra spaces or duplicate lines; reverse text; compare two versions; and create URL-friendly slugs. These tools are useful when editing an article, checking a short assignment, cleaning copied data or preparing labels and headings. Choose the tool that matches the task, paste or type your text, and review the result before copying it into another application. Formatting rules can behave differently with emoji, combining characters, punctuation and languages that do not use spaces between words, so treat counts as practical estimates rather than a universal linguistic measurement. For sensitive information, avoid pasting confidential material into websites unless you have checked the privacy practices and processing method. Keep an original copy when making large text changes.",
         "links": [("Word Counter", "word-counter"), ("Character Counter", "character-counter"), ("Case Converter", "case-converter"), ("Text Diff Checker", "text-diff-checker")]
     },
     "image-tools": {
         "heading": "Free online image tools for common file tasks",
-        "copy": "Resize and compress images, convert JPG, PNG, WebP, HEIC and AVIF formats where browser decoding is supported, add text or logo watermarks, extract text with OCR, generate favicon packs, prepare common passport-photo dimensions and combine multiple images into a PDF. Image processing happens in your browser. Some tools load open-source libraries and language data from public CDNs on demand. Keep original copies and review outputs before use.",
+        "copy": "ToolNova’s image utilities help prepare pictures for websites, forms, documents and sharing. Resize an image to a target width and height, compress a large file, crop a subject, inspect image dimensions and colours, convert supported formats such as JPG, PNG and WebP, or create a PDF from pictures. Other tools can add a watermark, extract text with OCR, generate favicon files and prepare common passport-photo layouts. Select an image from your device and check the preview and output settings before processing. Image quality depends on the original resolution, file format, browser support and chosen compression level; enlarging a small image cannot restore missing detail, and lossy conversion can reduce quality. Processing is designed to happen in your browser, although some features may load open-source libraries or language data from public CDNs. Keep an untouched original, review the exported dimensions and file size, and confirm that a photo meets the receiving organisation’s requirements before submitting it.",
         "links": [("WebP to JPG / PNG", "webp-converter"), ("HEIC to JPG", "heic-to-jpg"), ("AVIF Converter", "avif-converter"), ("Image Watermark", "image-watermark"), ("Image to Text OCR", "image-to-text-ocr"), ("Favicon Generator", "favicon-generator"), ("Passport Photo Maker", "passport-photo-maker"), ("Image to PDF", "image-to-pdf")]
     },
     "pdf-tools": {
         "heading": "Free PDF tools to manage documents in your browser",
-        "copy": "Merge PDF files, split a document into smaller files, extract selected pages, rotate or reorder pages, add a text watermark, convert PDF pages to JPG or PNG, and combine images into a PDF. ToolNova processes PDF files on your device using browser libraries; files are not uploaded to ToolNova. The PDF compressor rebuilds pages as images, so selectable text, forms, links and vector details may not be preserved.",
+        "copy": "ToolNova’s PDF tools cover common document tasks directly in a modern browser. Combine several files into one PDF, split a large document, extract selected pages, rotate or reorder pages, add a text watermark, convert PDF pages into images, or turn images into a PDF. For best results, use files that open correctly in a standard PDF reader and check page order, orientation and output size before downloading. Browser memory and device performance can limit how many large documents can be processed at once, so try smaller batches if a task fails. PDF compression may rebuild pages as images; this can reduce file size but may also remove selectable text, interactive forms, links, bookmarks and vector detail. Keep the original document and verify the exported file before sharing or archiving it. ToolNova processes supported PDF tasks on your device using browser libraries; the tools are not a substitute for reviewing confidential-document handling requirements.",
         "links": [("Merge PDF", "pdf-merger"), ("Compress PDF", "pdf-compressor"), ("Split PDF", "pdf-splitter"), ("PDF to JPG / PNG", "pdf-to-images")]
     },
     "developer-tools": {
         "heading": "Free browser-based developer utilities",
-        "copy": "Format and validate JSON, encode or decode Base64 and URL components, format HTML, and reduce CSS or JavaScript whitespace. Generate UUID v4 identifiers and SHA-256 or SHA-512 hashes, decode JWT headers and payloads, test regular expressions, build cron schedules, convert YAML to JSON, format XML, and convert CSV and JSON. Inputs are processed locally where possible; review output and verify it in your target environment before production use.",
+        "copy": "ToolNova’s developer utilities are designed for quick checks while building, debugging and maintaining websites or software. Format and validate JSON, HTML and XML; encode or decode Base64 and URL components; minify CSS or JavaScript; convert YAML to JSON and CSV to JSON or back; generate UUIDs and cryptographic hashes; inspect JWT headers and payloads; test regular expressions; and build cron expressions. These utilities can make data easier to read and help identify common syntax or formatting mistakes, but they do not replace a compiler, linter, security review or application test suite. A decoded JWT payload is not proof that a token is authentic, and a hash is only useful when the algorithm and input are understood. Treat pasted credentials, access tokens, private keys and customer data as sensitive. Use local processing where available, avoid sharing secrets, and validate generated output in the environment where it will run before deploying it.",
         "links": [("UUID Generator", "uuid-generator"), ("Hash Generator", "hash-generator"), ("JWT Decoder", "jwt-decoder"), ("Regex Tester", "regex-tester"), ("Cron Expression Builder", "cron-expression-builder"), ("YAML to JSON", "yaml-to-json"), ("XML Formatter", "xml-formatter"), ("CSV to JSON / JSON to CSV", "csv-json-converter")]
     },
     "everyday-tools": {
         "heading": "Free online utilities for everyday tasks",
-        "copy": "Create QR codes, generate random passwords, convert common measurement units, compare times across time zones and run a countdown timer. These small utilities are designed for quick tasks without an account. For passwords, use a unique value for each service and store it in a trusted password manager.",
+        "copy": "ToolNova’s everyday utilities help with small tasks that do not need a dedicated desktop application. Create a QR code for a link or short message, generate a random password, convert common units of length, weight, temperature or volume, compare local times across time zones, and run a countdown timer. Check the selected units and destination values before using a conversion in a recipe, school assignment, workshop or travel plan; rounding and differences between measurement systems can matter. When creating a QR code, test it with a phone camera and make sure the destination is correct before printing or sharing it. Passwords should be long, unique and stored in a reputable password manager rather than reused across accounts. Time-zone results can be affected by daylight-saving changes and local rules, so confirm important meeting times with the calendar invitation or the people involved. These browser-based tools are intended for convenience and do not require an account.",
         "links": [("QR Code Generator", "qr-code-generator"), ("Password Generator", "password-generator"), ("Unit Converter", "unit-converter"), ("Time Zone Converter", "time-zone-converter")]
     }
 }
@@ -92,7 +92,7 @@ def seo_links_block(category, current_path):
 def category_block(category):
     data = CATEGORIES[category]
     items = "".join(f'<li><a href="{slug}/">{escape(label)}</a></li>' for label, slug in data["links"])
-    return (f'<section class="content-block seo-support"><h2>{escape(data["heading"])}</h2>'
+    return (f'<section class="content-block seo-support category-seo-copy"><h2>{escape(data["heading"])}</h2>'
             f'<p>{escape(data["copy"])}</p><h3>Popular {escape(category.replace("-", " "))}</h3>'
             f'<ul class="seo-related-links">{items}</ul></section>')
 
@@ -219,8 +219,16 @@ for path in html_files:
                     '<ul class="seo-related-links"><li><a href="/pdf-tools/">Free PDF tools</a></li><li><a href="/calculators/">Online calculators</a></li><li><a href="/image-tools/">Image tools</a></li><li><a href="/text-tools/">Text tools</a></li><li><a href="/developer-tools/">Developer tools</a></li><li><a href="/everyday-tools/">Everyday tools</a></li></ul></section>')
             updated = inject_before_main_end(updated, home)
     elif path.parent.name in CATEGORIES and path.name == "index.html":
-        if 'class="content-block seo-support"' not in updated:
-            updated = inject_before_main_end(updated, category_block(path.parent.name))
+        # Replace older generic SEO/related-link blocks with substantive category-specific copy.
+        category_copy = category_block(path.parent.name)
+        if 'category-seo-copy' in updated:
+            pass
+        else:
+            section_pattern = r"<section\\b(?=[^>]*class=['\"][^'\"]*content-block[^'\"]*seo-support[^'\"]*['\"])[^>]*>.*?</section>"
+            if re.search(section_pattern, updated, re.I | re.S):
+                updated = re.sub(section_pattern, lambda _match: category_copy, updated, count=1, flags=re.I | re.S)
+            else:
+                updated = inject_before_main_end(updated, category_copy)
     elif len(path.relative_to(ROOT).parts) == 3 and path.name == "index.html" and path.parent.parent.name in CATEGORIES:
         block = seo_links_block(path.parent.parent.name, path)
         if block and 'class="content-block seo-support"' not in updated:
