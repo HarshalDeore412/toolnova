@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build SEO metadata, useful category copy, internal links and sitemap for ToolNova."""
 from pathlib import Path
-from html import escape
+from html import escape, unescape
 import json
 import re
 import sys
@@ -292,7 +292,7 @@ def visible_word_count(markup):
 for rel, expected_title in TITLE_OVERRIDES.items():
     title_page = ROOT / rel
     markup = title_page.read_text(encoding="utf-8")
-    actual_title = text_of(r"<title[^>]*>(.*?)</title>", markup)
+    actual_title = unescape(text_of(r"<title[^>]*>(.*?)</title>", markup))
     if actual_title != expected_title:
         raise SystemExit(f"SEO build failed: {rel} title is {actual_title!r}, expected {expected_title!r}")
 
