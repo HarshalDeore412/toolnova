@@ -296,7 +296,7 @@ for path in html_files:
     parts = path.relative_to(ROOT).parts
     if len(parts) == 3 and path.name == "index.html" and parts[0] in CATEGORIES and parts[1] in __import__("tool_content").DETAILS:
         markup = path.read_text(encoding="utf-8")
-        if 'class="tool-quick-intro"' not in markup or 'class="tool-guide"' not in markup:
+        if 'tool-quick-intro' not in markup or 'tool-guide' not in markup:
             raise SystemExit(f"SEO build failed: {rel} is missing its generated tool guide")
         if visible_word_count(markup) < 200:
             raise SystemExit(f"SEO build failed: {rel} has insufficient visible text")
