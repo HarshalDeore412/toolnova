@@ -224,7 +224,7 @@ for path in html_files:
         if 'category-seo-copy' in updated:
             pass
         else:
-            section_pattern = r"<section\\b(?=[^>]*class=['\"][^'\"]*content-block[^'\"]*seo-support[^'\"]*['\"])[^>]*>.*?</section>"
+            section_pattern = r"<section\b(?=[^>]*class=['\"][^'\"]*content-block[^'\"]*seo-support[^'\"]*['\"])[^>]*>.*?</section>"
             if re.search(section_pattern, updated, re.I | re.S):
                 updated = re.sub(section_pattern, lambda _match: category_copy, updated, count=1, flags=re.I | re.S)
             else:
@@ -292,8 +292,8 @@ def visible_word_count(markup):
 for category in CATEGORIES:
     category_page = ROOT / category / "index.html"
     markup = category_page.read_text(encoding="utf-8")
-    if 'class="content-block seo-support"' not in markup:
-        raise SystemExit(f"SEO build failed: {category_page.relative_to(ROOT)} has no static category content")
+    if 'category-seo-copy' not in markup or visible_word_count(markup) < 120:
+        raise SystemExit(f"SEO build failed: {category_page.relative_to(ROOT)} has missing or insufficient category-specific content")
     if visible_word_count(markup) < 120:
         raise SystemExit(f"SEO build failed: {category_page.relative_to(ROOT)} has insufficient visible text")
 
