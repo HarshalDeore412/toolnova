@@ -85,19 +85,30 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for route in / /blog/ /blog/category/pdf/; do
-            url="${PAGES_URL%/}${route}"
+          check_route() {
+            route="$1"
+            expected="$2"
+            url="${PAGES_URL%/}${route}?__pages_verify=${GITHUB_SHA}"
             echo "Checking ${url}"
-            code=$(curl --silent --show-error --location --output /tmp/pages-check.html --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 "${url}")
+            code=$(curl --silent --show-error --location --output /tmp/pages-check.html --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 -H "Cache-Control: no-cache" "${url}")
             if [ "${code}" != "200" ]; then
               echo "Expected HTTP 200 for ${url}, received ${code}"
-              head -c 1000 /tmp/pages-check.html || true
+              head -c 1500 /tmp/pages-check.html || true
               exit 1
             fi
             if ! grep -qi "<html" /tmp/pages-check.html; then
               echo "Response for ${url} did not look like an HTML page"
-              head -c 1000 /tmp/pages-check.html || true
+              head -c 1500 /tmp/pages-check.html || true
               exit 1
             fi
-            echo "OK ${url} (HTTP ${code})"
-          done
+            if ! grep -Fq "${expected}" /tmp/pages-check.html; then
+              echo "Route ${route} returned HTML but not the expected ToolNova page content: ${expected}"
+              head -c 1500 /tmp/pages-check.html || true
+              exit 1
+            fi
+            echo "PASS ${url}: HTTP ${code} and expected content found"
+          }
+
+          check_route "/" "ToolNova — Free Online Tools for Everyday Work"
+          check_route "/blog/" "Practical guides for everyday digital tasks"
+          check_route "/blog/category/pdf/" "PDF Tools"
