@@ -92,7 +92,8 @@ async function main() {
 
     await open("heic-to-jpg");
     await page.locator("#extra-files").setInputFiles(imageFile(fixture.heic));
-    if (!(await page.locator("#result").innerText()).includes("ready")) throw new Error("HEIC file selection did not complete");
+    await page.waitForFunction(() => document.querySelector("#result")?.textContent.includes("ready"), { timeout: 60000 });
+    if (!(await page.locator("#extra-live-canvas").isVisible())) throw new Error("HEIC live preview did not render");
     const heicOut = await downloadAfterSubmit();
     if (!heicOut.name.endsWith(".jpg") || heicOut.data[0] !== 0xff || heicOut.data[1] !== 0xd8) throw new Error("HEIC conversion output is not a valid JPEG");
     record("HEIC to JPG real-file conversion", "PASS", heicOut.name + "; " + heicOut.data.length + " bytes");
