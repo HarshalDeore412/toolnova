@@ -48,6 +48,13 @@ CATEGORIES = {
     }
 }
 
+TITLE_OVERRIDES = {
+    "calculators/compound-interest-calculator/index.html": "Compound Interest Calculator | ToolNova",
+    "calculators/date-difference-calculator/index.html": "Date Difference Calculator | ToolNova",
+    "calculators/simple-interest-calculator/index.html": "Simple Interest Calculator | ToolNova",
+    "pdf-tools/pdf-organizer/index.html": "PDF Page Organizer & Rotator | ToolNova",
+}
+
 def text_of(pattern, source, default=""):
     match = re.search(pattern, source, re.I | re.S)
     return re.sub(r"<[^>]+>", "", match.group(1)).strip() if match else default
@@ -147,6 +154,16 @@ for path in html_files:
     updated = updated.replace('class="card-count">7 TOOLS</span><h3>Developer Tools', 'class="card-count">15 TOOLS</span><h3>Developer Tools')
     updated = updated.replace("calculators, text tools, image tools, developer tools and everyday utilities", "calculators, text tools, image tools, PDF tools, developer tools and everyday utilities")
 
+    rel = path.relative_to(ROOT).as_posix()
+    if rel in TITLE_OVERRIDES:
+        replacement_title = TITLE_OVERRIDES[rel]
+        updated = re.sub(
+            r"<title[^>]*>.*?</title>",
+            lambda _match: "<title>" + escape(replacement_title) + "</title>",
+            updated,
+            count=1,
+            flags=re.I | re.S,
+        )
     title = text_of(r"<title[^>]*>(.*?)</title>", updated, "ToolNova — Free Online Tools")
     description = text_of(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', updated)
     heading = text_of(r"<h1[^>]*>(.*?)</h1>", updated, title)
@@ -256,6 +273,41 @@ for path in html_files:
     if updated != source:
         path.write_text(updated, encoding="utf-8")
     html_count += 1
+
+# Fail the build if SEO transformations were not written into the actual publishable HTML.
+def visible_word_count(markup):
+    visible = re.sub(r"<(script|style|noscript)\\b[^>]*>.*?</\\1>", " ", markup, flags=re.I | re.S)
+    visible = re.sub(r"<[^>]+>", " ", visible)
+    visible = re.sub(r"&(?:nbsp|amp|quot|#39|lt|gt);", " ", visible, flags=re.I)
+    return len(re.findall(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*", visible))
+
+for category in CATEGORIES:
+    category_page = ROOT / category / "index.html"
+    markup = category_page.read_text(encoding="utf-8")
+    if 'class="content-block seo-support"' not in markup:
+        raise SystemExit(f"SEO build failed: {category_page.relative_to(ROOT)} has no static category content")
+    if visible_word_count(markup) < 120:
+        raise SystemExit(f"SEO build failed: {category_page.relative_to(ROOT)} has insufficient visible text")
+
+for path in html_files:
+    if ".git" in path.parts or "node_modules" in path.parts:
+        continue
+    rel = path.relative_to(ROOT).as_posix()
+    parts = path.relative_to(ROOT).parts
+    if len(parts) == 3 and path.name == "index.html" and parts[0] in CATEGORIES and parts[1] in __import__("tool_content").DETAILS:
+        markup = path.read_text(encoding="utf-8")
+        if 'class="tool-quick-intro"' not in markup or 'class="tool-guide"' not in markup:
+            raise SystemExit(f"SEO build failed: {rel} is missing its generated tool guide")
+        if visible_word_count(markup) < 200:
+            raise SystemExit(f"SEO build failed: {rel} has insufficient visible text")
+
+    markup = path.read_text(encoding="utf-8")
+    canonicals = re.findall(r'<link\\s+rel=["\\']canonical["\\']\\s+href=["\\']([^"\\']+)["\\']', markup, re.I)
+    expected = page_url(path)
+    if canonicals != [expected]:
+        raise SystemExit(f"SEO build failed: {rel} canonical must be exactly {expected}; found {canonicals}")
+    if OLD in markup:
+        raise SystemExit(f"SEO build failed: {rel} still contains the old GitHub Pages URL")
 
 # Generate sitemap from the actual published HTML files to prevent missing pages.
 urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
