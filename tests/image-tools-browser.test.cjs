@@ -2,6 +2,7 @@ const { chromium } = require("playwright");
 const sharp = require("sharp");
 const JSZip = require("jszip");
 const { PDFDocument } = require("pdf-lib");
+const jsQR = require("jsqr");
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
@@ -167,12 +168,19 @@ async function main() {
     if (!(await page.locator("#color-rgb").inputValue()) || !(await page.locator("#color-hsl").inputValue()) || !(await page.locator("#color-cmyk").inputValue())) throw new Error("Advanced color picker is missing a color format");
     record("Advanced image color picker", "PASS", pickedHex + " with RGB, HSL and CMYK values");
 
-    // QR code generation and downloadable canvas output.
+    // QR code generation must work from a locally bundled engine, without a CDN.
     await page.goto(base + "/everyday-tools/qr-code-generator/", { waitUntil: "domcontentloaded" });
+    const localQrReady = await page.evaluate(() => !!(window.QRCode && typeof window.QRCode.toCanvas === "function"));
+    if (!localQrReady) throw new Error("Locally bundled QR engine was not loaded");
+    const qrScriptSources = await page.locator("script").evaluateAll(nodes => nodes.map(n => n.getAttribute("src")).filter(Boolean));
+    if (!qrScriptSources.some(src => src.includes("/assets/js/vendor/qrcode.min.js"))) throw new Error("QR page is not loading the local QR engine");
     await page.locator("#qr-text").fill("https://toolnova.click");
     await page.locator("#qr-generate").click();
-    await page.waitForFunction(() => document.querySelector("#qr-canvas")?.width >= 180, { timeout: 30000 });
-    record("QR code generator", "PASS", "Rendered QR canvas at " + await page.locator("#qr-canvas").evaluate(c => c.width) + "px");
+    await page.waitForFunction(() => document.querySelector("#qr-canvas")?.width >= 180 && document.querySelector("#every-status")?.textContent.includes("generated"), { timeout: 30000 });
+    const qrPixels = await page.locator("#qr-canvas").evaluate(c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height); return { data: Array.from(d.data), width: d.width, height: d.height }; });
+    const decodedQr = jsQR(Uint8ClampedArray.from(qrPixels.data), qrPixels.width, qrPixels.height);
+    if (!decodedQr || decodedQr.data !== "https://toolnova.click") throw new Error("QR image could not be decoded back to its original URL");
+    record("QR code generator", "PASS", "Locally bundled engine generated a QR image that decoded to " + decodedQr.data);
 
     // Verify that watermark settings update the image preview before processing.
     await open("image-watermark");
