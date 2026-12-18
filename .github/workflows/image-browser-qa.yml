@@ -31,9 +31,9 @@ jobs:
           sudo apt-get install -y libheif-examples libheif-plugin-x265
       - name: Install browser test dependencies
         run: |
-          npm install --no-save --package-lock=false playwright sharp jszip pdf-lib qrcode@1.5.4 jsqr
+          npm install --no-save --package-lock=false playwright sharp jszip pdf-lib qrcode@1.5.4 jsqr esbuild
           mkdir -p assets/js/vendor
-          cp node_modules/qrcode/build/qrcode.min.js assets/js/vendor/qrcode.min.js
+          ./node_modules/.bin/esbuild node_modules/qrcode/lib/browser.js --bundle --minify --format=iife --global-name=QRCode --outfile=assets/js/vendor/qrcode.min.js
           test -s assets/js/vendor/qrcode.min.js
           npx playwright install --with-deps chromium
       - name: Build static site
