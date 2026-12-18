@@ -26,7 +26,9 @@ BLOG_IMAGES = {
 
 def image_markup(post, featured=False):
     photo = BLOG_IMAGES[post["category"]]
-    image = f'<img src="{photo["src"]}" alt="{escape(photo["alt"], quote=True)}" width="1200" height="675" loading="lazy" decoding="async">'
+    loading = "eager" if featured else "lazy"
+    priority = ' fetchpriority="high"' if featured else ""
+    image = f'<img src="{photo["src"]}" alt="{escape(photo["alt"], quote=True)}" width="1200" height="675" loading="{loading}"{priority} decoding="async">'
     if featured:
         return f'<figure class="blog-featured-image">{image}<figcaption>Photo by <a href="{photo["page"]}" target="_blank" rel="noopener noreferrer">{escape(photo["photographer"])}</a> · <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash License</a></figcaption></figure>'
     return f'<a class="blog-card-image" href="/blog/{post["slug"]}/" tabindex="-1" aria-hidden="true">{image}</a>'
