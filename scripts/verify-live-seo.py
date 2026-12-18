@@ -105,6 +105,10 @@ TITLE_EXPECTATIONS = {
     "/calculators/date-difference-calculator/": "Date Difference Calculator | ToolNova",
     "/calculators/simple-interest-calculator/": "Simple Interest Calculator | ToolNova",
     "/pdf-tools/pdf-organizer/": "PDF Page Organizer & Rotator | ToolNova",
+    "/blog/how-to-calculate-a-percentage/": "How to Calculate a Percentage | ToolNova",
+    "/blog/how-to-calculate-gst-in-india/": "How to Calculate GST in India | ToolNova",
+    "/blog/how-to-resize-an-image-without-losing-quality/": "Resize Images Without Losing Quality | ToolNova",
+    "/blog/when-to-use-avif-webp-and-jpg/": "AVIF vs WebP vs JPG: Which Format to Use | ToolNova",
 }
 
 class VisibleText(HTMLParser):
@@ -169,7 +173,7 @@ def main():
         for failure in failures:
             print("- " + failure)
         return 1
-    print(f"PASS: {len(routes)} live pages verified; 43 content pages, 40 self-canonicals and 4 shortened titles.")
+    print(f"PASS: {len(routes)} live pages verified; 43 content pages, 40 self-canonicals and 8 shortened titles.")
     return 0
 
 if __name__ == "__main__":
