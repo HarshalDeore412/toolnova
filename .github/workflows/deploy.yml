@@ -23,9 +23,9 @@ jobs:
         run: python3 scripts/prepare-site.py
       - name: Install and bundle the local QR engine
         run: |
-          npm install --no-save --package-lock=false qrcode@1.5.4
+          npm install --no-save --package-lock=false qrcode@1.5.4 esbuild
           mkdir -p assets/js/vendor
-          cp node_modules/qrcode/build/qrcode.min.js assets/js/vendor/qrcode.min.js
+          ./node_modules/.bin/esbuild node_modules/qrcode/lib/browser.js --bundle --minify --format=iife --global-name=QRCode --outfile=assets/js/vendor/qrcode.min.js
           test -s assets/js/vendor/qrcode.min.js
       - name: Validate required published pages and sitemap
         run: |
