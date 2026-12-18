@@ -23,7 +23,7 @@ async function main(){
     const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
     let response=await page.goto(base+"/blog/",{waitUntil:"networkidle"});
     check("Blog index route loads",!!response&&response.status()===200);
-    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===35,"Expected 35 published guides");
+    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===36,"Expected 36 published guides");
     check("Blog search control exists",await page.locator("#blog-search").isVisible());
     await page.locator("#blog-search").fill("GST");
     check("Blog search filters results",await page.locator("#blog-grid .blog-card:visible").count()===1);
@@ -35,7 +35,7 @@ async function main(){
     check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===8);
     check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
     await page.locator('[data-filter="all"]').click();
-    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===35);
+    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===36);
     await page.locator('#blog-grid .blog-card h2 a').first().click();
     await page.waitForLoadState("domcontentloaded");
     check("Article links open a full guide",page.url().includes("/blog/")&&!page.url().endsWith("/blog/")&&await page.locator(".blog-article h1").isVisible());
@@ -51,7 +51,11 @@ async function main(){
     response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
     check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===7);
     response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
-    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
+    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===6,"Expected six developer guides");
+    response=await page.goto(base+"/blog/how-to-schedule-cron-job-every-15-minutes/",{waitUntil:"networkidle"});
+    check("Cron guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Schedule a Cron Job Every 15 Minutes");
+    check("Cron guide links to the correct builder",await page.locator(".blog-tool-cta a").getAttribute("href")==="/developer-tools/cron-expression-builder/");
+    check("Cron guide illustration loads",await page.locator(".blog-featured-image img").evaluate(img=>img.complete&&img.naturalWidth>0));
     response=await page.goto(base+"/blog/category/text/",{waitUntil:"networkidle"});
     check("Text archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/everyday/",{waitUntil:"networkidle"});
