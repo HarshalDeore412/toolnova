@@ -122,3 +122,26 @@ jobs:
           check_route "/image-tools/" "Free online image tools for common file tasks" "https://toolnova.click/image-tools/"
           check_route "/text-tools/" "Free text tools for writing and editing" "https://toolnova.click/text-tools/"
           check_route "/pdf-tools/" "Free PDF tools to manage documents in your browser" "https://toolnova.click/pdf-tools/"
+          check_title() {
+            route="$1"
+            expected="$2"
+            canonical="$3"
+            url="${PAGES_URL%/}${route}?__pages_verify=${GITHUB_SHA}"
+            code=$(curl --silent --show-error --location --output /tmp/pages-title.html --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 -H "Cache-Control: no-cache" "${url}")
+            if [ "${code}" != "200" ] || ! grep -Fq "<title>${expected}</title>" /tmp/pages-title.html; then
+              echo "Route ${route} did not serve the expected shortened title: ${expected} (HTTP ${code})"
+              grep -oi '<title[^>]*>.*</title>' /tmp/pages-title.html || true
+              exit 1
+            fi
+            if ! grep -Fq "<link rel=\"canonical\" href=\"${canonical}\">" /tmp/pages-title.html; then
+              echo "Route ${route} has an incorrect canonical: expected ${canonical}"
+              grep -oi '<link[^>]*canonical[^>]*>' /tmp/pages-title.html || true
+              exit 1
+            fi
+            echo "PASS title ${url}: ${expected}"
+          }
+
+          check_title "/calculators/compound-interest-calculator/" "Compound Interest Calculator | ToolNova" "https://toolnova.click/calculators/compound-interest-calculator/"
+          check_title "/calculators/date-difference-calculator/" "Date Difference Calculator | ToolNova" "https://toolnova.click/calculators/date-difference-calculator/"
+          check_title "/calculators/simple-interest-calculator/" "Simple Interest Calculator | ToolNova" "https://toolnova.click/calculators/simple-interest-calculator/"
+          check_title "/pdf-tools/pdf-organizer/" "PDF Page Organizer & Rotator | ToolNova" "https://toolnova.click/pdf-tools/pdf-organizer/"
