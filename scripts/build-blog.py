@@ -288,8 +288,8 @@ POSTS = [
 ("References and platform documentation",["For the standard five-field user crontab format, value ranges, lists, ranges and step values, see the <a href='https://man7.org/linux/man-pages/man5/crontab.5.html' target='_blank' rel='noopener noreferrer'>Linux crontab(5) manual</a>.","For scheduled workflow syntax, timezone behavior and GitHub Actions-specific limitations, see <a href='https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule' target='_blank' rel='noopener noreferrer'>GitHub Actions schedule events</a>."])
 ],
 "faqs":[
-("What is the cron expression for every 15 minutes?","Use <code>*/15 * * * *</code> in a standard five-field cron scheduler. It selects minute 0, 15, 30 and 45 of every hour."),
-("Does <code>15 * * * *</code> run every 15 minutes?","No. It runs once an hour, at minute 15. Use <code>*/15 * * * *</code> for four runs per hour."),
+("What is the cron expression for every 15 minutes?","Use */15 * * * * in a standard five-field cron scheduler. It selects minute 0, 15, 30 and 45 of every hour."),
+("Does 15 * * * * run every 15 minutes?","No. It runs once an hour, at minute 15. Use */15 * * * * for four runs per hour."),
 ("How many times does a cron job run per day with this expression?","It has 96 scheduled start times in a 24-hour day: four per hour multiplied by 24 hours."),
 ("Does cron use my computer's timezone?","A server cron daemon generally uses the host's configured timezone. ToolNova previews upcoming times in your browser's local timezone, so compare it with the scheduler host before deploying."),
 ("Can a job overlap when scheduled every 15 minutes?","Yes. If a run lasts longer than 15 minutes, another scheduled run may start while it is still active. Add locking or concurrency controls if overlapping is unsafe."),
