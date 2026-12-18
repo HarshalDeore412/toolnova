@@ -145,3 +145,7 @@ jobs:
           check_title "/calculators/date-difference-calculator/" "Date Difference Calculator | ToolNova" "https://toolnova.click/calculators/date-difference-calculator/"
           check_title "/calculators/simple-interest-calculator/" "Simple Interest Calculator | ToolNova" "https://toolnova.click/calculators/simple-interest-calculator/"
           check_title "/pdf-tools/pdf-organizer/" "PDF Page Organizer & Rotator | ToolNova" "https://toolnova.click/pdf-tools/pdf-organizer/"
+      - name: Verify every originally affected SEO page in live HTML
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: python3 scripts/verify-live-seo.py
