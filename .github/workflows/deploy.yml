@@ -32,6 +32,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          import runpy
 
           root = Path(".")
           required = [
@@ -53,8 +54,9 @@ jobs:
               path for path in (root / "blog").glob("*/index.html")
               if path.parent.name != "category"
           ]
-          if len(articles) != 34:
-              raise SystemExit(f"Expected 34 blog articles, found {len(articles)}")
+          expected_articles = len(runpy.run_path("scripts/build-blog.py")["POSTS"])
+          if len(articles) != expected_articles:
+              raise SystemExit(f"Expected {expected_articles} blog articles from the source registry, found {len(articles)}")
 
           ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
           sitemap = ET.parse(root / "sitemap.xml")
