@@ -179,3 +179,12 @@ These are intent-led page targets, not measured search volumes. Validate them wi
 | /blog/how-to-extract-hindi-text-from-an-image-online/ | extract Hindi text from image online | Practical how-to / OCR task: convert printed Hindi in a photo or screenshot into editable text, with language selection and proofreading guidance | /image-tools/image-to-text-ocr/ |
 
 This is an intent-led topic choice, not a claim about measured search volume or ranking difficulty. The repository currently has no Hindi OCR article; existing OCR functionality supports Hindi as a selectable language. Reassess the query using Search Console impressions and clicks after the page is indexed.
+
+
+## New informational article target — 18 December 2026 (2)
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-schedule-cron-job-every-15-minutes/ | cron expression for every 15 minutes | Practical developer how-to: create and validate a quarter-hour recurring schedule, understand the five fields, check upcoming run times and avoid timezone/overlap errors | /developer-tools/cron-expression-builder/ |
+
+This is an intent-led topic choice, not a claim about measured search volume or ranking difficulty. The repository has no existing cron guide. The live ToolNova builder accepts numeric five-field expressions and previews upcoming times in the browser's local timezone; the article states those limits explicitly. Reassess query demand using Search Console after indexing.
