@@ -289,6 +289,13 @@ def visible_word_count(markup):
     visible = re.sub(r"&(?:nbsp|amp|quot|#39|lt|gt);", " ", visible, flags=re.I)
     return len(re.findall(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*", visible))
 
+for rel, expected_title in TITLE_OVERRIDES.items():
+    title_page = ROOT / rel
+    markup = title_page.read_text(encoding="utf-8")
+    actual_title = text_of(r"<title[^>]*>(.*?)</title>", markup)
+    if actual_title != expected_title:
+        raise SystemExit(f"SEO build failed: {rel} title is {actual_title!r}, expected {expected_title!r}")
+
 for category in CATEGORIES:
     category_page = ROOT / category / "index.html"
     markup = category_page.read_text(encoding="utf-8")
