@@ -5,6 +5,11 @@ on:
     paths:
       - "image-tools/**"
       - "assets/js/image-tools-extra.js"
+      - "assets/js/image-tools.js"
+      - "assets/js/everyday-tools.js"
+      - "assets/js/pdf-tools.js"
+      - "everyday-tools/**"
+      - "pdf-tools/**"
       - "assets/css/**"
       - "scripts/prepare-site.py"
       - "tests/image-tools-browser.test.cjs"
