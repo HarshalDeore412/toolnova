@@ -53,8 +53,8 @@ jobs:
               path for path in (root / "blog").glob("*/index.html")
               if path.parent.name != "category"
           ]
-          if len(articles) != 33:
-              raise SystemExit(f"Expected 33 blog articles, found {len(articles)}")
+          if len(articles) != 34:
+              raise SystemExit(f"Expected 34 blog articles, found {len(articles)}")
 
           ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
           sitemap = ET.parse(root / "sitemap.xml")
