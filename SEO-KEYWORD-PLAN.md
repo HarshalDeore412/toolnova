@@ -170,3 +170,12 @@ These are intent-led page targets, not measured search volumes. Validate them wi
 - Cron preview supports standard five-field expressions and local browser time; scheduler dialects vary.
 - YAML parsing uses js-yaml from a public CDN. CSV parsing supports quoted commas, escaped quotes and multiline quoted cells.
 - XML validation checks well-formedness only, not XSD/DTD schema validity.
+
+
+## New informational article target — 18 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-extract-hindi-text-from-an-image-online/ | extract Hindi text from image online | Practical how-to / OCR task: convert printed Hindi in a photo or screenshot into editable text, with language selection and proofreading guidance | /image-tools/image-to-text-ocr/ |
+
+This is an intent-led topic choice, not a claim about measured search volume or ranking difficulty. The repository currently has no Hindi OCR article; existing OCR functionality supports Hindi as a selectable language. Reassess the query using Search Console impressions and clicks after the page is indexed.
