@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Crop an image to exact pixel dimensions</title>
+<desc id="desc">A simplified image crop rectangle labelled X, Y, width and height in pixels.</desc>
+<rect width="1200" height="675" rx="28" fill="#eef3f8"/>
+<rect x="90" y="75" width="1020" height="525" rx="22" fill="#d8e2ee" stroke="#9aaec4" stroke-width="4"/>
+<path d="M150 150h900v375H150z" fill="#b8c9dc"/>
+<path d="M150 150l225 0 0 375H150z" fill="#a6bbd1" opacity=".7"/>
+<rect x="330" y="180" width="540" height="330" fill="#fff" fill-opacity=".22" stroke="#1463a5" stroke-width="8" stroke-dasharray="18 12"/>
+<path d="M330 180h42v-42M870 180h-42v-42M330 510h42v42M870 510h-42v42" fill="none" stroke="#1463a5" stroke-width="9" stroke-linecap="round"/>
+<g font-family="Arial,sans-serif" fill="#17324d">
+<text x="90" y="52" font-size="28" font-weight="700">EXACT PIXEL CROP</text>
+<text x="600" y="132" font-size="24" font-weight="700" text-anchor="middle">Width: 1200 px</text>
+<text x="600" y="558" font-size="24" font-weight="700" text-anchor="middle">Height: 800 px</text>
+<text x="275" y="355" font-size="24" font-weight="700" text-anchor="middle">X</text>
+<text x="930" y="355" font-size="24" font-weight="700" text-anchor="middle">Y</text>
+<text x="90" y="640" font-size="22">X and Y set position · Width and Height set the crop area</text>
+</g>
+</svg>

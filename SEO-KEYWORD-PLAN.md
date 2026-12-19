@@ -188,3 +188,12 @@ This is an intent-led topic choice, not a claim about measured search volume or 
 | /blog/how-to-schedule-cron-job-every-15-minutes/ | cron expression for every 15 minutes | Practical developer how-to: create and validate a quarter-hour recurring schedule, understand the five fields, check upcoming run times and avoid timezone/overlap errors | /developer-tools/cron-expression-builder/ |
 
 This is an intent-led topic choice, not a claim about measured search volume or ranking difficulty. The repository has no existing cron guide. The live ToolNova builder accepts numeric five-field expressions and previews upcoming times in the browser's local timezone; the article states those limits explicitly. Reassess query demand using Search Console after indexing.
+
+
+## New informational article target — 19 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-crop-an-image-to-exact-pixel-dimensions/ | crop image to exact pixels online | Practical how-to: set a crop rectangle using pixel coordinates and dimensions, understand the top-left origin, and distinguish cropping from resizing | /image-tools/image-cropper/ |
+
+Competitor review: PixelResize and ImageOnline both address exact-pixel cropping; ImageOnline explains coordinate/dimension entry and browser-side processing. ToolNova's differentiating angle is a clear explanation of the numeric X/Y/Width/Height workflow and its actual PNG output, without claiming unimplemented ratio presets or output resizing. This is an intent-led topic choice, not a measured search-volume or ranking-difficulty claim. Reassess with Search Console data after indexing.
