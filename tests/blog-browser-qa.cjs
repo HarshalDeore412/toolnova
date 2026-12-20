@@ -32,7 +32,7 @@ async function main(){
     check("No-result message appears",await page.locator("#blog-empty").isVisible());
     await page.locator("#blog-search").fill("");
     await page.locator('[data-filter="pdf"]').click();
-    check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===9);
+    check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===8);
     check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
     await page.locator('[data-filter="all"]').click();
     check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===38);
@@ -49,7 +49,7 @@ async function main(){
     response=await page.goto(base+"/blog/category/calculators/",{waitUntil:"networkidle"});
     check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
-    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===8);
+    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===9);
     response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
     check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===6,"Expected six developer guides");
     response=await page.goto(base+"/blog/how-to-schedule-cron-job-every-15-minutes/",{waitUntil:"networkidle"});
