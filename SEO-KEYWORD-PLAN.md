@@ -197,3 +197,11 @@ This is an intent-led topic choice, not a claim about measured search volume or 
 | /blog/how-to-crop-an-image-to-exact-pixel-dimensions/ | crop image to exact pixels online | Practical how-to: set a crop rectangle using pixel coordinates and dimensions, understand the top-left origin, and distinguish cropping from resizing | /image-tools/image-cropper/ |
 
 Competitor review: PixelResize and ImageOnline both address exact-pixel cropping; ImageOnline explains coordinate/dimension entry and browser-side processing. ToolNova's differentiating angle is a clear explanation of the numeric X/Y/Width/Height workflow and its actual PNG output, without claiming unimplemented ratio presets or output resizing. This is an intent-led topic choice, not a measured search-volume or ranking-difficulty claim. Reassess with Search Console data after indexing.
+
+## New informational article target — 20 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-pick-a-hex-color-from-an-image/ | how to pick a HEX color from an image online | Practical how-to: sample a pixel from an image, understand HEX/RGB/HSL values, and reuse a selected shade in CSS or design work | /image-tools/image-color-picker/ |
+
+Competitor review: W3Schools Image Color Picker, ImageColorPicker.com and PaletteTools explain pixel sampling and color-code output. ToolNova's useful angle is a concise workflow tied to its actual single-pixel sampling UI, including the pixel coordinate readout, HEX copy control and limitations of its basic CMYK estimate. This is an intent-led opportunity, not a measured search-volume or ranking-difficulty claim. Reassess with Search Console query data after indexing. Technical references: MDN Canvas getImageData() documentation and the W3C CSS Color specification.
