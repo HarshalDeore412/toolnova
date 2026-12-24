@@ -64,7 +64,8 @@
       headers.forEach(function (header, index) {
         var key = aliases[header] || header;
         if (["name","business","phone","email","website","status","followup","notes","permissionconfirmed"].indexOf(key) >= 0) {
-          lead[key === "followup" ? "followUp" : key] = row[index] || "";
+          var field = key === "followup" ? "followUp" : (key === "permissionconfirmed" ? "permissionConfirmed" : key);
+          lead[field] = row[index] || "";
         }
       });
       lead.phone = normalizePhone(lead.phone);
