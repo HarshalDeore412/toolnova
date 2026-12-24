@@ -439,7 +439,7 @@ def guide_block(path, source):
     e = escape
     return (
         '<article class="content-block tool-guide" aria-label="' + e(title) + ' guide">'
-        '<h2>How to use ' + e(title) + '</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[category]) + '</ol>'
+        '<h2>How to use ' + e(title) + '</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[slug]) + '</ol>'
         '<h2>' + e(note_heading) + '</h2><p>' + e(note) + '</p>'
         '<h2>Important limitations</h2><p>' + e(caution) + '</p>'
         '<p><a href="../">Explore more ' + e(category.replace("-", " ")) + '</a> · <a href="/contact/">Contact ToolNova</a></p></article>'
