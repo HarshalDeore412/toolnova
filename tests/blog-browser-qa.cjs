@@ -56,6 +56,10 @@ async function main(){
     check("Cron guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Schedule a Cron Job Every 15 Minutes");
     check("Cron guide links to the correct builder",await page.locator(".blog-tool-cta a").getAttribute("href")==="/developer-tools/cron-expression-builder/");
     check("Cron guide illustration loads",await page.locator(".blog-featured-image img").evaluate(img=>img.complete&&img.naturalWidth>0));
+    response=await page.goto(base+"/blog/how-to-make-a-35x45-mm-id-photo-online/",{waitUntil:"networkidle"});
+    check("35x45 mm ID photo guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Make a 35 × 45 mm ID Photo Online");
+    check("35x45 mm guide links to the photo maker",await page.locator(".blog-tool-cta a").getAttribute("href")==="/image-tools/passport-photo-maker/");
+    check("35x45 mm guide illustration loads",await page.locator(".blog-featured-image img").evaluate(img=>img.complete&&img.naturalWidth>0));
     response=await page.goto(base+"/blog/category/text/",{waitUntil:"networkidle"});
     check("Text archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/everyday/",{waitUntil:"networkidle"});
