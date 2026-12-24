@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="A browser-based WhatsApp lead tracker for organizing contacts and preparing individual WhatsApp message drafts.">
+  <meta name="theme-color" content="#101827">
+  <title>WhatsApp CRM — Lead Tracker & Message Drafts | ToolNova</title>
+  <link rel="canonical" href="https://toolnova.click/whatsapp-crm/">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="whatsapp-crm.css">
+  <script defer src="../assets/js/theme.js"></script>
+  <script defer src="../assets/js/header.js"></script>
+  <script defer src="whatsapp-crm-core.js"></script>
+  <script defer src="whatsapp-crm.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="../"><span class="brand-mark">T</span>ToolNova</a><nav><a href="../calculators/">Calculators</a><a href="../text-tools/">Text tools</a><a href="../image-tools/">Images</a><a href="../pdf-tools/">PDF Tools</a><a href="../developer-tools/">Developer</a><a href="../everyday-tools/">Everyday</a><a href="../blog/">Blog</a></nav></header>
+  <main class="page-wrap crm-wrap">
+    <div class="breadcrumbs"><a href="../">Home</a> / WhatsApp CRM</div>
+    <section class="crm-hero">
+      <div class="crm-hero-copy"><p class="eyebrow">SMALL BUSINESS WORKSPACE</p><h1>WhatsApp CRM</h1><p>Organize prospects, keep follow-ups visible, and prepare personalized WhatsApp messages one contact at a time.</p></div>
+      <aside class="crm-local-note"><strong>Your data stays in this browser.</strong><br>Contacts are saved in this device's local storage. Nothing is synced to a ToolNova server. Export a CSV backup before clearing browser data or changing devices.</aside>
+    </section>
+    <section class="crm-stats" aria-label="Lead summary">
+      <div class="crm-stat"><strong id="count-total">0</strong><span>Total leads</span></div>
+      <div class="crm-stat"><strong id="count-interested">0</strong><span>Interested</span></div>
+      <div class="crm-stat"><strong id="count-followup">0</strong><span>Follow-ups</span></div>
+    </section>
+    <div class="crm-layout">
+      <section class="crm-panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">Add a lead</h2>
+        <form id="lead-form">
+          <label class="field">Contact name *<input name="name" required maxlength="100" autocomplete="name" placeholder="e.g. Alex Johnson"></label>
+          <label class="field">Business name<input name="business" maxlength="120" placeholder="e.g. Bright Coat Painters"></label>
+          <label class="field">WhatsApp number *<input name="phone" required inputmode="tel" maxlength="24" placeholder="+1 415 555 0123"><span class="crm-small">Include the country code. Spaces and + are removed when saved.</span></label>
+          <div class="crm-two-col">
+            <label class="field">Email<input name="email" type="email" maxlength="160" placeholder="Optional"></label>
+            <label class="field">Website<input name="website" type="url" maxlength="240" placeholder="https://..."></label>
+          </div>
+          <div class="crm-two-col">
+            <label class="field">Follow-up date<input name="followUp" type="date"></label>
+            <label class="field">Notes<input name="notes" maxlength="300" placeholder="Website gap, source, context"></label>
+          </div>
+          <label class="crm-check"><input id="permission-confirmed" type="checkbox"> <span>I confirm I have permission or another valid basis to contact this person on WhatsApp. The draft button stays disabled until this is checked.</span></label>
+          <div class="crm-actions"><button class="btn-primary" id="save-lead" type="submit">Save lead</button><button class="btn-secondary" id="cancel-edit" type="button" hidden>Cancel edit</button><button class="btn-quiet" id="clear-form" type="button">Clear</button></div>
+          <p id="crm-status" class="crm-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="crm-import">
+          <label class="btn-secondary" for="import-file">Import CSV</label><input id="import-file" type="file" accept=".csv,text/csv" aria-label="Choose a CSV file">
+          <button class="btn-quiet" id="download-sample" type="button">Sample CSV</button>
+        </div>
+        <p class="crm-small">CSV imports are checked for valid international numbers and duplicate phone numbers.</p>
+      </section>
+      <section class="crm-panel" aria-labelledby="leads-heading">
+        <div class="crm-toolbar">
+          <h2 id="leads-heading">Your leads</h2>
+          <button class="btn-secondary" id="export-csv" type="button">Export CSV</button>
+        </div>
+        <div class="crm-toolbar">
+          <input id="lead-search" type="search" placeholder="Search name, business or phone" aria-label="Search leads">
+          <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>Draft Ready</option><option>Contacted</option><option>Interested</option><option>Follow-up</option><option>Converted</option><option>Not Interested</option></select>
+        </div>
+        <div id="lead-list" class="lead-list"><div class="crm-empty"><strong>No leads yet</strong><p>Add a contact or import a CSV file.</p></div></div>
+      </section>
+    </div>
+    <section class="crm-panel crm-template" aria-labelledby="template-heading">
+      <h2 id="template-heading">Message template</h2>
+      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
+      <textarea id="message-template" aria-label="WhatsApp message template">Hello {{name}}, I'm Harshal, a freelance web developer.
+
+I came across {{business}} and wanted to introduce my website service. I build professional websites that help small businesses showcase their services and receive enquiries.
+
+My package is $599, including the website, domain, hosting/server, and 2 business email accounts.
+
+Would you be interested in discussing a website for your business?
+
+Thank you,
+Harshal</textarea>
+      <div class="crm-actions"><button class="btn-secondary" id="copy-template" type="button">Copy template</button></div>
+      <p class="crm-small">The draft opens WhatsApp for one selected contact. Review the message and tap Send yourself. This tool never sends messages automatically.</p>
+    </section>
+    <aside class="crm-privacy"><strong>Responsible outreach:</strong> Message only people who have agreed to receive WhatsApp messages or where you have another valid legal basis. Respect opt-outs and WhatsApp rules. A public phone number alone is not proof of consent.</aside>
+    <article class="content-block crm-content">
+      <h2>How this CRM works</h2>
+      <ol><li>Add a prospect or import your CSV list.</li><li>Record the source, website gap, notes and follow-up date.</li><li>Confirm you have permission or a valid basis to contact the person.</li><li>Select one lead and prepare an individual WhatsApp draft.</li><li>Review the text in WhatsApp and send it manually if appropriate.</li><li>Update the lead status and export CSV backups regularly.</li></ol>
+      <h2>Storage and limitations</h2>
+      <p>This is a browser-only MVP. Lead records stay in local storage on this browser and are not synchronized between devices. Clearing browser data can remove them. CSV backups are not encrypted, so store exported files securely. WhatsApp controls the final message flow; this tool does not provide an official WhatsApp API connection, delivery receipts or automatic sending.</p>
+      <p><a href="../privacy-policy/">Read ToolNova's Privacy Policy</a> · <a href="../">Back to ToolNova</a></p>
+    </article>
+  </main>
+  <footer><a class="brand" href="../"><span class="brand-mark">T</span>ToolNova</a><p>Free online tools for everyone.</p><p><a href="../about/">About</a> · <a href="../contact/">Contact</a> · <a href="../privacy-policy/">Privacy Policy</a> · <a href="../terms-and-conditions/">Terms</a></p><small>© <span id="year"></span> ToolNova.</small></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
