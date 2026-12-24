@@ -77,7 +77,7 @@
   function isDuplicate(leads, phone, exceptId) {
     var normalized = normalizePhone(phone);
     return (leads || []).some(function (lead) {
-      return lead.id !== exceptId && normalizePhone(lead.phone) === normalized;
+      return (!exceptId || lead.id !== exceptId) && normalizePhone(lead.phone) === normalized;
     });
   }
   return {
