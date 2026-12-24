@@ -268,6 +268,7 @@ async function main() {
     await page.locator("#save-lead").click();
     if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM did not save a new lead");
     if(!(await page.locator(".prepare-message").isDisabled())) throw new Error("WhatsApp CRM consent gate should disable draft preparation");
+    await page.locator(".edit-lead").click();
     await page.locator("#permission-confirmed").check();
     await page.locator("#save-lead").click();
     const crmPopupPromise=page.waitForEvent("popup");
