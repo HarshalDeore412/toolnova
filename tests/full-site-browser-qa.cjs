@@ -260,6 +260,29 @@ async function main() {
     await page.waitForFunction(()=>document.querySelector("#every-status")?.textContent==="Time is up!",null,{timeout:5000});
     record("Countdown Timer UI","PASS","One-second countdown completed and announced");
 
+    // Exercise the browser-only WhatsApp CRM: local persistence, consent gate and one-at-a-time draft opening.
+    await page.goto(base+"/whatsapp-crm/",{waitUntil:"domcontentloaded"});
+    await page.locator('#lead-form [name="name"]').fill("CRM QA Contact");
+    await page.locator('#lead-form [name="business"]').fill("QA Studio");
+    await page.locator('#lead-form [name="phone"]').fill("+14155550123");
+    await page.locator("#save-lead").click();
+    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM did not save a new lead");
+    if(!(await page.locator(".prepare-message").isDisabled())) throw new Error("WhatsApp CRM consent gate should disable draft preparation");
+    await page.locator("#permission-confirmed").check();
+    await page.locator("#save-lead").click();
+    const crmPopupPromise=page.waitForEvent("popup");
+    await page.locator(".prepare-message").click();
+    const crmPopup=await crmPopupPromise;
+    if(!crmPopup.url().startsWith("https://wa.me/14155550123?text=")) throw new Error("WhatsApp CRM opened an unexpected draft URL: "+crmPopup.url());
+    if(!decodeURIComponent(crmPopup.url()).includes("$599")) throw new Error("WhatsApp CRM draft did not include the configured package price");
+    await crmPopup.close();
+    await page.locator(".status-select").selectOption("Interested");
+    if(await page.locator("#count-interested").innerText()!=="1") throw new Error("WhatsApp CRM interested count did not update");
+    await page.reload({waitUntil:"domcontentloaded"});
+    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM lead did not persist after reload");
+    await page.locator("#lead-search").fill("QA Studio");
+    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM search did not find the business");
+    record("WhatsApp CRM browser workflow","PASS","Lead saved locally; permission gate; personalized individual draft; status and reload persistence");
     if(errors.length) throw new Error("Uncaught browser errors: "+errors.join(" | "));
     record("Uncaught browser JavaScript errors","PASS","None observed during full suite");
     process.stdout.write("\nFULL SITE BROWSER QA PASSED: "+results.length+" checks across "+pages.length+" HTML pages at desktop and mobile, plus 8 developer-tool functional tests.\n");
