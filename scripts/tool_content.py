@@ -79,43 +79,335 @@ CATEGORY_NOTES = {
 }
 
 HOW_TO = {
-"calculators": [
-    "Enter every value in the unit shown, such as rupees, centimetres, kilograms or annual percentage.",
-    "Check the rate, period and calculation mode; do not mix monthly and annual values.",
-    "Run the calculation and read each returned figure, not just the headline result.",
-    "Compare the estimate with the relevant bill, lender schedule, payslip or official rule before acting."
-],
-"text-tools": [
-    "Paste the source text into the correct input area; use both panels when comparing two versions.",
-    "Select the transformation mode or matching option that describes the change you want.",
-    "Process the text and inspect the output for lost line breaks, unexpected casing or altered characters.",
-    "Copy the reviewed result into your editor and keep the original if the transformation is difficult to reverse."
-],
-"image-tools": [
-    "Choose the source image or images and wait for the preview or file details to appear.",
-    "Set the relevant dimensions, format, quality, crop, language or watermark options shown by this tool.",
-    "Process the image and check the output preview, dimensions, background and visual quality.",
-    "Download the result; for batch tools, extract the ZIP and verify each generated file."
-],
-"pdf-tools": [
-    "Select the source PDF files and confirm that you chose the correct documents.",
-    "Set page ranges, order, rotation, output format or other options offered by this specific PDF operation.",
-    "Start processing and keep the tab open while the browser library works on the documents.",
-    "Open the downloaded PDF and verify page count, order, orientation, readability and selectable text where relevant."
-],
-"developer-tools": [
-    "Paste a small representative input sample into the editor before processing a large file or payload.",
-    "Choose the required action, format or options; confirm that the input matches the expected syntax.",
-    "Run the operation and read any parser or validation error before using the output.",
-    "Copy or download the result, then test it with the actual runtime, parser or service that will consume it."
-],
-"everyday-tools": [
-    "Enter the value, text, date or duration the utility needs and check the selected options.",
-    "Run the generator, conversion or timer action and wait for its status message.",
-    "Test the result in its intended setting, such as scanning a QR code or checking a converted time zone.",
-    "Save or copy the result only after confirming that it behaves as expected."
-]
+    "age-calculator": [
+        "Choose the date of birth from the date field; future dates are not accepted.",
+        "Select Calculate to compare the birth date with today's calendar date.",
+        "Read the completed years, months and days separately; this is a calendar-age result, not a legal age certificate."
+    ],
+    "percentage-calculator": [
+        "Enter the base number in Number and the rate in Percentage (%).",
+        "Select Calculate to apply base × percentage ÷ 100.",
+        "Check that you used the correct base; this page calculates a percentage of a value, not a percentage increase or decrease."
+    ],
+    "bmi-calculator": [
+        "Enter height in centimetres and weight in kilograms.",
+        "Select Calculate and read the BMI value and displayed range.",
+        "Treat the result as a screening estimate only; BMI does not diagnose health or directly measure body fat."
+    ],
+    "discount-calculator": [
+        "Enter the original price in rupees and the discount percentage.",
+        "Select Calculate to see the amount saved and the resulting sale price.",
+        "Check whether delivery charges, GST or other offers are included separately before comparing final prices."
+    ],
+    "gst-calculator": [
+        "Enter the amount and the GST rate that applies to the transaction.",
+        "Choose whether GST is already included in the amount or must be added.",
+        "Calculate and compare the base amount, GST portion and total; confirm the applicable rate and tax treatment from official guidance."
+    ],
+    "loan-emi-calculator": [
+        "Enter the loan principal, annual interest rate and tenure in years.",
+        "Select Calculate to estimate the monthly EMI and total interest over the selected tenure.",
+        "Compare the estimate with the lender's repayment schedule; fees, insurance and floating-rate changes are not included."
+    ],
+    "simple-interest-calculator": [
+        "Enter the original principal, annual interest rate and time in years.",
+        "Select Calculate to find interest on the original principal and the final amount.",
+        "If your agreement uses months or a different rate period, convert the time consistently before relying on the estimate."
+    ],
+    "compound-interest-calculator": [
+        "Enter the starting principal, annual interest rate and investment or loan period in years.",
+        "Choose the compounding frequency: yearly, half-yearly, quarterly or monthly.",
+        "Calculate and compare the final amount with the interest earned; the estimate assumes a constant rate and no extra deposits or withdrawals."
+    ],
+    "date-difference-calculator": [
+        "Choose the start date and end date using the date fields.",
+        "Select Calculate to find the elapsed calendar-day difference between the two dates.",
+        "The result is an absolute elapsed-day count and does not add an inclusive day for both endpoints; check the rule used by your deadline or agreement."
+    ],
+    "salary-calculator": [
+        "Enter monthly gross salary and the employee PF amount.",
+        "Enter TDS or tax and any other monthly deductions in their separate fields.",
+        "Calculate to see estimated take-home pay and total deductions; this simplified result is not a statutory payroll or income-tax calculation."
+    ],
+    "word-counter": [
+        "Paste or type the text you want to measure into the input area.",
+        "Run the counter to view words, characters, characters without spaces, sentences, paragraphs and estimated reading time.",
+        "If a publisher or form enforces a limit, compare its own count because word and Unicode counting rules can differ."
+    ],
+    "character-counter": [
+        "Paste the text into the input area, including any spaces or line breaks you want counted.",
+        "Run the counter to view total characters, characters without whitespace, words and lines.",
+        "Check the destination platform's own counter for strict limits, especially when the text contains emoji or combined Unicode characters."
+    ],
+    "case-converter": [
+        "Paste the original text into the input area.",
+        "Choose uppercase, lowercase, title case, sentence case or alternating case from the Conversion selector.",
+        "Review names, acronyms, product codes and language-specific capitalization before copying the converted text."
+    ],
+    "remove-extra-spaces": [
+        "Paste the text while preserving any line breaks that matter.",
+        "Choose whether blank lines should be retained, then run the cleanup.",
+        "Compare the result with the original to make sure indentation or whitespace that carries meaning has not been removed."
+    ],
+    "text-reverser": [
+        "Paste the text you want to reverse.",
+        "Choose whether to reverse characters, words or lines.",
+        "Inspect the output before using it; reversing individual characters can split emoji sequences or combining marks."
+    ],
+    "duplicate-line-remover": [
+        "Paste the list or text containing repeated lines.",
+        "Choose whether duplicate matching should ignore letter case, if that option is needed.",
+        "Run the remover and verify that the first occurrence and original order of the remaining lines are preserved."
+    ],
+    "lorem-ipsum-generator": [
+        "Enter the amount of placeholder content to generate.",
+        "Choose whether the amount represents paragraphs, sentences or words.",
+        "Generate and copy the result for layout testing only; replace filler with original, accurate content before publishing."
+    ],
+    "text-to-slug-converter": [
+        "Paste the page title or phrase you want to turn into a URL slug.",
+        "Run the converter to normalize accents, lowercase letters and replace punctuation or spaces with hyphens.",
+        "Check that the slug is unique and review redirects and backlinks before changing an existing live URL."
+    ],
+    "reading-time-calculator": [
+        "Paste the article or text whose reading time you want to estimate.",
+        "Set the reading speed in words per minute; use a rate appropriate to the audience and material.",
+        "Read the estimated duration alongside the word count; complex material, images and links can take additional time."
+    ],
+    "text-diff-checker": [
+        "Paste the earlier version into Original text and the revised version into Updated text.",
+        "Run the comparison to list lines added, removed and unchanged between the two inputs.",
+        "Review each reported line in context; this is a line-membership comparison, not a semantic or character-by-character diff."
+    ],
+    "image-resizer": [
+        "Choose the source image and wait for its dimensions and preview to load.",
+        "Enter the target width and height in pixels, decide whether to keep the aspect ratio locked, and choose PNG, JPG or WebP output.",
+        "Review the live output preview and resulting dimensions before downloading; upscaling cannot restore lost detail."
+    ],
+    "image-compressor": [
+        "Choose the image file and wait for the preview.",
+        "Set the output quality and select JPG, WebP or PNG; PNG is lossless and does not use the same quality trade-off.",
+        "Compare the preview and resulting file size, then download the version that balances clarity and size; keep the original."
+    ],
+    "jpg-to-png": [
+        "Select a JPG or JPEG image and wait for it to load in the preview.",
+        "Run the conversion to export the decoded image pixels as PNG.",
+        "Check the PNG dimensions and file size; conversion does not restore detail lost in the original JPG."
+    ],
+    "png-to-jpg": [
+        "Select the PNG image you want to convert.",
+        "Review the preview and run the JPG export; transparent areas are filled with white because JPG has no alpha channel.",
+        "Check the flattened background and image quality before downloading; PNG may be preferable for logos and sharp line art."
+    ],
+    "image-cropper": [
+        "Choose the source image and inspect its original pixel dimensions.",
+        "Enter the crop's X and Y starting coordinates plus the crop width and height, measured from the top-left corner.",
+        "Review the live crop preview and ensure the rectangle stays within the source image before downloading."
+    ],
+    "image-to-base64": [
+        "Choose an image and wait for the file details to appear.",
+        "Select Data URL when the MIME type prefix is needed, or Base64 only when the receiving code expects the raw payload.",
+        "Copy the generated text carefully; Base64 is reversible encoding, not encryption, and increases the data size."
+    ],
+    "image-color-picker": [
+        "Choose an image with the colour you want to sample.",
+        "Click the exact pixel in the image preview; the tool reports its HEX and RGB values.",
+        "Use the copied value in your design or CSS and remember that screen calibration can make displayed colours look different."
+    ],
+    "image-dimensions-checker": [
+        "Choose the image file you want to inspect.",
+        "Run the check to read its intrinsic width, height, aspect ratio, file size and browser-reported format.",
+        "Use pixel dimensions and aspect ratio to assess fit, but do not treat them alone as proof of print quality."
+    ],
+    "webp-converter": [
+        "Choose one or more WebP images and wait for their previews.",
+        "Select JPG, PNG or WebP as the output; if choosing JPG, set the background used to flatten transparent pixels.",
+        "Review the live output preview and download the converted files; confirm that transparency and image quality match your needs."
+    ],
+    "heic-to-jpg": [
+        "Choose the HEIC or HEIF photo from your device and allow the browser conversion library to load.",
+        "Start the conversion after the source preview appears; the first use may need an internet connection to download the library.",
+        "Open the JPG result and check orientation, colour and quality before sharing it; retain the original HEIC file."
+    ],
+    "avif-converter": [
+        "Choose an AVIF image and wait for the browser to decode it.",
+        "Select JPG, PNG or WebP as the output format; choose a background if exporting transparency to JPG.",
+        "Inspect the output preview and download only after confirming that your browser decoded the source and preserved the appearance you need."
+    ],
+    "image-watermark": [
+        "Choose one or more source images and wait for their previews.",
+        "Enter watermark text or choose a logo, then adjust position, opacity, size and colour using the available controls.",
+        "Review the live preview on the actual image before processing the batch; keep original files because a watermark is not access control."
+    ],
+    "image-to-text-ocr": [
+        "Choose a clear JPG, PNG or other supported image and wait for it to load.",
+        "Select the recognition language that matches the text in the image, then start OCR.",
+        "Proofread the extracted text against the original, especially names, numbers, tables, handwriting and Devanagari matras."
+    ],
+    "favicon-generator": [
+        "Choose a square or easily crop-able source image with a clear central mark.",
+        "Generate the favicon pack and review the small icon preview, including the 16 × 16 and 32 × 32 sizes.",
+        "Download the generated icons, manifest and HTML snippet, then update the paths to match the location where you upload the files."
+    ],
+    "passport-photo-maker": [
+        "Choose a clear portrait and select the required photo-size preset, such as the India 35 × 45 mm option.",
+        "Adjust the crop position, zoom and background while checking the face framing in the preview.",
+        "Export the photo and verify the current passport, visa or ID authority's specifications; the tool cannot certify official acceptance."
+    ],
+    "image-to-pdf": [
+        "Select the JPG or PNG images in the order you want them to appear in the PDF.",
+        "Choose A4, US Letter or image-sized pages and set the page margins.",
+        "Review the live page previews and ordering, then create the PDF and check its page count and orientation."
+    ],
+    "pdf-merger": [
+        "Select two or more PDF files in the order they should appear in the combined document.",
+        "Review the selected-file list and page previews to confirm the sequence and orientation.",
+        "Merge the files, open the downloaded PDF and check every source document, page count, forms and annotations."
+    ],
+    "pdf-compressor": [
+        "Choose the PDF file and inspect the page preview before compressing.",
+        "Adjust image quality and render DPI; higher settings usually retain more detail but create a larger file.",
+        "Compress a copy, then compare file size, small text and page readability; this tool rebuilds pages as images and can remove selectable text, links and forms."
+    ],
+    "pdf-splitter": [
+        "Choose the PDF you want to divide and check its page count in the preview.",
+        "Set the number of pages per output file.",
+        "Split the document, extract the ZIP and verify the first and last page of each resulting PDF."
+    ],
+    "pdf-extractor": [
+        "Choose the PDF and inspect the page previews to confirm its page numbering.",
+        "Enter the pages to keep using comma-separated numbers or ranges, such as 1, 3-5, 8.",
+        "Extract the pages and open the new PDF to verify the selected pages; extraction does not redact confidential content."
+    ],
+    "pdf-organizer": [
+        "Choose the PDF and load the page controls to display its page previews.",
+        "Enter the desired page order using page numbers, then set any individual page rotations using the generated controls.",
+        "Apply the changes and inspect every page in the downloaded PDF, including order and orientation."
+    ],
+    "pdf-to-images": [
+        "Choose the PDF and review its page previews.",
+        "Select JPG or PNG and choose the output resolution in DPI.",
+        "Convert the pages, extract the ZIP and inspect small text and image clarity at the intended display size."
+    ],
+    "pdf-watermark": [
+        "Choose the PDF you want to mark and enter the watermark text.",
+        "Set the watermark position, opacity and font size so it remains readable without obscuring essential content.",
+        "Apply the watermark and inspect several pages; a visual mark is not encryption, redaction or access control."
+    ],
+    "images-to-pdf": [
+        "Select the JPG or PNG images in the intended page order.",
+        "Choose the PDF page size and margins, then review the live page previews.",
+        "Create the PDF and check the page sequence, image rotation, margins and final file size."
+    ],
+    "json-formatter": [
+        "Paste valid JSON into the input editor; use double quotes around property names and string values.",
+        "Run the formatter to expand nested objects and arrays into readable indented output.",
+        "If parsing fails, use the reported error to correct the input, then validate the result before sending it to an API or application."
+    ],
+    "json-validator": [
+        "Paste the JSON text you need to check into the input editor.",
+        "Run validation and read the parser result or syntax error.",
+        "Remember that valid JSON syntax does not prove that the data matches an API schema or your application's business rules."
+    ],
+    "base64-encoder-decoder": [
+        "Paste the UTF-8 text or Base64 payload into the input editor.",
+        "Choose Encode or Decode from the Action selector and run the operation.",
+        "Check that the decoded text is expected; Base64 is reversible encoding and must not be used to protect secrets."
+    ],
+    "url-encoder-decoder": [
+        "Paste the value that will be used inside a URL component or the percent-encoded value to decode.",
+        "Choose Encode or Decode from the Action selector and run the operation.",
+        "Use component encoding for query values or individual path segments, not blindly for a complete URL."
+    ],
+    "html-formatter": [
+        "Paste the HTML markup into the editor.",
+        "Run the formatter to add line breaks and indentation around elements.",
+        "Inspect script, style, template and malformed markup carefully; this lightweight formatter is not a full HTML parser."
+    ],
+    "css-minifier": [
+        "Paste the stylesheet into the editor, retaining any license notices that must remain.",
+        "Run the minifier to remove comments and unnecessary whitespace.",
+        "Test the output in the target browser and build pipeline; this is a lightweight text transformation, not a parser-based optimizer."
+    ],
+    "javascript-minifier": [
+        "Paste the JavaScript source into the editor.",
+        "Run the lightweight cleanup to remove full-line comments and reduce whitespace.",
+        "Test the result in the intended runtime; this is not a parser-based minifier and may not safely transform every JavaScript program."
+    ],
+    "cron-expression-builder": [
+        "Enter a standard five-field cron expression in minute, hour, day-of-month, month and day-of-week order.",
+        "Run the tester to inspect the next scheduled occurrences in your browser's local timezone.",
+        "Check the target scheduler's dialect and timezone; Linux cron, Quartz and hosted services may interpret syntax differently."
+    ],
+    "csv-json-converter": [
+        "Paste CSV data to convert it into JSON, or switch the direction to convert a JSON array of objects into CSV.",
+        "Confirm whether the first CSV row contains headers and check that quoted commas or line breaks are enclosed correctly.",
+        "Run the conversion and inspect every row and column; fix inconsistent column counts before using the output."
+    ],
+    "hash-generator": [
+        "Enter the text to hash or choose a file if you want a file digest.",
+        "Select the required hash algorithm, such as SHA-256 or SHA-512, and run the operation.",
+        "Compare the full hexadecimal digest with the expected value; a hash is not encryption and does not prove who created a file."
+    ],
+    "xml-formatter": [
+        "Paste the XML document into the editor, including its single root element.",
+        "Run the formatter and validator to check well-formed XML and display indented markup.",
+        "If an error appears, inspect the reported line and tag structure; well-formed XML is not necessarily valid against an XSD schema."
+    ],
+    "uuid-generator": [
+        "Choose how many UUID version 4 identifiers to generate, within the tool's supported limit.",
+        "Generate the identifiers using the browser's secure random-number API.",
+        "Copy or download the results and store them in the intended database field; check the receiving system's UUID format requirements."
+    ],
+    "jwt-decoder": [
+        "Paste the complete three-part JSON Web Token into the input editor.",
+        "Run the decoder to inspect the header and payload JSON.",
+        "Do not treat decoded claims as trusted: this tool does not verify the signature, issuer, audience or expiry, and tokens may contain sensitive data."
+    ],
+    "regex-tester": [
+        "Enter a JavaScript regular-expression pattern and choose the flags you need.",
+        "Paste representative sample text and run the test to inspect matches, indexes and capture groups.",
+        "Test edge cases and avoid catastrophic patterns on untrusted large input; this utility follows JavaScript RegExp behaviour."
+    ],
+    "yaml-to-json": [
+        "Paste the YAML document into the editor and wait for the YAML parser library to load if needed.",
+        "Run the conversion to produce formatted JSON or a parsing error.",
+        "Inspect indentation, quoted values, dates and nested arrays before using the JSON in a configuration or API."
+    ],
+    "qr-code-generator": [
+        "Enter the exact text, URL or message you want encoded.",
+        "Choose the QR image size and error-correction level, then generate the code.",
+        "Scan the downloaded or previewed code with a separate phone camera and verify the decoded content before printing or sharing."
+    ],
+    "password-generator": [
+        "Set the password length and choose which character groups to include: lowercase, uppercase, numbers and symbols.",
+        "Generate a password and check that the requested length and character groups are present.",
+        "Copy it into a password manager and use a unique password for each account; do not send it through chat or email."
+    ],
+    "unit-converter": [
+        "Choose the measurement category, such as length, weight, volume, area, speed or temperature.",
+        "Enter the numeric value and select the source and destination units.",
+        "Check the converted value against a known reference when precision matters; confirm that both units belong to the same category."
+    ],
+    "time-zone-converter": [
+        "Choose the source date and time, then select the source timezone.",
+        "Select the destination timezone to view the corresponding local date and time.",
+        "Check daylight-saving changes and the calendar date on both sides before sending a meeting invitation."
+    ],
+    "countdown-timer": [
+        "Enter the duration in hours, minutes and seconds.",
+        "Start the countdown, then use Pause or Resume if you need to interrupt it.",
+        "Reset the timer before starting a new interval; keep the page open and do not rely on it as an alarm-critical device."
+    ]
 }
+
+if set(HOW_TO) != set(DETAILS):
+    missing = sorted(set(DETAILS) - set(HOW_TO))
+    extra = sorted(set(HOW_TO) - set(DETAILS))
+    raise RuntimeError(f"Tool guide coverage mismatch: missing={missing}, extra={extra}")
+for _slug, _steps in HOW_TO.items():
+    if len(_steps) < 3 or len(set(_steps)) != len(_steps):
+        raise RuntimeError(f"Tool guide for {_slug} must contain at least three distinct steps")
 
 def quick_intro_block(path, source):
     """Return a concise, tool-specific explanation placed before the interactive UI."""
