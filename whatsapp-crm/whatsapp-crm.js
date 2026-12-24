@@ -1,0 +1,195 @@
+(function () {
+  "use strict";
+  var Core = window.ToolNovaCrmCore;
+  var STORAGE_KEY = "toolnova_whatsapp_crm_v1";
+  var statuses = ["New","Draft Ready","Contacted","Interested","Follow-up","Converted","Not Interested"];
+  var leads = [];
+  var editingId = null;
+  var storageAvailable = true;
+  var form = document.getElementById("lead-form");
+  var list = document.getElementById("lead-list");
+  var search = document.getElementById("lead-search");
+  var statusFilter = document.getElementById("status-filter");
+  var messageTemplate = document.getElementById("message-template");
+  var permission = document.getElementById("permission-confirmed");
+  var statusMessage = document.getElementById("crm-status");
+  var fields = ["name","business","phone","email","website","followUp","notes"];
+
+  function announce(message, isError) {
+    statusMessage.textContent = message;
+    statusMessage.className = "crm-status" + (isError ? " is-error" : "");
+  }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); storageAvailable = true; }
+    catch (error) { storageAvailable = false; announce("Browser storage is unavailable or full. Export your leads before leaving this page.", true); }
+  }
+  function load() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      leads = Array.isArray(saved) ? saved.filter(function (item) { return item && item.id && item.name && item.phone; }) : [];
+    } catch (error) { leads = []; announce("Saved data could not be read. Import a backup CSV if you have one.", true); }
+  }
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function makeId() {
+    return "lead-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
+  }
+  function updateCounts() {
+    document.getElementById("count-total").textContent = leads.length;
+    document.getElementById("count-followup").textContent = leads.filter(function (lead) { return lead.status === "Follow-up"; }).length;
+    document.getElementById("count-interested").textContent = leads.filter(function (lead) { return lead.status === "Interested"; }).length;
+  }
+  function statusOptions(current) {
+    return statuses.map(function (status) {
+      return '<option value="' + status + '"' + (status === current ? " selected" : "") + ">" + status + "</option>";
+    }).join("");
+  }
+  function render() {
+    var query = search.value.trim().toLowerCase();
+    var selectedStatus = statusFilter.value;
+    var visible = leads.filter(function (lead) {
+      var haystack = [lead.name,lead.business,lead.phone,lead.email,lead.website,lead.notes].join(" ").toLowerCase();
+      return (!query || haystack.indexOf(query) >= 0) && (!selectedStatus || lead.status === selectedStatus);
+    });
+    updateCounts();
+    if (!visible.length) {
+      list.innerHTML = '<div class="crm-empty"><strong>No matching leads</strong><p>Add a contact or change your search/filter.</p></div>';
+      return;
+    }
+    list.innerHTML = visible.map(function (lead) {
+      var business = lead.business ? '<span class="crm-business">' + escapeHtml(lead.business) + "</span>" : "";
+      var website = lead.website ? '<a href="' + escapeHtml(lead.website) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
+      var permissionLabel = lead.permissionConfirmed ? '<span class="crm-consent yes">Permission confirmed</span>' : '<span class="crm-consent">Permission not confirmed</span>';
+      return '<article class="lead-card" data-lead-id="' + escapeHtml(lead.id) + '">' +
+        '<div class="lead-main"><div><h3>' + escapeHtml(lead.name) + "</h3>" + business +
+        '<p class="lead-contact">' + escapeHtml(lead.phone) + (lead.email ? " · " + escapeHtml(lead.email) : "") + "</p>" +
+        '<p class="lead-meta">' + website + " · " + permissionLabel + (lead.followUp ? " · Follow-up: " + escapeHtml(lead.followUp) : "") + "</p></div>" +
+        '<span class="lead-status"><select class="status-select" aria-label="Status for ' + escapeHtml(lead.name) + '">' + statusOptions(lead.status || "New") + "</select></span></div>" +
+        (lead.notes ? '<p class="lead-notes">' + escapeHtml(lead.notes) + "</p>" : "") +
+        '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\"Confirm permission before preparing a message\"") + '>Prepare WhatsApp draft</button>' +
+        '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
+        '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
+    }).join("");
+  }
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    document.getElementById("form-heading").textContent = "Add a lead";
+    document.getElementById("save-lead").textContent = "Save lead";
+    document.getElementById("cancel-edit").hidden = true;
+  }
+  function setForm(lead) {
+    fields.forEach(function (key) { form.elements[key].value = lead[key] || ""; });
+    permission.checked = !!lead.permissionConfirmed;
+    editingId = lead.id;
+    document.getElementById("form-heading").textContent = "Edit lead";
+    document.getElementById("save-lead").textContent = "Update lead";
+    document.getElementById("cancel-edit").hidden = false;
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var lead = {};
+    fields.forEach(function (key) { lead[key] = form.elements[key].value.trim(); });
+    lead.phone = Core.normalizePhone(lead.phone);
+    if (!lead.name || !Core.isValidPhone(lead.phone)) { announce("Enter a contact name and a valid international phone number (8–15 digits, including country code).", true); return; }
+    if (Core.isDuplicate(leads, lead.phone, editingId)) { announce("That phone number is already in your CRM. Edit the existing contact instead.", true); return; }
+    lead.permissionConfirmed = permission.checked;
+    if (editingId) {
+      var existing = leads.find(function (item) { return item.id === editingId; });
+      lead.id = editingId;
+      lead.status = existing ? existing.status : "New";
+      leads = leads.map(function (item) { return item.id === editingId ? lead : item; });
+      announce("Lead updated.");
+    } else {
+      lead.id = makeId();
+      lead.status = "New";
+      leads.unshift(lead);
+      announce("Lead saved on this browser.");
+    }
+    persist(); resetForm(); render();
+  });
+  document.getElementById("cancel-edit").addEventListener("click", resetForm);
+  document.getElementById("clear-form").addEventListener("click", resetForm);
+  search.addEventListener("input", render);
+  statusFilter.addEventListener("change", render);
+  list.addEventListener("change", function (event) {
+    if (!event.target.matches(".status-select")) return;
+    var card = event.target.closest("[data-lead-id]");
+    var lead = leads.find(function (item) { return item.id === card.dataset.leadId; });
+    if (lead) { lead.status = event.target.value; persist(); render(); announce("Lead status updated."); }
+  });
+  list.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-id]");
+    if (!button) return;
+    var lead = leads.find(function (item) { return item.id === button.dataset.id; });
+    if (!lead) return;
+    if (button.classList.contains("edit-lead")) { setForm(lead); return; }
+    if (button.classList.contains("delete-lead")) {
+      if (!window.confirm("Delete " + lead.name + " from this browser's CRM?")) return;
+      leads = leads.filter(function (item) { return item.id !== lead.id; });
+      persist(); render(); announce("Lead deleted from this browser.");
+      return;
+    }
+    if (button.classList.contains("prepare-message")) {
+      if (!lead.permissionConfirmed) { announce("Confirm that you have permission to contact this person before preparing a WhatsApp draft.", true); return; }
+      var text = Core.interpolate(messageTemplate.value, lead);
+      try {
+        var url = Core.makeWhatsAppUrl(lead.phone, text);
+        var opened = window.open(url, "_blank", "noopener,noreferrer");
+        if (!opened) { announce("Your browser blocked the WhatsApp tab. Allow pop-ups or use the copy button in the template panel.", true); return; }
+        lead.status = "Draft Ready";
+        persist(); render();
+        announce("WhatsApp opened with a draft. Nothing was sent; review it and tap Send in WhatsApp.");
+      } catch (error) { announce(error.message, true); }
+    }
+  });
+  document.getElementById("export-csv").addEventListener("click", function () {
+    var blob = new Blob([Core.serializeCSV(leads)], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "toolnova-whatsapp-crm-leads.csv";
+    document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    announce("CSV backup exported. Keep it somewhere private.");
+  });
+  document.getElementById("import-file").addEventListener("change", function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var imported = Core.importCSV(reader.result);
+        var added = 0, duplicates = 0;
+        imported.forEach(function (lead) {
+          if (Core.isDuplicate(leads, lead.phone)) { duplicates += 1; return; }
+          lead.id = makeId();
+          if (statuses.indexOf(lead.status) < 0) lead.status = "New";
+          lead.permissionConfirmed = !!lead.permissionConfirmed;
+          leads.push(lead); added += 1;
+        });
+        persist(); render();
+        announce("Imported " + added + " leads. Skipped " + duplicates + " duplicate phone numbers.");
+      } catch (error) { announce("Could not import CSV: " + error.message, true); }
+      event.target.value = "";
+    };
+    reader.onerror = function () { announce("The selected CSV file could not be read.", true); };
+    reader.readAsText(file);
+  });
+  document.getElementById("copy-template").addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(messageTemplate.value).then(function () { announce("Message template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the template manually.", true); });
+    } else { messageTemplate.select(); announce("Select the template and copy it manually."); }
+  });
+  document.getElementById("download-sample").addEventListener("click", function () {
+    var sample = "name,business,phone,email,website,status,followUp,notes,permissionConfirmed\r\nAlex,Example Studio,+14155550123,,,,New,,,false\r\n";
+    var blob = new Blob([sample], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement("a"); anchor.href = url; anchor.download = "toolnova-crm-import-template.csv";
+    document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+  });
+  load(); render();
+  if (!storageAvailable) announce("Browser storage is unavailable. Your changes may not persist.", true);
+})();
