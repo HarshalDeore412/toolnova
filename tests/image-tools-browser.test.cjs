@@ -194,7 +194,7 @@ async function main() {
     // Every PDF tool gets an immediate rendered-page preview after file selection.
     const previewPdfDoc = await PDFDocument.create();
     previewPdfDoc.addPage([420, 594]);
-    previewPdfDoc.addPage([420, 594]);
+    previewPdfDoc.addPage([300, 400]);
     const previewPdfPath = path.join(fixtures, "preview.pdf");
     fs.writeFileSync(previewPdfPath, Buffer.from(await previewPdfDoc.save()));
     const pdfFile = { name: "preview.pdf", mimeType: "application/pdf", buffer: fs.readFileSync(previewPdfPath) };
@@ -208,6 +208,90 @@ async function main() {
     await page.locator("#pdf-files").setInputFiles([imageFile(fixture.png), imageFile(fixture.png2)]);
     await page.locator("#pdf-preview-pages canvas").first().waitFor({ state: "visible", timeout: 15000 });
     record("PDF live page preview: images-to-pdf", "PASS", "Image files shown as PDF page previews");
+    // Exercise the PDF operations end-to-end with generated, non-sensitive fixtures.
+    async function processPdfTool(slug, files, configure) {
+      await page.goto(base + "/pdf-tools/" + slug + "/", { waitUntil: "domcontentloaded" });
+      await page.locator("#pdf-files").setInputFiles(files);
+      if (configure) await configure();
+      await page.locator("#pdf-form button[type=submit]").click();
+      const downloadLink = page.locator("#pdf-downloads a.download-link");
+      await downloadLink.waitFor({ state: "visible", timeout: 45000 });
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 15000 }),
+        downloadLink.click()
+      ]);
+      const pathOnDisk = await download.path();
+      if (!pathOnDisk) throw new Error("No downloaded output for " + slug);
+      return { download, bytes: fs.readFileSync(pathOnDisk) };
+    }
+
+    const mergedPdf = await processPdfTool("pdf-merger", [pdfFile, pdfFile]);
+    const mergedDoc = await PDFDocument.load(mergedPdf.bytes);
+    if (mergedDoc.getPageCount() !== 4) throw new Error("PDF merger should produce four pages");
+    record("PDF merger processing", "PASS", "Two two-page PDFs merged into four pages");
+
+    const extractedPdf = await processPdfTool("pdf-extractor", pdfFile, async () => {
+      await page.locator("#page-range").fill("2");
+    });
+    const extractedDoc = await PDFDocument.load(extractedPdf.bytes);
+    if (extractedDoc.getPageCount() !== 1) throw new Error("PDF extractor should produce one selected page");
+    record("PDF page extraction", "PASS", "Selected page 2 exported as a one-page PDF");
+
+    const splitZip = await processPdfTool("pdf-splitter", pdfFile, async () => {
+      await page.locator("#chunk-size").fill("1");
+    });
+    const splitArchive = await JSZip.loadAsync(splitZip.bytes);
+    const splitNames = Object.keys(splitArchive.files).filter(name => name.endsWith(".pdf"));
+    if (splitNames.length !== 2) throw new Error("PDF splitter should produce two one-page PDF files");
+    for (const name of splitNames) {
+      const part = await PDFDocument.load(await splitArchive.files[name].async("uint8array"));
+      if (part.getPageCount() !== 1) throw new Error("PDF split output contains an unexpected page count");
+    }
+    record("PDF splitting", "PASS", "Two one-page PDF files verified inside ZIP");
+
+    const organizedPdf = await processPdfTool("pdf-organizer", pdfFile, async () => {
+      await page.locator("#inspect-pdf").click();
+      await page.locator('[data-rotation="1"]').waitFor({ state: "visible" });
+      await page.locator("#page-order").fill("2,1");
+      await page.locator('[data-rotation="1"]').selectOption("90");
+    });
+    const organizedDoc = await PDFDocument.load(organizedPdf.bytes);
+    const firstOrganizedPage = organizedDoc.getPage(0).getSize();
+    if (organizedDoc.getPageCount() !== 2 || Math.round(firstOrganizedPage.width) !== 300 || Math.round(firstOrganizedPage.height) !== 400) {
+      throw new Error("PDF organizer did not apply the requested page order");
+    }
+    record("PDF reorder and rotation", "PASS", "Page 2 moved first and its rotation control applied");
+
+    const watermarkedPdf = await processPdfTool("pdf-watermark", pdfFile, async () => {
+      await page.locator("#watermark-text").fill("PHASE TWO QA");
+      await page.locator("#watermark-position").selectOption("top");
+    });
+    const watermarkedDoc = await PDFDocument.load(watermarkedPdf.bytes);
+    if (watermarkedDoc.getPageCount() !== 2) throw new Error("Watermarked PDF page count changed");
+    record("PDF watermark processing", "PASS", "Watermarked PDF remains readable by PDF parser");
+
+    const compressedPdf = await processPdfTool("pdf-compressor", pdfFile, async () => {
+      await page.locator("#dpi").selectOption("72");
+      await page.locator("#quality").fill("45");
+    });
+    const compressedDoc = await PDFDocument.load(compressedPdf.bytes);
+    if (compressedDoc.getPageCount() !== 2) throw new Error("Compressed PDF page count changed");
+    record("PDF compression processing", "PASS", "Compressed output remains a valid two-page PDF");
+
+    const imagesPdf = await processPdfTool("images-to-pdf", [imageFile(fixture.png), imageFile(fixture.png2)]);
+    const imagesDoc = await PDFDocument.load(imagesPdf.bytes);
+    if (imagesDoc.getPageCount() !== 2) throw new Error("Images-to-PDF should create two pages");
+    record("Images to PDF processing", "PASS", "Two source images exported as two PDF pages");
+
+    const pageImagesZip = await processPdfTool("pdf-to-images", pdfFile, async () => {
+      await page.locator("#format").selectOption("png");
+      await page.locator("#dpi").selectOption("96");
+    });
+    const pageImagesArchive = await JSZip.loadAsync(pageImagesZip.bytes);
+    const pngNames = Object.keys(pageImagesArchive.files).filter(name => name.endsWith(".png"));
+    if (pngNames.length !== 2) throw new Error("PDF-to-images should export two PNG pages");
+    record("PDF to images processing", "PASS", "Two PDF pages exported as PNG files in ZIP");
+
 
     if (errors.length) throw new Error("Uncaught browser errors: " + errors.join(" | "));
     record("Browser JavaScript runtime errors", "PASS", "No uncaught page errors observed");

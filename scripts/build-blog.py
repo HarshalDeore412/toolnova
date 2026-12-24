@@ -385,7 +385,39 @@ def article_html(post):
     body = f'''<div class="breadcrumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/category/{post["category"]}/">{escape(category_name)}</a> / {escape(post["title"])}</div><article class="blog-article"><p class="eyebrow">{escape(category_name)}</p><h1 class="page-title">{escape(post["title"])}</h1><p class="lead">{escape(post["description"])}</p><p class="blog-byline">By ToolNova Editorial Team · {post["date"]} · {post["minutes"]} min read</p>{image_markup(post, featured=True)}<p>{post["intro"]}</p>{''.join(sections)}<section class="blog-tool-cta"><h2>Try the free ToolNova tool</h2><p>Continue with the task using our browser-based tool.</p><a class="primary-btn" href="{post["tool"]}">Open {escape(post["tool_name"])} →</a></section><section><h2>Frequently asked questions</h2>{faqs}</section><section><h2>Related guides</h2><ul class="seo-related-links">{related_html}</ul></section></article>'''
     return shell(post["title"]+" | ToolNova", post["description"], body)
 
+def validate_posts():
+    """Fail the blog build when an article is incomplete or points to a missing tool."""
+    slugs = [post.get("slug", "") for post in POSTS]
+    if len(slugs) != len(set(slugs)):
+        raise SystemExit("Blog build failed: article slugs must be unique")
+    if not POSTS:
+        raise SystemExit("Blog build failed: no articles are defined")
+    unknown_editorial = sorted(set(EDITORIAL_SECTIONS) - set(slugs))
+    if unknown_editorial:
+        raise SystemExit("Blog build failed: editorial sections reference unknown articles: " + ", ".join(unknown_editorial))
+    for post in POSTS:
+        slug = post.get("slug", "")
+        if not slug or not post.get("title") or not post.get("description") or not post.get("intro"):
+            raise SystemExit(f"Blog build failed: {slug or 'unknown article'} is missing required editorial fields")
+        if post.get("category") not in CATEGORIES:
+            raise SystemExit(f"Blog build failed: {slug} uses an unknown category")
+        if len(post.get("sections", [])) + len(EDITORIAL_SECTIONS.get(slug, [])) < 3:
+            raise SystemExit(f"Blog build failed: {slug} needs at least three substantive sections")
+        faqs = post.get("faqs", [])
+        if len(faqs) < 3 or any(not question.strip() or not answer.strip() for question, answer in faqs):
+            raise SystemExit(f"Blog build failed: {slug} needs at least three complete FAQs")
+        questions = [question.strip().casefold() for question, _answer in faqs]
+        if len(questions) != len(set(questions)):
+            raise SystemExit(f"Blog build failed: {slug} contains duplicate FAQ questions")
+        tool_path = ROOT / post.get("tool", "").strip("/") / "index.html"
+        if not tool_path.is_file():
+            raise SystemExit(f"Blog build failed: {slug} links to a missing tool page")
+        if not image_markup(post):
+            raise SystemExit(f"Blog build failed: {slug} has no usable featured image markup")
+
+
 def main():
+    validate_posts()
     blog_root = ROOT / "blog"
     blog_root.mkdir(exist_ok=True)
     all_cards = "".join(card(p) for p in POSTS)

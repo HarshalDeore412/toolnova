@@ -145,6 +145,121 @@ async function main() {
     if(!back.includes("name,city") || !back.includes("Ada,New York")) throw new Error("JSON to CSV output mismatch");
     record("CSV / JSON Converter functional test","PASS","Quoted CSV fields and reverse conversion");
 
+    // Exercise the browser UI wiring for all calculator and text tools.
+    async function openFormTool(category, slug) {
+      const route="/" + category + "/" + slug + "/";
+      const response=await page.goto(base+route,{waitUntil:"domcontentloaded"});
+      if(!response?.ok()) throw new Error("Could not open "+route);
+      await page.locator("#tool-form").waitFor({state:"visible"});
+    }
+    async function calculate(slug, values) {
+      await openFormTool("calculators",slug);
+      for (const [name,value] of Object.entries(values)) {
+        const field=page.locator('#tool-form [name="'+name+'"]');
+        if(await field.count()) {
+          if(await field.evaluate(el=>el.tagName==="SELECT")) await field.selectOption(String(value));
+          else await field.fill(String(value));
+        }
+      }
+      await page.locator('#tool-form button[type="submit"]').click();
+      return page.locator("#result").innerText();
+    }
+    const calculatorCases=[
+      ["age-calculator",{date:"2000-01-01"},/years/],
+      ["percentage-calculator",{a:"200",b:"15"},/30/],
+      ["bmi-calculator",{height:"170",weight:"65"},/BMI: 22\.5/],
+      ["discount-calculator",{price:"1000",discount:"20"},/₹800/],
+      ["gst-calculator",{amount:"1000",rate:"18",mode:"exclusive"},/₹180/],
+      ["loan-emi-calculator",{principal:"100000",rate:"12",years:"1"},/Monthly EMI/],
+      ["simple-interest-calculator",{principal:"1000",rate:"10",years:"2"},/₹200/],
+      ["compound-interest-calculator",{principal:"1000",rate:"10",years:"2",frequency:"1"},/₹1,210/],
+      ["date-difference-calculator",{start:"2026-01-01",end:"2026-01-11"},/10 days/],
+      ["salary-calculator",{gross:"30000",pf:"1800",tax:"500",other:"200"},/₹27,500/]
+    ];
+    for(const [slug,values,expected] of calculatorCases){
+      const result=await calculate(slug,values);
+      if(!expected.test(result)) throw new Error(slug+" UI returned unexpected result: "+result);
+      record("Calculator UI: "+slug,"PASS",result);
+    }
+
+    async function processText(slug, values, expected) {
+      await openFormTool("text-tools",slug);
+      for(const [name,value] of Object.entries(values)){
+        const field=page.locator('#tool-form [name="'+name+'"]');
+        if(await field.evaluate(el=>el.tagName==="SELECT")) await field.selectOption(String(value));
+        else await field.fill(String(value));
+      }
+      if(slug!=="word-counter" && slug!=="character-counter") await page.locator('#tool-form button[type="submit"]').click();
+      const result=await page.locator("#result").evaluate(el=>el.textContent);
+      if(!expected.test(result)) throw new Error(slug+" UI returned unexpected result: "+result);
+      record("Text tool UI: "+slug,"PASS",result.slice(0,100));
+    }
+    await processText("word-counter",{text:"Hello world.\nAgain!"},/Words: 3/);
+    await processText("character-counter",{text:"ab c"},/Characters: 4/);
+    await processText("case-converter",{text:"hello world",mode:"upper"},/^HELLO WORLD$/);
+    await processText("remove-extra-spaces",{text:" hello   world \n\n next ",keepBlank:"no"},/^hello world\nnext$/);
+    await processText("text-reverser",{text:"one two",mode:"words"},/^two one$/);
+    await processText("duplicate-line-remover",{text:"Apple\nPear\napple",ignoreCase:"yes"},/^Apple\nPear$/);
+    await processText("lorem-ipsum-generator",{count:"2",unit:"paragraphs"},/\n\n/);
+    await processText("text-to-slug-converter",{text:"Hello, World! 2026"},/^hello-world-2026$/);
+    await processText("reading-time-calculator",{text:Array(250).fill("word").join(" "),rate:"100"},/3 minute/);
+    await processText("text-diff-checker",{original:"a\nb",updated:"a\nc"},/Added lines \(1\):\nc/);
+
+    // Exercise the seven basic developer tools through their actual page controls.
+    async function runBasicDeveloper(slug,input,action,expected){
+      const response=await page.goto(base+"/developer-tools/"+slug+"/",{waitUntil:"domcontentloaded"});
+      if(!response?.ok()) throw new Error("Could not open basic developer tool "+slug);
+      await page.locator("#dev-input").fill(input);
+      const actionField=page.locator("#dev-action");
+      if(action && await actionField.count()) await actionField.selectOption(action);
+      await page.locator("#dev-run").click();
+      const result=await page.locator("#dev-output").inputValue();
+      const status=await page.locator("#dev-status").innerText();
+      if(!expected.test(result+" "+status)) throw new Error(slug+" UI output mismatch: "+result+" / "+status);
+      record("Basic developer tool UI: "+slug,"PASS",result.slice(0,100)||status);
+    }
+    await runBasicDeveloper("json-formatter",'{"a":1}',null,/"a": 1/);
+    await runBasicDeveloper("json-validator",'{"ok":true}',null,/valid/i);
+    await runBasicDeveloper("base64-encoder-decoder","hello","encode",/aGVsbG8=/);
+    await runBasicDeveloper("url-encoder-decoder","hello world &","encode",/hello%20world%20%26/);
+    await runBasicDeveloper("html-formatter","<main><p>Hello</p></main>",null,/<p>[\s\S]*Hello[\s\S]*<\/p>/);
+    await runBasicDeveloper("css-minifier","/*x*/ .a { color: red; }",null,/\.a\{color:red\}/);
+    await runBasicDeveloper("javascript-minifier","// comment\nconst x = 1;",null,/const x = 1/);
+
+    // Cover the remaining everyday-tool interfaces; QR is tested with a real decode in image QA.
+    await page.goto(base+"/everyday-tools/password-generator/",{waitUntil:"domcontentloaded"});
+    await page.locator("#pw-length").fill("16");
+    await page.locator("#pw-generate").click();
+    const generatedPassword=await page.locator("#pw-output").inputValue();
+    if(generatedPassword.length!==16) throw new Error("Password Generator did not return the requested length");
+    record("Password Generator UI","PASS","Generated 16-character password");
+
+    await page.goto(base+"/everyday-tools/unit-converter/",{waitUntil:"domcontentloaded"});
+    await page.locator("#unit-category").selectOption("temperature");
+    await page.locator("#unit-from").selectOption("C");
+    await page.locator("#unit-to").selectOption("F");
+    await page.locator("#unit-value").fill("0");
+    await page.locator("#unit-convert").click();
+    if(await page.locator("#unit-result").inputValue()!=="32") throw new Error("Unit Converter UI did not convert 0°C to 32°F");
+    record("Unit Converter UI","PASS","0°C = 32°F");
+
+    await page.goto(base+"/everyday-tools/time-zone-converter/",{waitUntil:"domcontentloaded"});
+    await page.locator("#tz-date").fill("2026-01-01T09:00");
+    await page.locator("#tz-from").selectOption("Asia/Kolkata");
+    await page.locator("#tz-to").selectOption("America/New_York");
+    await page.locator("#tz-convert").click();
+    if(!(await page.locator("#tz-output").inputValue()).includes("America/New_York")) throw new Error("Time Zone Converter UI did not return the destination zone");
+    record("Time Zone Converter UI","PASS","Converted a dated Asia/Kolkata time to America/New_York");
+
+    await page.goto(base+"/everyday-tools/countdown-timer/",{waitUntil:"domcontentloaded"});
+    await page.locator("#timer-h").fill("0");
+    await page.locator("#timer-m").fill("0");
+    await page.locator("#timer-s").fill("1");
+    await page.locator("#timer-reset").click();
+    await page.locator("#timer-start").click();
+    await page.waitForFunction(()=>document.querySelector("#every-status")?.textContent==="Time is up!",null,{timeout:5000});
+    record("Countdown Timer UI","PASS","One-second countdown completed and announced");
+
     if(errors.length) throw new Error("Uncaught browser errors: "+errors.join(" | "));
     record("Uncaught browser JavaScript errors","PASS","None observed during full suite");
     process.stdout.write("\nFULL SITE BROWSER QA PASSED: "+results.length+" checks across "+pages.length+" HTML pages at desktop and mobile, plus 8 developer-tool functional tests.\n");
