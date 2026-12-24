@@ -69,6 +69,657 @@ DETAILS = {
 "countdown-timer": ("Run a browser-based countdown using hours, minutes and seconds, with start, pause and reset controls.", "Set 0 hours, 25 minutes and 0 seconds to time a focused work session.", "Keep the tab open while the timer runs and prevent the device from being suspended. It is not a safety-critical alarm.")
 }
 
+FAQS = {
+    "age-calculator": [
+        [
+            "How does the calculator handle birthdays that have not happened yet this year?",
+            "It compares the selected birth date with today's date and reports completed calendar years, months and days. The remaining months and days change as the calendar moves forward."
+        ],
+        [
+            "Can I use this result as official proof of age?",
+            "No. It is an estimate for convenience, not an identity or age certificate. Follow the document requirements of the organisation requesting proof of age."
+        ]
+    ],
+    "percentage-calculator": [
+        [
+            "How do I calculate a percentage of a number?",
+            "Multiply the base number by the percentage rate and divide by 100. For example, 15% of 800 is 800 × 15 ÷ 100 = 120."
+        ],
+        [
+            "Does this page calculate percentage increase or decrease?",
+            "No. It calculates a percentage amount from a base value. To calculate a percentage change, compare the difference with the original starting value separately."
+        ]
+    ],
+    "bmi-calculator": [
+        [
+            "Which units should I enter?",
+            "Enter height in centimetres and weight in kilograms. The calculator converts height to metres before dividing weight by height squared."
+        ],
+        [
+            "Does a BMI result diagnose a health condition?",
+            "No. BMI is a screening measure and does not directly measure body fat or account for every individual factor. Discuss health concerns with a qualified clinician."
+        ]
+    ],
+    "discount-calculator": [
+        [
+            "How is the sale price calculated?",
+            "The tool calculates the discount amount from the original price, then subtracts that saving from the original price to show the estimated sale price."
+        ],
+        [
+            "Does the result include GST or delivery charges?",
+            "No. Those costs are not added unless you already included them in the original price. Check the final checkout amount before comparing offers."
+        ]
+    ],
+    "gst-calculator": [
+        [
+            "What is the difference between GST-inclusive and GST-exclusive amounts?",
+            "An exclusive amount is the price before GST, so tax is added to it. An inclusive amount already contains GST, so the calculator extracts the tax portion from the total."
+        ],
+        [
+            "Does this calculator decide which GST rate applies?",
+            "No. You must enter the rate relevant to the transaction. Product classification, place of supply and current tax rules can affect the correct treatment; verify with official guidance."
+        ]
+    ],
+    "loan-emi-calculator": [
+        [
+            "What does the EMI estimate include?",
+            "It estimates a fixed monthly instalment from the principal, annual interest rate and tenure, then calculates the total interest implied by those regular payments."
+        ],
+        [
+            "Why might my lender's EMI be different?",
+            "Lenders may include fees, insurance, different disbursement dates, rate changes, rounding or a different repayment schedule. Use the lender's amortisation statement for the contractual amount."
+        ]
+    ],
+    "simple-interest-calculator": [
+        [
+            "How is simple interest different from compound interest?",
+            "Simple interest is calculated only on the original principal. Compound interest adds earned interest to the balance, so later interest can be calculated on a larger amount."
+        ],
+        [
+            "What time unit should I enter?",
+            "The calculator expects time in years with an annual interest rate. Convert months into a fraction of a year if that matches the agreement's calculation method."
+        ]
+    ],
+    "compound-interest-calculator": [
+        [
+            "What does compounding frequency change?",
+            "It controls how often interest is added to the balance. More frequent compounding can produce a different final amount even when the annual rate and time period stay the same."
+        ],
+        [
+            "Does the estimate include monthly deposits or tax?",
+            "No. It assumes a starting principal, constant rate and selected compounding frequency. Additional deposits, withdrawals, fees and taxes are not modelled."
+        ]
+    ],
+    "date-difference-calculator": [
+        [
+            "Does the result include both the start date and end date?",
+            "No. It reports elapsed days between the selected dates. If a policy or form uses an inclusive count, add the endpoint day according to that rule."
+        ],
+        [
+            "What happens if I enter the end date first?",
+            "The calculator reports the absolute difference, so the result is the same regardless of which date is earlier."
+        ]
+    ],
+    "salary-calculator": [
+        [
+            "Does this calculate income tax under the latest tax regime?",
+            "No. It subtracts the PF, TDS or tax, and other deduction amounts that you enter. It does not calculate statutory tax liability, allowances or employer contributions."
+        ],
+        [
+            "Why is my estimated take-home salary different from my payslip?",
+            "A payslip can include additional earnings, reimbursements, professional tax, insurance, arrears, employer contributions and payroll-specific adjustments not represented by these fields."
+        ]
+    ],
+    "word-counter": [
+        [
+            "How is reading time estimated?",
+            "The tool uses an approximate reading speed of 200 words per minute. Actual reading time depends on language, subject complexity and the reader."
+        ],
+        [
+            "Will this count match Microsoft Word or Google Docs exactly?",
+            "Not always. Editors can use different rules for hyphenated words, punctuation, abbreviations and languages. Use the destination editor's count when an exact limit applies."
+        ]
+    ],
+    "character-counter": [
+        [
+            "Are spaces and line breaks included in the total?",
+            "Yes. The total character count includes whitespace, while the separate count without spaces removes whitespace characters."
+        ],
+        [
+            "Why can emoji count as more than one character?",
+            "JavaScript string length counts UTF-16 code units. Some emoji and combined Unicode symbols use multiple code units, so another platform may display a different count."
+        ]
+    ],
+    "case-converter": [
+        [
+            "Does title case preserve acronyms?",
+            "The converter applies a general casing rule and may change acronyms, product names or specialist abbreviations. Review those terms manually before publishing."
+        ],
+        [
+            "Can I convert text in languages other than English?",
+            "Basic case conversion works where the browser supports the relevant Unicode casing, but language-specific title conventions may differ. Check names and accented letters after conversion."
+        ]
+    ],
+    "remove-extra-spaces": [
+        [
+            "Does the tool remove line breaks?",
+            "It processes each line separately and can remove blank lines depending on the selected option. It does not intentionally join all paragraphs into one line."
+        ],
+        [
+            "Will it preserve indentation in source code?",
+            "No guarantee. The tool normalizes repeated spaces and tabs, so do not use it on code or text where indentation is meaningful unless you review the output carefully."
+        ]
+    ],
+    "text-reverser": [
+        [
+            "Can I reverse words without reversing the letters inside each word?",
+            "Yes. Choose the Words mode to reverse word order while keeping each word's spelling intact. Lines mode reverses the order of lines."
+        ],
+        [
+            "Why can character reversal affect emoji?",
+            "Some emoji contain multiple Unicode code points joined together. Reversing individual code points can separate those components, so use word or line mode when possible."
+        ]
+    ],
+    "duplicate-line-remover": [
+        [
+            "Which duplicate line is kept?",
+            "The first occurrence is kept in its original position, and later matching lines are removed."
+        ],
+        [
+            "Can I ignore uppercase and lowercase differences?",
+            "Yes. Enable the case-insensitive option to treat lines such as Apple and APPLE as duplicates. Punctuation and internal spacing still need to match."
+        ]
+    ],
+    "lorem-ipsum-generator": [
+        [
+            "Can I choose whether to generate words, sentences or paragraphs?",
+            "Yes. Enter the amount and choose the unit in the Generate by selector. The tool supports paragraph, sentence and word output."
+        ],
+        [
+            "Can I publish generated Lorem Ipsum as article content?",
+            "No. Lorem Ipsum is placeholder filler for testing layouts. Replace it with original, accurate and useful writing before publishing a page."
+        ]
+    ],
+    "text-to-slug-converter": [
+        [
+            "What makes a URL slug easier to read?",
+            "A useful slug is short, descriptive, lowercase and separates words with hyphens. Avoid unnecessary punctuation, repeated separators and changing an established URL without a redirect plan."
+        ],
+        [
+            "Does the converter check whether a slug already exists on my website?",
+            "No. It transforms the text only. Check your site's routes and existing URLs to avoid duplicate or conflicting slugs."
+        ]
+    ],
+    "reading-time-calculator": [
+        [
+            "Can I change the reading speed?",
+            "Yes. Set the words-per-minute value to match the intended audience or reading material before calculating."
+        ],
+        [
+            "Does the estimate include time spent viewing images or links?",
+            "No. It estimates reading duration from word count only. Complex diagrams, code samples, tables and external links can add time."
+        ]
+    ],
+    "text-diff-checker": [
+        [
+            "Does this compare individual characters?",
+            "No. It compares lines and reports added, removed and unchanged lines. It does not explain semantic changes or show character-level edits."
+        ],
+        [
+            "How are repeated identical lines handled?",
+            "The comparison uses line membership, so repeated occurrences are not tracked as separate changes in the same way as a sequence-aware diff tool."
+        ]
+    ],
+    "image-resizer": [
+        [
+            "What happens when Keep aspect ratio is enabled?",
+            "The image is scaled to fit within the requested width and height without stretching. The resulting dimensions may be smaller than one of the two requested values."
+        ],
+        [
+            "Will enlarging a small image improve its quality?",
+            "No. Upscaling creates more pixels but cannot restore detail that was not present in the original. Inspect the output at its actual display size."
+        ]
+    ],
+    "image-compressor": [
+        [
+            "Which output format should I choose?",
+            "JPG and WebP can use lossy compression for photographs. PNG is lossless and often suits screenshots, logos and line art, but may produce a larger file."
+        ],
+        [
+            "Does a lower quality setting always make the file smaller?",
+            "Usually for lossy JPG or WebP, but the result depends on image content and encoder behaviour. PNG does not use the same quality slider trade-off."
+        ]
+    ],
+    "jpg-to-png": [
+        [
+            "Will converting JPG to PNG restore the original photo quality?",
+            "No. The conversion changes the file encoding but cannot recover image detail already lost through JPG compression."
+        ],
+        [
+            "Will the PNG file be smaller than the JPG?",
+            "Not necessarily. PNG is lossless and can be larger for photographs, even when the source JPG is already compressed."
+        ]
+    ],
+    "png-to-jpg": [
+        [
+            "What happens to transparent pixels?",
+            "JPG does not support transparency, so transparent areas are filled with white during export."
+        ],
+        [
+            "Is JPG a good format for logos and icons?",
+            "Usually not when sharp edges or transparency matter. Keep PNG or another suitable lossless format for those graphics."
+        ]
+    ],
+    "image-cropper": [
+        [
+            "What do X and Y mean in the crop settings?",
+            "They identify the crop rectangle's starting point in pixels, measured from the top-left corner of the original image. Width and height determine the size of the selected rectangle."
+        ],
+        [
+            "Can I crop outside the image boundaries?",
+            "No. The crop must begin inside the source image and remain within its dimensions. Check the preview if the requested rectangle is clipped."
+        ]
+    ],
+    "image-to-base64": [
+        [
+            "What is the difference between a data URL and raw Base64?",
+            "A data URL includes a MIME-type prefix such as data:image/png;base64, before the encoded data. Raw Base64 contains only the encoded payload."
+        ],
+        [
+            "Is Base64 a secure way to hide an image?",
+            "No. Base64 is reversible encoding, not encryption. Anyone with the string can decode it, and the encoded data is roughly one third larger than the original binary data."
+        ]
+    ],
+    "image-color-picker": [
+        [
+            "How do I copy a colour from the image?",
+            "Load the image and click the pixel you want to sample. The tool displays its HEX and RGB values for use in CSS or design software."
+        ],
+        [
+            "Why might the colour look different on another screen?",
+            "The reported value comes from the decoded image pixel. Display calibration, colour profiles and viewing conditions can change how that colour appears to a person."
+        ]
+    ],
+    "image-dimensions-checker": [
+        [
+            "What does aspect ratio tell me?",
+            "Aspect ratio compares image width with image height, such as 16:9 or 1:1. It helps determine whether an image fits a layout without cropping or stretching."
+        ],
+        [
+            "Do pixel dimensions tell me print quality?",
+            "Not by themselves. Print size, resolution, source sharpness and the viewing distance all affect whether an image will look clear in print."
+        ]
+    ],
+    "webp-converter": [
+        [
+            "Can I convert several WebP files at once?",
+            "Yes. Select multiple images and the tool exports them individually. Review the generated files after downloading."
+        ],
+        [
+            "Will a JPG output keep transparent areas?",
+            "No. JPG has no alpha channel, so transparent pixels are flattened using the selected background colour. Choose PNG or WebP if transparency must remain."
+        ]
+    ],
+    "heic-to-jpg": [
+        [
+            "Why does the first conversion need an internet connection?",
+            "The browser may need to download the HEIC conversion library before processing. Once it is available, the selected photo is converted in the browser."
+        ],
+        [
+            "Does the JPG preserve all HEIC metadata?",
+            "Not necessarily. Orientation, colour handling and metadata can differ after conversion. Compare the exported image with the original before deleting or sharing it."
+        ]
+    ],
+    "avif-converter": [
+        [
+            "Why might an AVIF file fail to open?",
+            "AVIF decoding depends on browser support and the specific file encoding. Try a current browser and confirm the file is a valid AVIF image."
+        ],
+        [
+            "Which format should I export to?",
+            "Choose JPG for broad photo compatibility, PNG when lossless output or transparency matters, or WebP for supported web workflows. Check the destination's requirements."
+        ]
+    ],
+    "image-watermark": [
+        [
+            "Can I apply a watermark to multiple images?",
+            "Yes. Select multiple source images and configure the text or logo watermark, then process the batch and download the generated files."
+        ],
+        [
+            "Does a watermark prevent someone from copying my image?",
+            "No. A visible watermark can be cropped or edited out. It can identify a copy, but it is not encryption, access control or proof of legal ownership."
+        ]
+    ],
+    "image-to-text-ocr": [
+        [
+            "Can OCR read handwriting accurately?",
+            "Handwriting, low-resolution images, unusual fonts and complex layouts can be difficult for OCR. Printed, sharp and well-lit text generally produces more useful results, but proofreading is still required."
+        ],
+        [
+            "Are the selected images uploaded to ToolNova?",
+            "The OCR processing runs in your browser and the image is not uploaded to ToolNova's servers. The OCR library and selected language data may be downloaded from a public CDN."
+        ]
+    ],
+    "favicon-generator": [
+        [
+            "Which source image works best for a favicon?",
+            "Use a clear, high-contrast image with a simple central mark that remains recognisable when reduced to 16 × 16 pixels."
+        ],
+        [
+            "Does generating the icon pack automatically install it on my website?",
+            "No. Download the icons and manifest, upload them to your site and adapt the generated HTML paths to the location where the files are hosted."
+        ]
+    ],
+    "passport-photo-maker": [
+        [
+            "Does the tool check official passport-photo rules?",
+            "No. It prepares a crop at a common size and resolution but does not measure face proportions or certify compliance. Check the current rules for the exact passport, visa or ID application."
+        ],
+        [
+            "Is every 35 × 45 mm photo accepted for passport applications?",
+            "No. Authorities can require different pixel dimensions, backgrounds, framing or unaltered photos. A common print size does not guarantee acceptance."
+        ]
+    ],
+    "image-to-pdf": [
+        [
+            "Can I put several images into one PDF?",
+            "Yes. Select multiple supported JPG or PNG images in the order you want them to appear. Each selected image becomes a separate PDF page."
+        ],
+        [
+            "Will the PDF contain searchable text from the images?",
+            "No. This tool places image pixels on PDF pages. Use OCR separately if you need editable or searchable text."
+        ]
+    ],
+    "pdf-merger": [
+        [
+            "Can I merge more than two PDFs?",
+            "Yes. Select multiple PDF files and arrange them in the sequence you want before starting the merge."
+        ],
+        [
+            "Will merging turn scanned pages into searchable text?",
+            "No. Merging generally combines existing pages; scanned pages remain image-based. Use OCR if searchable text is required."
+        ]
+    ],
+    "pdf-compressor": [
+        [
+            "Why is text no longer selectable after compression?",
+            "This compressor renders PDF pages as images and rebuilds the document. The output can be smaller, but selectable text, links, forms, annotations and vector detail may be lost."
+        ],
+        [
+            "How should I choose DPI and image quality?",
+            "Use a lower DPI or quality for smaller files, then inspect small text and diagrams. Choose higher settings when readability is more important than maximum size reduction."
+        ]
+    ],
+    "pdf-splitter": [
+        [
+            "What does Pages per output file mean?",
+            "It sets how many consecutive pages are placed into each resulting PDF. For example, a 20-page file split into groups of five creates four output files."
+        ],
+        [
+            "Where are the split PDFs downloaded?",
+            "The tool packages the resulting documents in a ZIP archive. Extract it and open each PDF to verify the page range."
+        ]
+    ],
+    "pdf-extractor": [
+        [
+            "How do I enter a non-consecutive page selection?",
+            "Use comma-separated page numbers and ranges, such as 1, 3-5, 8. Page numbering starts at 1, and each requested page must exist in the source PDF."
+        ],
+        [
+            "Does extracting pages remove confidential information from the original?",
+            "No. Extraction creates a new document containing selected pages. It does not redact or erase information from the source PDF."
+        ]
+    ],
+    "pdf-organizer": [
+        [
+            "Can I both reorder and rotate PDF pages?",
+            "Yes. Load the page controls, enter the new page order and set rotation for individual pages before applying the changes."
+        ],
+        [
+            "What happens if I leave the page-order field blank?",
+            "The original page order is retained. You can still use the page rotation controls where supported."
+        ]
+    ],
+    "pdf-to-images": [
+        [
+            "Can I export every PDF page as a separate image?",
+            "Yes. The tool renders the pages and packages the resulting JPG or PNG files in a ZIP archive."
+        ],
+        [
+            "How does DPI affect the output?",
+            "Higher DPI generally creates larger images with more pixels and can improve small-detail readability, but it also increases file size and processing time."
+        ]
+    ],
+    "pdf-watermark": [
+        [
+            "Can I change the watermark position and opacity?",
+            "Yes. Enter the watermark text and choose its position, opacity and font size before applying it to the PDF."
+        ],
+        [
+            "Does a watermark protect a PDF from copying or editing?",
+            "No. It is a visible label only. It does not encrypt the file, restrict access or permanently redact underlying content."
+        ]
+    ],
+    "images-to-pdf": [
+        [
+            "Can I combine multiple JPG and PNG images into one PDF?",
+            "Yes. Select the images in the intended order; each image becomes a separate page in the resulting PDF."
+        ],
+        [
+            "Can I control page size and margins?",
+            "Yes. Choose the page-size option and margin setting, then inspect the live page preview before creating the PDF."
+        ]
+    ],
+    "json-formatter": [
+        [
+            "Why does the formatter reject comments or trailing commas?",
+            "Standard JSON does not support comments, single-quoted strings or trailing commas. Remove those extensions and use double-quoted property names and string values."
+        ],
+        [
+            "Does formatting JSON validate my API schema?",
+            "No. It parses JSON syntax and makes the structure readable. Use the API's schema or application validator to check required fields and data types."
+        ]
+    ],
+    "json-validator": [
+        [
+            "What does a valid result mean?",
+            "It means the input can be parsed as standard JSON. It does not prove that the object contains the fields, values or data types expected by an API."
+        ],
+        [
+            "Why are single quotes rejected?",
+            "JSON strings and property names must use double quotes. Single-quoted strings are common in JavaScript but are not valid JSON syntax."
+        ]
+    ],
+    "base64-encoder-decoder": [
+        [
+            "Does Base64 encrypt my text?",
+            "No. Base64 changes how bytes are represented and can be reversed by anyone. Do not use it to protect passwords, API keys or private information."
+        ],
+        [
+            "Why can decoding fail for some input?",
+            "The input must be valid Base64 and must decode to valid UTF-8 text. Binary data or malformed encoded strings may not display as readable text."
+        ]
+    ],
+    "url-encoder-decoder": [
+        [
+            "Should I encode an entire URL or only part of it?",
+            "Usually encode individual components such as a query value or path segment. Encoding a complete URL can change reserved separators that need to remain meaningful."
+        ],
+        [
+            "Why do spaces become percent codes?",
+            "URL component encoding represents characters that have special meaning or are not safe in a URL using percent-encoded byte values, such as %20 for a space."
+        ]
+    ],
+    "html-formatter": [
+        [
+            "Does the formatter validate HTML according to browser standards?",
+            "No. It adds indentation to make markup easier to inspect, but it is not a full HTML parser or standards validator."
+        ],
+        [
+            "Can it safely reformat scripts and templates?",
+            "Not in every case. Review script, style, template and malformed markup carefully and test the output in the browser where it will be used."
+        ]
+    ],
+    "css-minifier": [
+        [
+            "Does minifying CSS remove all comments?",
+            "The lightweight tool removes CSS comment blocks and unnecessary whitespace. Keep required license notices separately and verify that important content is not lost."
+        ],
+        [
+            "Is this equivalent to a production CSS optimizer?",
+            "No. It performs text-based cleanup rather than full parser-based optimization. Test the result in your site's build pipeline and supported browsers."
+        ]
+    ],
+    "javascript-minifier": [
+        [
+            "Is this a full JavaScript minifier?",
+            "No. It removes full-line comments and reduces whitespace with a lightweight text transformation. It does not parse the language or perform safe identifier and syntax optimization."
+        ],
+        [
+            "Can I use the output directly in production?",
+            "Only after testing it thoroughly. Whitespace can be meaningful in some JavaScript contexts, so use a parser-based production build tool for real application bundles."
+        ]
+    ],
+    "cron-expression-builder": [
+        [
+            "What do the five cron fields represent?",
+            "The standard five fields are minute, hour, day of month, month and day of week, in that order."
+        ],
+        [
+            "Will the preview match every scheduler?",
+            "Not necessarily. The preview uses standard five-field semantics and your browser's local timezone. Quartz and hosted schedulers can use different field counts, syntax or timezone rules."
+        ]
+    ],
+    "csv-json-converter": [
+        [
+            "Can the converter handle commas inside a CSV value?",
+            "Yes, when the value is enclosed in double quotes. Embedded double quotes must be escaped by doubling them, as specified by common CSV conventions."
+        ],
+        [
+            "What happens if a CSV row has a different number of columns?",
+            "The converter reports a row-length error rather than silently assigning values to the wrong headers. Correct the CSV structure and run it again."
+        ]
+    ],
+    "hash-generator": [
+        [
+            "Which hash algorithm should I choose?",
+            "SHA-256 is a common general-purpose digest. SHA-512 produces a longer digest. Choose the algorithm required by the system or file-integrity process you are using."
+        ],
+        [
+            "Does a matching hash prove that a file is safe?",
+            "No. A digest can help compare file integrity, but it does not prove who created the file or whether its contents are trustworthy."
+        ]
+    ],
+    "xml-formatter": [
+        [
+            "Does well-formed XML mean the document is valid for my application?",
+            "No. The browser parser checks XML syntax and well-formed structure. An application may also require validation against a particular XSD schema or business rules."
+        ],
+        [
+            "Why does XML require one root element?",
+            "An XML document must have a single document element containing its other elements. Multiple top-level elements make the document not well-formed."
+        ]
+    ],
+    "uuid-generator": [
+        [
+            "What kind of identifier does this tool create?",
+            "It generates UUID version 4 identifiers, which use random bits and include version and variant fields in the standard UUID layout."
+        ],
+        [
+            "Can I use a UUID as a password or access token?",
+            "No. A UUID is an identifier, not an authorisation system. Your application must still enforce access controls, and security tokens should be generated and managed for that purpose."
+        ]
+    ],
+    "jwt-decoder": [
+        [
+            "Does decoding a JWT verify its signature?",
+            "No. The tool only decodes the header and payload. It does not verify the signature, issuer, audience, expiry or other claims."
+        ],
+        [
+            "Is it safe to paste a production access token here?",
+            "Avoid pasting live bearer tokens into public tools. Use a dummy token for learning and treat real tokens like passwords because they can grant access to accounts or services."
+        ]
+    ],
+    "regex-tester": [
+        [
+            "Which regular-expression syntax does this tester use?",
+            "It uses JavaScript RegExp syntax and flags, which may differ from PCRE, Python, .NET or other regular-expression engines."
+        ],
+        [
+            "Why might a pattern return too many matches?",
+            "A global pattern can match repeatedly, and some patterns can be expensive on large or adversarial input. Narrow the sample and test edge cases before using a pattern in production."
+        ]
+    ],
+    "yaml-to-json": [
+        [
+            "Does YAML convert to JSON without changing data types?",
+            "The YAML parser interprets values according to its YAML rules, which can affect dates, booleans, numbers and special scalars. Inspect the generated JSON before using it."
+        ],
+        [
+            "Why might the first conversion take longer?",
+            "The browser may need to load the YAML parser library. If it is still loading, wait briefly and try the conversion again."
+        ]
+    ],
+    "qr-code-generator": [
+        [
+            "Can I create a QR code for plain text as well as a website link?",
+            "Yes. Enter plain text, a message or a URL in the input field. A phone camera can display text directly or offer to open a decoded link."
+        ],
+        [
+            "How can I check that a QR code works before printing it?",
+            "Scan the preview or downloaded image with a separate phone camera and verify the exact decoded content and destination before sharing or printing."
+        ]
+    ],
+    "password-generator": [
+        [
+            "How are passwords generated?",
+            "The tool uses the browser's cryptographic random-number generator and the character groups you select to create a password of the requested length."
+        ],
+        [
+            "Does ToolNova save the password it generates?",
+            "The generator creates the password in your browser and does not send it to ToolNova's servers. Copy it directly into a reputable password manager and avoid sharing it."
+        ]
+    ],
+    "unit-converter": [
+        [
+            "Which measurement categories are supported?",
+            "The converter supports length, weight, volume, area, speed and temperature. Select a category before choosing source and destination units."
+        ],
+        [
+            "Why should I check the category before converting?",
+            "Units from different categories cannot be converted directly. Even within a category, use the exact unit shown and verify precision when the measurement is safety-critical."
+        ]
+    ],
+    "time-zone-converter": [
+        [
+            "Why can the time difference change during the year?",
+            "Some regions observe daylight saving time, changing their UTC offset on certain dates. Named time zones allow the browser to apply the applicable rules for the selected date."
+        ],
+        [
+            "Why should I include the date when sharing a converted time?",
+            "The destination time may fall on the previous or next calendar day. Include the date and city or time-zone name to avoid ambiguity."
+        ]
+    ],
+    "countdown-timer": [
+        [
+            "Does the timer keep running if I close the browser tab?",
+            "No. Keep the page open while using this simple browser timer. It is not designed as a background alarm or a critical alert system."
+        ],
+        [
+            "Can I pause and restart the countdown?",
+            "Yes. Use the pause or resume control to interrupt the current countdown and reset it before starting a new interval."
+        ]
+    ]
+}
+
+if set(FAQS) != set(DETAILS):
+    missing = sorted(set(DETAILS) - set(FAQS))
+    extra = sorted(set(FAQS) - set(DETAILS))
+    raise RuntimeError(f"Tool FAQ coverage mismatch: missing={missing}, extra={extra}")
+for _slug, _items in FAQS.items():
+    if len(_items) < 2 or any(not q.strip() or not a.strip() for q, a in _items):
+        raise RuntimeError(f"Tool FAQ for {_slug} must contain at least two complete questions and answers")
+
 CATEGORY_NOTES = {
 "calculators": ("How to get a useful estimate", "Enter values in the units shown beside each field, check decimal places and confirm the assumptions match your situation. The calculator only knows the values supplied; it cannot infer missing fees, contract terms or personal circumstances."),
 "text-tools": ("How to review transformed text", "Paste a representative sample first, choose the intended mode and compare the result with the original. Check line breaks, punctuation, Unicode characters and formatting before copying the output."),
@@ -442,5 +1093,6 @@ def guide_block(path, source):
         '<h2>How to use ' + e(title) + '</h2><ol>' + ''.join('<li>' + e(step) + '</li>' for step in HOW_TO[slug]) + '</ol>'
         '<h2>' + e(note_heading) + '</h2><p>' + e(note) + '</p>'
         '<h2>Important limitations</h2><p>' + e(caution) + '</p>'
+        '<section class="tool-faq"><h2>Frequently asked questions</h2>' + ''.join('<div class="faq"><h3>' + e(question) + '</h3><p>' + e(answer) + '</p></div>' for question, answer in FAQS[slug]) + '</section>'
         '<p><a href="../">Explore more ' + e(category.replace("-", " ")) + '</a> · <a href="/contact/">Contact ToolNova</a></p></article>'
     )
