@@ -34,6 +34,10 @@
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
     });
   }
+  function safeWebsite(value) {
+    var candidate = String(value || "").trim();
+    return /^https?:\/\//i.test(candidate) ? candidate : "";
+  }
   function makeId() {
     return "lead-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
   }
@@ -61,7 +65,8 @@
     }
     list.innerHTML = visible.map(function (lead) {
       var business = lead.business ? '<span class="crm-business">' + escapeHtml(lead.business) + "</span>" : "";
-      var website = lead.website ? '<a href="' + escapeHtml(lead.website) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
+      var safeUrl = safeWebsite(lead.website);
+      var website = safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
       var permissionLabel = lead.permissionConfirmed ? '<span class="crm-consent yes">Permission confirmed</span>' : '<span class="crm-consent">Permission not confirmed</span>';
       return '<article class="lead-card" data-lead-id="' + escapeHtml(lead.id) + '">' +
         '<div class="lead-main"><div><h3>' + escapeHtml(lead.name) + "</h3>" + business +
@@ -139,8 +144,9 @@
       var text = Core.interpolate(messageTemplate.value, lead);
       try {
         var url = Core.makeWhatsAppUrl(lead.phone, text);
-        var opened = window.open(url, "_blank", "noopener,noreferrer");
-        if (!opened) { announce("Your browser blocked the WhatsApp tab. Allow pop-ups or use the copy button in the template panel.", true); return; }
+        var opened = window.open(url, "_blank");
+        if (!opened) { announce("Your browser blocked the WhatsApp tab. Allow pop-ups and try again.", true); return; }
+        opened.opener = null;
         lead.status = "Draft Ready";
         persist(); render();
         announce("WhatsApp opened with a draft. Nothing was sent; review it and tap Send in WhatsApp.");
