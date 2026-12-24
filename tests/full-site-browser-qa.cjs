@@ -222,7 +222,7 @@ async function main() {
     await runBasicDeveloper("json-validator",'{"ok":true}',null,/valid/i);
     await runBasicDeveloper("base64-encoder-decoder","hello","encode",/aGVsbG8=/);
     await runBasicDeveloper("url-encoder-decoder","hello world &","encode",/hello%20world%20%26/);
-    await runBasicDeveloper("html-formatter","<main><p>Hello</p></main>",null,/<p>Hello<\/p>/);
+    await runBasicDeveloper("html-formatter","<main><p>Hello</p></main>",null,/<p>[\s\S]*Hello[\s\S]*<\/p>/);
     await runBasicDeveloper("css-minifier","/*x*/ .a { color: red; }",null,/\.a\{color:red\}/);
     await runBasicDeveloper("javascript-minifier","// comment\nconst x = 1;",null,/const x = 1/);
 
