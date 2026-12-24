@@ -46,7 +46,7 @@ DETAILS = {
 "pdf-organizer": ("Reorder and rotate PDF pages to correct document sequence and orientation before saving a revised file.", "Move a scanned signature page to the end of a form and rotate a sideways scan by 90 degrees.", "Review every page after rotation and keep an untouched source copy."),
 "pdf-to-images": ("Render PDF pages as image files for previews, slides or systems that accept images but not PDF documents.", "A four-page PDF exported to PNG produces four separate page images.", "Text in exported images is no longer selectable. Resolution affects clarity and file size; inspect small print."),
 "pdf-watermark": ("Add a visible text watermark to PDF pages to label drafts, copies or internal review documents.", "Apply the word “DRAFT” across pages before sending a review copy.", "A visual watermark is not encryption, access control or redaction and may not prevent editing or removal."),
-"images-to-pdf": ("Combine selected image files into a PDF, placing each image on its own page with page-size and margin settings.", "Five receipt photos can be combined into one five-page PDF for archiving.", "Text is not automatically recognized. Check file order, rotation, margins and final PDF size."),
+"images-to-pdf": ("Combine selected JPG and PNG images into a PDF, placing each image on its own image-sized page with a fixed inset.", "Five receipt photos can be combined into one five-page PDF for archiving.", "Text is not automatically recognized. This page does not offer manual page-size or margin controls; check file order, rotation and final PDF size."),
 "json-formatter": ("Parse JSON and display it with consistent indentation so nested objects and arrays are easier to inspect.", "The compact input {\"name\":\"Asha\",\"active\":true} is expanded into readable lines with indentation.", "Input must be valid JSON. Comments, trailing commas and single-quoted strings are not standard JSON and cause parsing errors."),
 "json-validator": ("Check whether text can be parsed as standard JSON and return a syntax-valid result or parser error.", "An object such as {\"items\":[1,2,3]} is valid; a missing quote around a property name is not.", "Validation checks syntax only. It does not check API schemas, business rules or expected data types."),
 "base64-encoder-decoder": ("Encode UTF-8 text as Base64 or decode Base64 text back into UTF-8. It is data representation, not encryption.", "The word “hello” encodes to “aGVsbG8=” and decodes back to “hello”.", "Base64 is reversible and provides no confidentiality. The decoder expects valid Base64 containing valid UTF-8 text."),
@@ -506,8 +506,8 @@ FAQS = {
             "Yes. Select the images in the intended order; each image becomes a separate page in the resulting PDF."
         ],
         [
-            "Can I control page size and margins?",
-            "Yes. Choose the page-size option and margin setting, then inspect the live page preview before creating the PDF."
+            "Can I control page size and margins on this page?",
+            "This PDF-tools version uses image-sized pages with a fixed inset and does not expose manual page-size or margin controls. Use the Image to PDF Converter in Image Tools for A4, Letter or adjustable margins."
         ]
     ],
     "json-formatter": [
@@ -946,9 +946,9 @@ HOW_TO = {
         "Apply the watermark and inspect several pages; a visual mark is not encryption, redaction or access control."
     ],
     "images-to-pdf": [
-        "Select the JPG or PNG images in the intended page order.",
-        "Choose the PDF page size and margins, then review the live page previews.",
-        "Create the PDF and check the page sequence, image rotation, margins and final file size."
+        "Select the JPG or PNG images in the intended page order and wait for the page previews.",
+        "Review each preview; this version creates image-sized pages with a fixed inset and does not expose manual page-size or margin controls.",
+        "Create the PDF and check the page sequence, image rotation and final file size. Use the Image to PDF Converter in Image Tools when you need A4, Letter or adjustable margins."
     ],
     "json-formatter": [
         "Paste valid JSON into the input editor; use double quotes around property names and string values.",
