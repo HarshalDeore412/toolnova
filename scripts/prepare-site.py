@@ -8,7 +8,7 @@ import sys
 import subprocess
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin
-from tool_content import DETAILS, HOW_TO, guide_block, quick_intro_block
+from tool_content import DETAILS, FAQS, HOW_TO, guide_block, quick_intro_block
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://toolnova.click"
@@ -317,6 +317,9 @@ for path in html_files:
         missing_steps = [step for step in HOW_TO[slug] if escape(step) not in markup]
         if missing_steps:
             raise SystemExit(f"SEO build failed: {rel} is missing tool-specific walkthrough steps")
+        missing_faqs = [(question, answer) for question, answer in FAQS[slug] if escape(question) not in markup or escape(answer) not in markup]
+        if missing_faqs:
+            raise SystemExit(f"SEO build failed: {rel} is missing tool-specific FAQs")
         if visible_word_count(markup) < 200:
             raise SystemExit(f"SEO build failed: {rel} has insufficient visible text")
 
