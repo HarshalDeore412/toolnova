@@ -12,7 +12,8 @@
     { label: "PDF Tools", href: "/pdf-tools/", key: "pdf-tools" },
     { label: "Blog", href: "/blog/", key: "blog" },
     { label: "Developer", href: "/developer-tools/", key: "developer-tools" },
-    { label: "Everyday", href: "/everyday-tools/", key: "everyday-tools" }
+    { label: "Everyday", href: "/everyday-tools/", key: "everyday-tools" },
+    { label: "WhatsApp CRM", href: "/whatsapp-crm/", key: "whatsapp-crm" }
   ];
 
   var path = window.location.pathname.replace(/index\.html$/, "").replace(/\/$/, "") || "/";

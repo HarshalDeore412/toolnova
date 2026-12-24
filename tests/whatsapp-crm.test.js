@@ -1,0 +1,28 @@
+"use strict";
+const assert = require("node:assert/strict");
+const core = require("../whatsapp-crm/whatsapp-crm-core.js");
+
+assert.equal(core.normalizePhone("+1 (415) 555-0123"), "14155550123");
+assert.equal(core.isValidPhone("14155550123"), true);
+assert.equal(core.isValidPhone("123"), false);
+assert.equal(
+  core.interpolate("Hi {{name}} at {{business}}", {name:"Asha",business:"Blue Sky"}),
+  "Hi Asha at Blue Sky"
+);
+assert.equal(
+  core.makeWhatsAppUrl("+14155550123", "Hello there"),
+  "https://wa.me/14155550123?text=Hello%20there"
+);
+assert.throws(() => core.makeWhatsAppUrl("123", "Hi"), /valid international/);
+const rows = core.parseCSV('name,notes\n"Ada","Line one, line two"\n"Sam","Said ""hello"""');
+assert.deepEqual(rows, [["name","notes"],["Ada","Line one, line two"],["Sam",'Said "hello"']]);
+assert.throws(() => core.parseCSV('name,notes\nAda,"unfinished'), /unclosed quoted/);
+const imported = core.importCSV('name,company,mobile,status,permission\nAsha,Studio,+14155550123,Interested,yes\nBad,Studio,123,New,no');
+assert.equal(imported.length, 1);
+assert.equal(imported[0].business, "Studio");
+assert.equal(imported[0].permissionConfirmed, true);
+assert.equal(core.isDuplicate([{phone:"+14155550123"}], "14155550123"), true);
+const exported = core.serializeCSV([{name:'A "quoted" name',phone:"14155550123",notes:"one,two"}]);
+assert.match(exported, /"A ""quoted"" name"/);
+assert.match(exported, /"one,two"/);
+console.log("WhatsApp CRM core tests passed.");
