@@ -214,3 +214,11 @@ Competitor review: W3Schools Image Color Picker, ImageColorPicker.com and Palett
 | /blog/how-to-create-a-favicon-from-an-image/ | how to create a favicon from an image for a website | Practical how-to: turn a logo into common favicon PNG sizes, install the generated manifest and HTML references, and troubleshoot caching and paths | /image-tools/favicon-generator/ |
 
 Competitor review: favicon.io, UpTools and SBGeeks cover image-to-favicon workflows and multi-size packages. ToolNova's article explains the actual six PNG sizes, web manifest and HTML snippet while clearly stating that this generator does not create an ICO file. Google's Search Central favicon documentation is used for current square-image, crawlability and recrawl guidance. This is an intent-led topic, not a measured search-volume or ranking-difficulty claim; validate performance in Search Console after indexing.
+
+## New informational article target — 24 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-make-a-35x45-mm-id-photo-online/ | make a 35x45 mm ID photo online | Practical how-to: choose the 35 × 45 mm preset, adjust a portrait crop and background, export a 300-DPI JPG, and distinguish print dimensions from official application compliance | /image-tools/passport-photo-maker/ |
+
+Competitor review: ImageSizeTools, DifferencePilot and Resizo offer country presets and crop/print workflows. ToolNova's differentiator is a simple manual crop and explicit output explanation; do not claim face detection, print sheets or compliance checking. The query is an intent-led opportunity, not a measured search-volume estimate. Passport Seva's published guidance illustrates why an article must warn users to verify current channel-specific rules: its passport photo guidance specifies 630 × 810 pixels and says photos should be unaltered by computer software. Validate demand and performance in Search Console after indexing.
