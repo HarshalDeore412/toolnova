@@ -190,7 +190,7 @@ async function main() {
         else await field.fill(String(value));
       }
       if(slug!=="word-counter" && slug!=="character-counter") await page.locator('#tool-form button[type="submit"]').click();
-      const result=await page.locator("#result").innerText();
+      const result=await page.locator("#result").evaluate(el=>el.textContent);
       if(!expected.test(result)) throw new Error(slug+" UI returned unexpected result: "+result);
       record("Text tool UI: "+slug,"PASS",result.slice(0,100));
     }
