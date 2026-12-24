@@ -265,7 +265,7 @@ for path in html_files:
         '<a href="/image-tools/">Image Tools</a><a href="/pdf-tools/">PDF Tools</a><a href="/blog/">Blog</a>'
         '<a href="/developer-tools/">Developer Tools</a><a href="/everyday-tools/">Everyday Tools</a>'
         '<a href="/about/">About</a><a href="/contact/">Contact</a>'
-        '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a>'
+        '<a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a><a href="/disclaimer/">Disclaimer</a><a href="/editorial-standards/">Editorial Standards</a>'
         '</nav><small>© <span id="year">2026</span> ToolNova. All rights reserved.</small></footer>'
     )
     if re.search(r"<footer\b[^>]*>.*?</footer>", updated, re.I | re.S):
@@ -323,6 +323,23 @@ for path in html_files:
         raise SystemExit(f"SEO build failed: {rel} canonical must be exactly {expected}; found {canonicals}")
     if OLD in markup:
         raise SystemExit(f"SEO build failed: {rel} still contains the old GitHub Pages URL")
+
+    is_tool_detail = (
+        len(parts) == 3
+        and path.name == "index.html"
+        and parts[0] in CATEGORIES
+    )
+    is_blog_article = (
+        rel.startswith("blog/")
+        and rel.endswith("/index.html")
+        and rel.count("/") == 2
+        and "/category/" not in rel
+    )
+    has_ad_loader = bool(re.search(r'<script\b[^>]*src=["\']/assets/js/ad-loader\.js["\'][^>]*>\s*</script>', markup, re.I | re.S))
+    if has_ad_loader != (is_tool_detail or is_blog_article):
+        raise SystemExit(f"AdSense build failed: unexpected ad-loader eligibility for {rel}")
+    if re.search(r'<script\b[^>]*src=["\'][^"\']*(?:adsense\.js|pagead2?\.googlesyndication\.com/pagead/js/adsbygoogle\.js)[^"\']*["\'][^>]*>', markup, re.I | re.S):
+        raise SystemExit(f"AdSense build failed: legacy or direct ad script remains on {rel}")
 
 # Generate sitemap from the actual published HTML files to prevent missing pages.
 urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
