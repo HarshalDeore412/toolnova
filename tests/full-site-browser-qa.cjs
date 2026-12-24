@@ -275,7 +275,7 @@ async function main() {
     await page.locator(".prepare-message").click();
     const crmPopup=await crmPopupPromise;
     const crmDraftUrl=new URL(crmPopup.url());
-    const crmDraftPhone=crmDraftUrl.hostname==="wa.me" ? crmDraftUrl.pathname.replace(/^\\//,"") : crmDraftUrl.searchParams.get("phone");
+    const crmDraftPhone=crmDraftUrl.hostname==="wa.me" ? crmDraftUrl.pathname.startsWith("/") ? crmDraftUrl.pathname.slice(1) : crmDraftUrl.pathname : crmDraftUrl.searchParams.get("phone");
     const crmDraftText=crmDraftUrl.searchParams.get("text") || "";
     if(!["wa.me","api.whatsapp.com"].includes(crmDraftUrl.hostname) || crmDraftPhone!=="14155550123") throw new Error("WhatsApp CRM opened an unexpected draft URL: "+crmPopup.url());
     if(!crmDraftText.includes("$599")) throw new Error("WhatsApp CRM draft did not include the configured package price");
