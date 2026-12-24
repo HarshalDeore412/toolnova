@@ -83,3 +83,14 @@ html[data-theme="dark"] .blog-controls,html[data-theme="dark"] .blog-tool-cta{ba
 .blog-featured-image figcaption{margin-top:8px;text-align:right;font-size:11px;color:var(--muted)}
 .blog-featured-image figcaption a{font-weight:600}
 @media(max-width:640px){.blog-featured-image img{border-radius:12px}}
+
+
+/* Mobile overflow hardening: constrain intrinsic content before clipping decorative spill. */
+@media(max-width:640px){
+ html{overflow-x:clip}
+ body{min-width:0;max-width:100%}
+ .page-wrap,.blog-wrap,.site-footer,.blog-grid,.blog-card,.blog-article{min-width:0;max-width:100%}
+ .page-wrap>*,.site-footer>*,.blog-card>*{min-width:0;max-width:100%}
+ .page-wrap img,.page-wrap video,.page-wrap canvas,.site-footer img{max-width:100%;height:auto}
+ .page-title,.breadcrumbs,.blog-card h2,.blog-card p,.blog-article p,.blog-article li,.site-footer a{overflow-wrap:anywhere}
+}
