@@ -213,9 +213,12 @@ async function main() {
       await page.goto(base + "/pdf-tools/" + slug + "/", { waitUntil: "domcontentloaded" });
       await page.locator("#pdf-files").setInputFiles(files);
       if (configure) await configure();
+      await page.locator("#pdf-form button[type=submit]").click();
+      const downloadLink = page.locator("#pdf-downloads a.download-link");
+      await downloadLink.waitFor({ state: "visible", timeout: 45000 });
       const [download] = await Promise.all([
-        page.waitForEvent("download", { timeout: 45000 }),
-        page.locator("#pdf-form button[type=submit]").click()
+        page.waitForEvent("download", { timeout: 15000 }),
+        downloadLink.click()
       ]);
       const pathOnDisk = await download.path();
       if (!pathOnDisk) throw new Error("No downloaded output for " + slug);
