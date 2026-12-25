@@ -213,3 +213,18 @@ Still unknown:
 ## Current blocker
 
 The current Search Console exports show only aggregate issue counts, not the exact affected URLs. URL-level indexing fixes remain evidence-gated. The performance export is complete enough to establish that all 30 impressions are attributed to the homepage, but query/page-level prioritization requires more history and subsequent data.
+
+
+## Search Console follow-up: crawled-not-indexed example supplied
+
+The exact example URL for the `Crawled - currently not indexed` reason is:
+
+- `https://toolnova.click/sitemap.xml`
+- Last crawled: 13 December 2026
+- Validation status: Validation Started (started 14 December 2026)
+
+This is an XML sitemap, not a user-facing HTML landing page. It is not expected to appear as an indexed search result. Its exclusion from the page index is normal and should not be “fixed” by adding it to the index, removing it, or applying page-level indexing directives. The sitemap's purpose is URL discovery; its processing/submission status belongs in Search Console > Sitemaps.
+
+This corrects the earlier working assumption that the one crawled-not-indexed example was a tool or blog page. The supplied example does not establish that any actual HTML page is in this issue bucket. Continue to inspect other Not indexed reason groups and verify actual important HTML URLs with URL Inspection.
+
+Do not count this sitemap URL as an HTML page indexing failure in the SEO diagnosis.
