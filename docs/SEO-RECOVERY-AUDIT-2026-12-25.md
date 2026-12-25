@@ -157,6 +157,59 @@ The keyword plan itself says its proposed phrases are intent-led targets, not me
 - Do not promise first-page rankings or traffic outcomes.
 - Keep changes in a branch, test them, and review the pull request before merging.
 
+
+## Follow-up repository inspection — 25 December 2026
+
+### Sitemap and blog generation discrepancy resolved
+
+The committed `sitemap.xml` snapshot on `main` contains 77 URLs and the committed `blog/index.html` snapshot currently shows one article. However, inspection of `.github/workflows/deploy.yml` and `scripts/prepare-site.py` explains the discrepancy:
+
+- The deploy workflow runs `python3 scripts/prepare-site.py` before uploading the Pages artifact.
+- `prepare-site.py` invokes `scripts/build-blog.py`.
+- `build-blog.py` generates the article pages, category archives and blog index from the `POSTS` registry.
+- `prepare-site.py` then scans the actual generated HTML files and rewrites `sitemap.xml` from those files.
+- The workflow validates the generated article count against the source registry and requires the blog category URLs in the generated sitemap.
+
+Therefore, the committed sitemap/blog files are pre-build snapshots; the deployment process is designed to generate the full published set. The earlier successful deployment log's 40 articles and 125 sitemap URLs is consistent with this workflow. Do not manually edit the committed sitemap or blog index to add those generated URLs; fix the generator/source registry if a real generated-output defect is found.
+
+### Current CI status for the audit branch
+
+- ToolNova CI: completed successfully for audit branch commit `96da7d9`.
+- Full Site Browser QA: running at the time of this note.
+- Blog Browser QA: running at the time of this note.
+- Image Browser QA: running at the time of this note.
+
+These tests were triggered by the documentation-only audit commit. Their completion should be checked before treating the PR checks as fully green.
+
+### Page-level source review
+
+Representative source pages inspected:
+
+- `/pdf-tools/pdf-compressor/`
+- `/text-tools/word-counter/`
+- `/calculators/gst-calculator/`
+- Homepage and blog index.
+
+The individual tool pages contain tool-specific titles, descriptions, a live interface mount point, basic usage instructions, privacy/processing notes and FAQs. The PDF compressor description discloses its image-based compression limitations in the blog source registry. The word counter and GST calculator have short generic FAQ and usage sections in their base HTML; the deploy-time SEO build injects further tool-specific quick-intro and guide content from `scripts/tool_content.py` and validates minimum visible text and required walkthrough/FAQ content.
+
+The homepage currently targets the broad phrase "free online tools" and lists six unrelated categories plus a WhatsApp CRM workspace. This may be too broad to establish a distinct search-intent proposition. Do not rewrite the homepage until keyword research establishes the strongest category/use-case to emphasize.
+
+### Confirmed facts versus remaining unknowns
+
+Confirmed:
+- All 30 impressions in the supplied Pages export belong to the homepage.
+- No non-branded query is present in the six supplied query rows.
+- Search Console has one crawled-but-not-indexed URL, two redirect URLs and one alternate canonical URL.
+- The build workflow generates blog articles and the sitemap at deploy time.
+
+Still unknown:
+- Exact URL for the crawled-but-not-indexed report.
+- Whether the GSC report was exported with a page/query/country filter active.
+- Whether Search Console has sufficient history to show any individual tool/blog page impressions.
+- Which tool/category query clusters have viable demand and manageable competition.
+- Whether Google has selected the expected canonical for each important URL.
+
+
 ## Current blocker
 
 The current Search Console exports show only aggregate issue counts, not the exact affected URLs. URL-level indexing fixes remain evidence-gated. The performance export is complete enough to establish that all 30 impressions are attributed to the homepage, but query/page-level prioritization requires more history and subsequent data.
