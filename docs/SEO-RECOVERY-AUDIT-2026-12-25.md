@@ -6,23 +6,79 @@ Record the evidence currently available before changing production SEO behavior.
 
 ## Evidence reviewed
 
-### Google Search Console performance screenshot
+### Google Search Console performance export
+
+Workbook: `toolnova.click-Performance-on-Search-2026-12-25.xlsx`
 
 - Property: `toolnova.click`
-- Search type: Web
-- Selected range: 3 months
+- Search type: Web (text-based)
+- Selected range: Last 3 months
 - Total clicks: 0
 - Total impressions: 30
 - Average CTR: 0%
-- Average position: 11.4
-- The visible daily graph begins on 12 December 2026.
-- Previously shared top-query rows were all branded or brand-variant queries. No non-branded query rows were included in that extract.
+- Average position: 11.4 (exported value: 11.37)
 
-Interpretation: the sample is too small to infer stable ranking performance. Average position 11.4 is an aggregate and does not mean every page ranks around position 11.4. The next analysis needs the Pages and Queries exports for the same date range.
+The daily chart contains data only from 12–23 December 2026. The date-range selector says three months, but the export's actual recorded daily data starts on 12 December. This may reflect the property's short history or when Search Console began recording data; do not interpret this as three full months of observed activity.
+
+#### Pages
+
+The Pages tab contains exactly one result:
+
+| Page | Clicks | Impressions | CTR | Position |
+|---|---:|---:|---:|---:|
+| `https://toolnova.click/` | 0 | 30 | 0% | 11.37 |
+
+Important: all 30 reported impressions in this export are attributed to the homepage. No individual tool or blog URL appears in the Pages table. This is the clearest current SEO signal: Google has not yet shown measurable visibility for the site's individual landing pages in this report.
+
+#### Queries
+
+Six query rows were exported, all brand-related variants:
+
+| Query | Clicks | Impressions | Position |
+|---|---:|---:|---:|
+| toolnova | 0 | 6 | 24.00 |
+| toolnownet | 0 | 3 | 7.67 |
+| toolnova.bond | 0 | 3 | 8.00 |
+| toolnova.bon | 0 | 3 | 9.67 |
+| toolnova pro | 0 | 2 | 8.00 |
+| toolnovaplus | 0 | 1 | 10.00 |
+
+No non-branded queries appear in this export. Search Console may omit anonymized or low-volume queries, so this does not prove that no other query was ever shown. It does show that the available query sample has no demonstrated generic discovery.
+
+#### Countries
+
+| Country | Impressions |
+|---|---:|
+| India | 14 |
+| Ghana | 2 |
+| Pakistan | 1 |
+| Canada | 1 |
+| Ethiopia | 1 |
+| Malaysia | 1 |
+| Oman | 1 |
+| United States | 1 |
+| Germany | 1 |
+| Greece | 1 |
+| Uzbekistan | 1 |
+| Bangladesh | 1 |
+| United Kingdom | 1 |
+| Thailand | 1 |
+| South Sudan | 1 |
+| Cambodia | 1 |
+
+India accounts for 14 of 30 impressions (46.7%). The US, UK and Canada have one impression each in this small sample. These figures are far too small to infer market demand or country-level ranking strength.
+
+#### Devices
+
+- Desktop: 15 impressions, average position 10.2.
+- Mobile: 15 impressions, average position 12.53.
+- Clicks: 0 on both.
+
+No device-specific conclusion is reliable at this sample size. Mobile usability and performance should still be checked because half of the observed impressions are mobile.
 
 ### Search Console indexing export
 
-Workbook: `toolnova.click-Coverage-2026-12-25.xlsx`
+Workbook: `toolnova.click-Coverage-2026-12-25 (1).xlsx`
 
 Reported reasons and affected URL counts:
 
@@ -45,6 +101,17 @@ The workbook's chart shows 1 indexed and 4 not indexed in its displayed date ser
 
 This confirms the build pipeline generated the blog pages in that run. It does not prove Google indexed those pages or that all current live URLs remain healthy.
 
+## Diagnosis based on current evidence
+
+1. **Search visibility is extremely small:** 30 impressions, zero clicks, and only one page (the homepage) in the exported Pages table.
+2. **No generic search discovery is demonstrated:** the six exported queries are brand variants.
+3. **The homepage is currently carrying all reported visibility:** individual tool and blog pages have no rows in this export.
+4. **The indexed-page issue count is not the main proven problem yet:** two redirect URLs and one correctly canonicalized alternate URL can be normal; the single crawled-not-indexed URL needs inspection.
+5. **Country targeting is not yet validated:** almost half the impressions are from India, while the US, UK and Canada each have one impression. The sample is too small to judge any market.
+6. **Device performance needs no special intervention based on these numbers alone:** impressions are evenly split desktop/mobile, with zero clicks on both.
+
+The current evidence points more strongly to a lack of established non-branded visibility for individual pages than to a confirmed site-wide indexing failure. This is a working diagnosis, not proof of the algorithmic cause.
+
 ## Important strategy mismatch to resolve
 
 The existing `SEO-KEYWORD-PLAN.md` includes India-specific high-priority targets such as GST calculator India and salary calculator India. The previously stated target markets for ToolNova SEO are the US, UK, Canada and Australia. These targets are not automatically wrong, but the geographic strategy is inconsistent and must be explicitly decided page-by-page before further keyword expansion.
@@ -55,12 +122,12 @@ The keyword plan itself says its proposed phrases are intent-led targets, not me
 
 ### A. Required Search Console evidence
 
-- [ ] Export Performance > Search results > Pages for the last 3 months.
-- [ ] Export Performance > Search results > Queries for the last 3 months.
-- [ ] Include country breakdown for US, UK, Canada and Australia.
 - [ ] Open Indexing > Pages > Crawled - currently not indexed and record the exact URL.
 - [ ] For both redirect URLs, record source and final destination.
 - [ ] For the alternate canonical URL, record Google-selected canonical and user-declared canonical from URL Inspection.
+- [ ] Inspect the homepage and representative high-value tool/blog URLs in URL Inspection.
+- [ ] Export a longer date range once sufficient history exists, and retain separate Pages, Queries and Countries exports.
+- [ ] Review Search Console query/page filters to ensure no country, page, query or search-appearance filter is active.
 
 ### B. Repository validation
 
@@ -70,15 +137,16 @@ The keyword plan itself says its proposed phrases are intent-led targets, not me
 - [ ] Review page titles and meta descriptions for duplication, truncation and search-intent mismatch.
 - [ ] Review the 40 article pages and priority tool pages for actual task usefulness, unique examples and accurate feature claims.
 - [ ] Verify the recurring /blog/ route against the current live deployment, not only a prior workflow log.
+- [ ] Identify pages that are orphaned or only discoverable through the sitemap rather than contextual internal links.
 
 ### C. Optimization order after evidence arrives
 
 1. Fix confirmed technical defects only.
-2. Prioritize pages already receiving non-branded impressions.
-3. Improve pages ranking around positions 5–20 where content and tool usefulness can be materially improved.
-4. Consolidate overlapping pages instead of creating near-duplicates.
-5. Research country-specific search intent before assigning keyword targets.
-6. Measure changes using page/query-level Search Console data.
+2. Establish crawlable, useful, internally linked landing pages for the strongest tools.
+3. Research specific non-branded queries and country intent for each selected tool.
+4. Improve pages with a real chance to satisfy those queries better than current results.
+5. Consolidate overlapping pages instead of creating near-duplicates.
+6. Measure changes using page/query-level Search Console data over a meaningful period.
 
 ## Guardrails
 
@@ -91,4 +159,4 @@ The keyword plan itself says its proposed phrases are intent-led targets, not me
 
 ## Current blocker
 
-The available Search Console workbook contains issue counts but not the exact affected URL list. The supplied performance screenshot contains aggregate metrics but not the Pages export. URL-level fixes and prioritization therefore remain evidence-gated.
+The current Search Console exports show only aggregate issue counts, not the exact affected URLs. URL-level indexing fixes remain evidence-gated. The performance export is complete enough to establish that all 30 impressions are attributed to the homepage, but query/page-level prioritization requires more history and subsequent data.
