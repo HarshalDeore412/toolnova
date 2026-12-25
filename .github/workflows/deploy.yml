@@ -88,6 +88,28 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: toolnova-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify custom-domain sitemap is publicly fetchable
+        run: |
+          set -euo pipefail
+          url="https://toolnova.click/sitemap.xml?__sitemap_verify=${GITHUB_SHA}"
+          code=$(curl --silent --show-error --location --output /tmp/toolnova-sitemap.xml --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 -H "Cache-Control: no-cache" "$url")
+          if [ "$code" != "200" ]; then
+            echo "Custom-domain sitemap returned HTTP $code"
+            head -c 2000 /tmp/toolnova-sitemap.xml || true
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = ET.parse(Path("/tmp/toolnova-sitemap.xml")).getroot()
+          expected = "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+          if root.tag != expected:
+              raise SystemExit(f"Unexpected sitemap root element: {root.tag!r}")
+          urls = root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")
+          if not urls:
+              raise SystemExit("Custom-domain sitemap contains zero URL entries")
+          print(f"PASS: custom-domain sitemap is valid XML with {len(urls)} URL entries")
+          PY
       - name: Verify live SEO content and canonical URLs
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
