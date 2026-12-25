@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           url="https://toolnova.click/sitemap.xml"
-          for agent in "Mozilla/5.0 ToolNovaSitemapCheck" "Googlebot"; do
+          for agent in "Mozilla/5.0 ToolNovaSitemapCheck" "Googlebot" "Google-InspectionTool/1.0"; do
             echo "Checking exact sitemap URL with user-agent: $agent"
             result=$(curl --silent --show-error --output /tmp/toolnova-sitemap.xml --dump-header /tmp/toolnova-sitemap.headers --write-out "%{http_code}|%{content_type}|%{url_effective}|%{num_redirects}" --retry 3 --retry-all-errors --retry-delay 5 --max-time 30 -H "Cache-Control: no-cache" -A "$agent" "$url")
             IFS='|' read -r code content_type final_url redirects <<< "$result"
