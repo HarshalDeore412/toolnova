@@ -88,17 +88,35 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: toolnova-pages-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify custom-domain sitemap is publicly fetchable
+      - name: Verify exact submitted sitemap URL for browsers and Googlebot
         run: |
           set -euo pipefail
-          url="https://toolnova.click/sitemap.xml?__sitemap_verify=${GITHUB_SHA}"
-          code=$(curl --silent --show-error --location --output /tmp/toolnova-sitemap.xml --write-out "%{http_code}" --retry 8 --retry-all-errors --retry-delay 10 --max-time 30 -H "Cache-Control: no-cache" "$url")
-          if [ "$code" != "200" ]; then
-            echo "Custom-domain sitemap returned HTTP $code"
-            head -c 2000 /tmp/toolnova-sitemap.xml || true
-            exit 1
-          fi
-          python3 - <<'PY'
+          url="https://toolnova.click/sitemap.xml"
+          for agent in "Mozilla/5.0 ToolNovaSitemapCheck" "Googlebot"; do
+            echo "Checking exact sitemap URL with user-agent: $agent"
+            result=$(curl --silent --show-error --output /tmp/toolnova-sitemap.xml --dump-header /tmp/toolnova-sitemap.headers --write-out "%{http_code}|%{content_type}|%{url_effective}|%{num_redirects}" --retry 3 --retry-all-errors --retry-delay 5 --max-time 30 -H "Cache-Control: no-cache" -A "$agent" "$url")
+            IFS='|' read -r code content_type final_url redirects <<< "$result"
+            echo "HTTP=$code Content-Type=$content_type Final-URL=$final_url Redirects=$redirects"
+            if [ "$code" != "200" ]; then
+              echo "Exact submitted sitemap URL returned HTTP $code"
+              cat /tmp/toolnova-sitemap.headers || true
+              head -c 2000 /tmp/toolnova-sitemap.xml || true
+              exit 1
+            fi
+            if [ "$redirects" != "0" ] || [ "$final_url" != "$url" ]; then
+              echo "Exact sitemap URL unexpectedly redirected"
+              cat /tmp/toolnova-sitemap.headers || true
+              exit 1
+            fi
+            case "$content_type" in
+              application/xml*|text/xml*) ;;
+              *)
+                echo "Unexpected sitemap Content-Type: $content_type"
+                cat /tmp/toolnova-sitemap.headers || true
+                exit 1
+                ;;
+            esac
+            python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           root = ET.parse(Path("/tmp/toolnova-sitemap.xml")).getroot()
@@ -108,8 +126,9 @@ jobs:
           urls = root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")
           if not urls:
               raise SystemExit("Custom-domain sitemap contains zero URL entries")
-          print(f"PASS: custom-domain sitemap is valid XML with {len(urls)} URL entries")
+          print(f"PASS: exact sitemap URL is valid XML with {len(urls)} URL entries")
           PY
+          done
       - name: Verify live SEO content and canonical URLs
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
