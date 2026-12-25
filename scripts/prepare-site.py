@@ -83,7 +83,7 @@ def seo_links_block(category, current_path):
         links.append((sibling_title, rel.rstrip("/") + "/"))
     if not links:
         return ""
-    links = links[:7]
+    # Do not cap this list: a fixed limit can leave later alphabetic tools without an incoming contextual link.
     items = "".join(f'<li><a href="{escape(url, quote=True)}">{escape(label)}</a></li>' for label, url in links)
     return (f'<section class="content-block seo-support" aria-label="Related {escape(category)} tools">'
             f'<h2>Related free {escape(category.replace("-", " "))} tools</h2>'
@@ -91,9 +91,15 @@ def seo_links_block(category, current_path):
 
 def category_block(category):
     data = CATEGORIES[category]
-    items = "".join(f'<li><a href="{slug}/">{escape(label)}</a></li>' for label, slug in data["links"])
+    # Generate the directory from actual tool folders so every tool has a crawlable path from its category page.
+    folder = ROOT / category
+    tool_links = []
+    for candidate in sorted(folder.glob("*/index.html")):
+        label = text_of(r"<h1[^>]*>(.*?)</h1>", candidate.read_text(encoding="utf-8"), candidate.parent.name.replace("-", " ").title())
+        tool_links.append((label, candidate.parent.name))
+    items = "".join(f'<li><a href="{escape(slug, quote=True)}/">{escape(label)}</a></li>' for label, slug in tool_links)
     return (f'<section class="content-block seo-support category-seo-copy"><h2>{escape(data["heading"])}</h2>'
-            f'<p>{escape(data["copy"])}</p><h3>Popular {escape(category.replace("-", " "))}</h3>'
+            f'<p>{escape(data["copy"])}</p><h3>All {escape(category.replace("-", " "))}</h3>'
             f'<ul class="seo-related-links">{items}</ul></section>')
 
 def add_meta(source, name, content, attr="name"):
