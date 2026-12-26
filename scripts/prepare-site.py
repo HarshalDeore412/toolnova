@@ -159,8 +159,8 @@ for path in html_files:
     # Ensure every published document declares its character encoding. Keep an
     # existing declaration unchanged; add UTF-8 immediately after <head> only
     # when a source template omitted it.
-    if not re.search(r'<meta\\s+charset=["\\'][^"\\']+["\\']', updated, re.I):
-        updated = re.sub(r"<head\\b[^>]*>", lambda match: match.group(0) + '<meta charset="utf-8">', updated, count=1, flags=re.I)
+    if not re.search(r'<meta\s+charset=["\'][^"\']+["\']', updated, re.I):
+        updated = re.sub(r"<head\b[^>]*>", lambda match: match.group(0) + '<meta charset="utf-8">', updated, count=1, flags=re.I)
 
     # Correct stale factual copy found during the site-wide content audit.
     updated = updated.replace("40 tools across five categories", "64 tools across six categories")
