@@ -406,9 +406,9 @@ if "/* SEO content and contextual navigation */" not in css:
 
 # Homepage-specific SEO regression checks.
 home_markup = (ROOT / "index.html").read_text(encoding="utf-8")
-if not re.search(r'<meta\\s+charset=["\\']utf-8["\\']', home_markup, re.I):
+if not re.search(r'<meta\s+charset=["\']utf-8["\']', home_markup, re.I):
     raise SystemExit("SEO build failed: homepage is missing its UTF-8 charset declaration")
-schema_match = re.search(r'<script type=["\\']application/ld\\+json["\\']>(.*?)</script>', home_markup, re.I | re.S)
+schema_match = re.search(r'<script type=["\']application/ld\+json["\']>(.*?)</script>', home_markup, re.I | re.S)
 if not schema_match:
     raise SystemExit("SEO build failed: homepage structured data is missing")
 home_schema = json.loads(schema_match.group(1))
