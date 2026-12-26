@@ -403,4 +403,21 @@ html[data-theme="dark"] .seo-support{background:var(--surface);border-color:var(
 if "/* SEO content and contextual navigation */" not in css:
     css_path.write_text(css + "\n" + css_add, encoding="utf-8")
 
+
+# Homepage-specific SEO regression checks.
+home_markup = (ROOT / "index.html").read_text(encoding="utf-8")
+if not re.search(r'<meta\\s+charset=["\\']utf-8["\\']', home_markup, re.I):
+    raise SystemExit("SEO build failed: homepage is missing its UTF-8 charset declaration")
+schema_match = re.search(r'<script type=["\\']application/ld\\+json["\\']>(.*?)</script>', home_markup, re.I | re.S)
+if not schema_match:
+    raise SystemExit("SEO build failed: homepage structured data is missing")
+home_schema = json.loads(schema_match.group(1))
+home_types = {item.get("@type") for item in home_schema if isinstance(item, dict)}
+if "WebPage" not in home_types or "WebSite" not in home_types:
+    raise SystemExit("SEO build failed: homepage must include WebPage and WebSite structured data")
+if "BreadcrumbList" in home_types:
+    raise SystemExit("SEO build failed: homepage must not emit a self-referential breadcrumb trail")
+if "not included in the 64-tool count" not in home_markup:
+    raise SystemExit("SEO build failed: homepage must distinguish the WhatsApp CRM from the 64 free tools")
+
 print(f"SEO build complete: {html_count} HTML pages processed; canonical/social metadata, structured data, contextual links and sitemap generated.")
