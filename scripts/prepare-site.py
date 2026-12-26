@@ -122,9 +122,9 @@ def build_schema(source, url, title, description, heading):
     # different labels pointing to the same URL. Omit BreadcrumbList there.
     if url != DOMAIN + "/":
         crumbs = []
-        crumb_match = re.search(r'<div[^>]*class=["\\'][^"\\']*breadcrumbs[^"\\']*["\\'][^>]*>(.*?)</div>', source, re.I | re.S)
+        crumb_match = re.search(r'<div[^>]*class=["\'][^"\']*breadcrumbs[^"\']*["\'][^>]*>(.*?)</div>', source, re.I | re.S)
         if crumb_match:
-            for href, label in re.findall(r'<a[^>]+href=["\\']([^"\\']+)["\\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
+            for href, label in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
                 clean = re.sub(r"<[^>]+>", "", label).strip()
                 if clean:
                     crumbs.append({"name": clean, "item": urljoin(url, href)})
