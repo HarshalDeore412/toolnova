@@ -110,19 +110,6 @@ def add_meta(source, name, content, attr="name"):
     return re.sub(r"</head\s*>", tag + "\n</head>", source, count=1, flags=re.I)
 
 def build_schema(source, url, title, description, heading):
-    crumbs = []
-    crumb_match = re.search(r'<div[^>]*class=["\'][^"\']*breadcrumbs[^"\']*["\'][^>]*>(.*?)</div>', source, re.I | re.S)
-    if crumb_match:
-        for href, label in re.findall(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
-            clean = re.sub(r"<[^>]+>", "", label).strip()
-            if clean:
-                abs_url = urljoin(url, href)
-                crumbs.append({"name": clean, "item": abs_url})
-        last = re.sub(r"<[^>]+>", "", crumb_match.group(1)).split("/")[-1].strip()
-        if last:
-            crumbs.append({"name": last, "item": url})
-    if not crumbs:
-        crumbs = [{"name": "Home", "item": DOMAIN + "/"}, {"name": heading or title, "item": url}]
     schema = [{
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -130,12 +117,28 @@ def build_schema(source, url, title, description, heading):
         "description": description,
         "url": url,
         "isPartOf": {"@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"}
-    }, {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x["name"], "item": x["item"]} for i, x in enumerate(crumbs)]
     }]
-    if url == DOMAIN + "/":
+    # The homepage is the root destination, not a breadcrumb trail with two
+    # different labels pointing to the same URL. Omit BreadcrumbList there.
+    if url != DOMAIN + "/":
+        crumbs = []
+        crumb_match = re.search(r'<div[^>]*class=["\\'][^"\\']*breadcrumbs[^"\\']*["\\'][^>]*>(.*?)</div>', source, re.I | re.S)
+        if crumb_match:
+            for href, label in re.findall(r'<a[^>]+href=["\\']([^"\\']+)["\\'][^>]*>(.*?)</a>', crumb_match.group(1), re.I | re.S):
+                clean = re.sub(r"<[^>]+>", "", label).strip()
+                if clean:
+                    crumbs.append({"name": clean, "item": urljoin(url, href)})
+            last = re.sub(r"<[^>]+>", "", crumb_match.group(1)).split("/")[-1].strip()
+            if last:
+                crumbs.append({"name": last, "item": url})
+        if not crumbs:
+            crumbs = [{"name": "Home", "item": DOMAIN + "/"}, {"name": heading or title, "item": url}]
+        schema.append({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": x["name"], "item": x["item"]} for i, x in enumerate(crumbs)]
+        })
+    else:
         schema.append({"@context": "https://schema.org", "@type": "WebSite", "name": "ToolNova", "url": DOMAIN + "/"})
     if url.startswith(DOMAIN + "/blog/") and url != DOMAIN + "/blog/" and "/blog/category/" not in url:
         published = re.search(r"blog-byline[^>]*>.*?(20[0-9]{2}-[0-9]{2}-[0-9]{2})", source, re.I | re.S)
@@ -152,6 +155,12 @@ for path in html_files:
         continue
     source = path.read_text(encoding="utf-8")
     updated = source.replace(OLD, DOMAIN).replace("/toolnova/assets/js/adsense.js", "/assets/js/adsense.js")
+
+    # Ensure every published document declares its character encoding. Keep an
+    # existing declaration unchanged; add UTF-8 immediately after <head> only
+    # when a source template omitted it.
+    if not re.search(r'<meta\\s+charset=["\\'][^"\\']+["\\']', updated, re.I):
+        updated = re.sub(r"<head\\b[^>]*>", lambda match: match.group(0) + '<meta charset="utf-8">', updated, count=1, flags=re.I)
 
     # Correct stale factual copy found during the site-wide content audit.
     updated = updated.replace("40 tools across five categories", "64 tools across six categories")
@@ -221,7 +230,8 @@ for path in html_files:
     if rel == "index.html":
         if 'class="seo-support seo-home"' not in updated:
             home = ('<section class="content-block seo-support seo-home"><h2>Free online tools for PDF, images, text and calculations</h2>'
-                    '<p>ToolNova brings together free online PDF tools, calculators, image converters, text utilities and developer tools in one place. Merge or split PDF files, resize images, count words, calculate GST or loan EMI, format JSON and create QR codes. Most tools work directly in your browser without an account.</p>'
+                    '<p>ToolNova brings together 64 free online tools across six categories: calculators, text, images, PDFs, developer utilities and everyday tasks. Choose a dedicated tool to merge or split PDFs, resize images, count words, calculate GST or loan EMI, format JSON, or create QR codes. Each tool page explains its inputs and output so you can check whether it fits your task. Most tools work in your browser without an account; processing methods and file limits can vary by tool.</p>'
+                    '<p>The WhatsApp CRM is a separate browser-based workspace for organizing prospects, importing contacts and preparing individual message drafts. It is an additional workspace and is not included in the 64-tool count; it does not send messages automatically.</p>'
                     '<ul class="seo-related-links"><li><a href="/pdf-tools/">Free PDF tools</a></li><li><a href="/calculators/">Online calculators</a></li><li><a href="/image-tools/">Image tools</a></li><li><a href="/text-tools/">Text tools</a></li><li><a href="/developer-tools/">Developer tools</a></li><li><a href="/everyday-tools/">Everyday tools</a></li></ul></section>')
             updated = inject_before_main_end(updated, home)
     elif path.parent.name in CATEGORIES and path.name == "index.html":
