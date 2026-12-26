@@ -222,3 +222,12 @@ Competitor review: favicon.io, UpTools and SBGeeks cover image-to-favicon workfl
 | /blog/how-to-make-a-35x45-mm-id-photo-online/ | make a 35x45 mm ID photo online | Practical how-to: choose the 35 × 45 mm preset, adjust a portrait crop and background, export a 300-DPI JPG, and distinguish print dimensions from official application compliance | /image-tools/passport-photo-maker/ |
 
 Competitor review: ImageSizeTools, DifferencePilot and Resizo offer country presets and crop/print workflows. ToolNova's differentiator is a simple manual crop and explicit output explanation; do not claim face detection, print sheets or compliance checking. The query is an intent-led opportunity, not a measured search-volume estimate. Passport Seva's published guidance illustrates why an article must warn users to verify current channel-specific rules: its passport photo guidance specifies 630 × 810 pixels and says photos should be unaltered by computer software. Validate demand and performance in Search Console after indexing.
+
+
+## New informational article target — 26 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-add-a-watermark-to-photos-online/ | how to add a watermark to photos online | Practical how-to: add a text or logo mark to one or more images, choose opacity/size/placement, export PNG files in a ZIP, and understand the limits of watermark protection | /image-tools/image-watermark/ |
+
+Competitor review: iXam, SwipeAtelier and WAZA TOOLS currently describe text/logo watermarks, batch workflows and adjustable placement/opacity. Their broader controls are not a reason to claim the same features in ToolNova. ToolNova's verified implementation supports text and/or a logo, multiple selected images, opacity, text size, text colour and three fixed positions (bottom right, top left and centre); it exports PNGs in a ZIP. It does not provide tiled/repeating marks, rotation, free dragging or JPG/WebP export in the watermark workflow. This is an intent-led opportunity, not a measured search-volume or ranking-difficulty claim. Competitor pages checked 26 December 2026: https://www.ixam.net/en/tools/photo-watermark/ ; https://swipeatelier.com/add-watermark-to-photos-in-bulk/ ; https://waza.tools/en/tools/watermark/. Validate query performance in Search Console after indexing.
