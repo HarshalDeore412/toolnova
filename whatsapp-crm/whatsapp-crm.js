@@ -179,6 +179,36 @@
     var lead = leads.find(function (item) { return item.id === card.dataset.leadId; });
     if (lead) { lead.status = event.target.value; persist(); render(); announce("Lead status updated."); }
   });
+  document.getElementById("select-all-email").addEventListener("change", function (event) {
+    Array.prototype.forEach.call(list.querySelectorAll(".lead-card"), function (card) {
+      var checkbox = card.querySelector(".lead-select-email");
+      if (!checkbox || checkbox.disabled) return;
+      if (event.target.checked) selectedEmailLeadIds[checkbox.dataset.id] = true;
+      else delete selectedEmailLeadIds[checkbox.dataset.id];
+    });
+    render();
+  });
+  document.getElementById("prepare-selected-email").addEventListener("click", function () {
+    var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); }).slice(0, 10);
+    if (!selected.length) { announce("Select at least one lead with a valid email address.", true); return; }
+    var openedCount = 0;
+    selected.forEach(function (lead) {
+      try {
+        var subject = Core.interpolate(emailSubjectTemplate.value, lead);
+        var body = Core.interpolate(emailTemplate.value, lead);
+        var draftWindow = window.open(Core.makeEmailUrl(lead.email, subject, body), "_blank");
+        if (!draftWindow) return;
+        draftWindow.opener = null;
+        lead.status = "Draft Ready";
+        delete selectedEmailLeadIds[lead.id];
+        openedCount += 1;
+      } catch (error) { announce(error.message, true); }
+    });
+    if (openedCount) { persist(); render(); }
+    if (openedCount === selected.length) announce("Opened " + openedCount + " personalised Gmail compose tabs. Review each draft and send manually; nothing was sent.");
+    else if (openedCount) announce("Opened " + openedCount + " of " + selected.length + " Gmail drafts. Chrome blocked the remaining tabs; allow pop-ups for ToolNova and retry the still-selected leads.", true);
+    else announce("Chrome blocked the Gmail tabs. Allow pop-ups for ToolNova, then try again.", true);
+  });
   list.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-id]");
     if (!button) return;
