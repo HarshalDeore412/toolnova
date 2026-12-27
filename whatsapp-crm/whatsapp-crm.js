@@ -77,7 +77,7 @@
         '<span class="lead-status"><select class="status-select" aria-label="Status for ' + escapeHtml(lead.name) + '">' + statusOptions(lead.status || "New") + "</select></span></div>" +
         (lead.notes ? '<p class="lead-notes">' + escapeHtml(lead.notes) + "</p>" : "") +
         '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\"Confirm permission before preparing a message\"") + '>Prepare WhatsApp draft</button>' +
-        '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled title=\\"Add a valid email address to this lead first\\"") + '>Prepare Email draft</button>' +
+        '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
         '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
     }).join("");
