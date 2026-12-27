@@ -25,3 +25,7 @@
 .gmail-connect-panel input{width:100%;display:block;margin-top:6px;padding:10px 11px;border:1px solid var(--field-border);border-radius:8px;background:var(--field-bg);color:var(--ink);font:inherit;font-size:13px}
 .gmail-connect-panel code{overflow-wrap:anywhere}
 .gmail-connect-panel .is-error{color:#b42318}
+
+.btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 13px;border:1px solid #b42318;border-radius:8px;background:#b42318;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}
+.btn-danger:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:560px){#delete-all-leads{width:100%}}
