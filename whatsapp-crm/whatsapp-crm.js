@@ -92,6 +92,7 @@
     updateCounts();
     if (!visible.length) {
       list.innerHTML = '<div class="crm-empty"><strong>No matching leads</strong><p>Add a contact or change your search/filter.</p></div>';
+      updateBulkDraftControls();
       return;
     }
     list.innerHTML = visible.map(function (lead) {
@@ -118,7 +119,11 @@
     var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); });
     var button = document.getElementById("prepare-selected-email");
     var selectAll = document.getElementById("select-all-email");
-    if (button) { button.disabled = selected.length === 0; button.textContent = "Prepare selected email drafts (" + selected.length + ")"; }
+    if (button) {
+      var batchCount = Math.min(selected.length, 10);
+      button.disabled = batchCount === 0;
+      button.textContent = (selected.length > 10 ? "Prepare next " : "Prepare ") + "email drafts (" + batchCount + ")";
+    }
     if (selectAll) {
       var visibleChecks = Array.prototype.slice.call(list.querySelectorAll(".lead-select-email:not(:disabled)"));
       selectAll.checked = visibleChecks.length > 0 && visibleChecks.every(function (input) { return !!selectedEmailLeadIds[input.dataset.id]; });
