@@ -18,4 +18,6 @@ jobs:
         run: |
           python3 -m py_compile scripts/prepare-site.py
           python3 scripts/prepare-site.py
+      - name: Validate generated sitemap and robots
+        run: python3 scripts/validate-sitemap.py
       - run: npm test
