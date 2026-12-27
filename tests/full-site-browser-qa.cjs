@@ -313,6 +313,7 @@ async function main() {
     await page.locator("#save-lead").click();
     if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM did not save both QA leads");
 
+    await page.locator(".crm-template-settings > summary").click();
     await page.locator("#email-template-preset").selectOption("followup");
     if(!(await page.locator("#email-template").inputValue()).includes("following up")) throw new Error("Email template selector did not populate the draft message");
     const emailSelects=page.locator(".lead-select-email:not(:disabled)");
