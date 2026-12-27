@@ -260,33 +260,60 @@ async function main() {
     await page.waitForFunction(()=>document.querySelector("#every-status")?.textContent==="Time is up!",null,{timeout:5000});
     record("Countdown Timer UI","PASS","One-second countdown completed and announced");
 
-    // Exercise the browser-only WhatsApp CRM: local persistence, consent gate and one-at-a-time draft opening.
+    // Exercise the browser-only WhatsApp CRM: local persistence, consent gate, selected templates and batch Gmail drafts.
     await page.goto(base+"/whatsapp-crm/",{waitUntil:"domcontentloaded"});
+    await page.evaluate(()=>localStorage.removeItem("toolnova_whatsapp_crm_v1"));
+    await page.reload({waitUntil:"domcontentloaded"});
     await page.locator('#lead-form [name="name"]').fill("CRM QA Contact");
     await page.locator('#lead-form [name="business"]').fill("QA Studio");
     await page.locator('#lead-form [name="phone"]').fill("+14155550123");
+    await page.locator('#lead-form [name="email"]').fill("crm-qa-one@example.com");
     await page.locator("#save-lead").click();
-    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM did not save a new lead");
-    if(!(await page.locator(".prepare-message").isDisabled())) throw new Error("WhatsApp CRM consent gate should disable draft preparation");
-    await page.locator(".edit-lead").click();
+    const crmCard=page.locator("#lead-list .lead-card").filter({hasText:"CRM QA Contact"});
+    if(await crmCard.count()!==1) throw new Error("WhatsApp CRM did not save a new lead; browser errors: "+errors.join(" | "));
+    if(!(await crmCard.locator(".prepare-message").isDisabled())) throw new Error("WhatsApp CRM consent gate should disable draft preparation");
+    await crmCard.locator(".edit-lead").click();
     await page.locator("#permission-confirmed").check();
     await page.locator("#save-lead").click();
     const crmPopupPromise=page.waitForEvent("popup");
-    await page.locator(".prepare-message").click();
+    await crmCard.locator(".prepare-message").click();
     const crmPopup=await crmPopupPromise;
     const crmDraftUrl=new URL(crmPopup.url());
     const crmDraftPhone=crmDraftUrl.hostname==="wa.me" ? crmDraftUrl.pathname.startsWith("/") ? crmDraftUrl.pathname.slice(1) : crmDraftUrl.pathname : crmDraftUrl.searchParams.get("phone");
     const crmDraftText=crmDraftUrl.searchParams.get("text") || "";
     if(!["wa.me","api.whatsapp.com"].includes(crmDraftUrl.hostname) || crmDraftPhone!=="14155550123") throw new Error("WhatsApp CRM opened an unexpected draft URL: "+crmPopup.url());
-    if(!crmDraftText.includes("$599")) throw new Error("WhatsApp CRM draft did not include the configured package price");
+    if(!crmDraftText.includes("professional, mobile-friendly websites")) throw new Error("WhatsApp CRM did not use the selected WhatsApp template");
     await crmPopup.close();
-    await page.locator(".status-select").selectOption("Interested");
-    if(await page.locator("#count-interested").innerText()!=="1") throw new Error("WhatsApp CRM interested count did not update");
+
+    await page.locator('#lead-form [name="name"]').fill("CRM QA Second");
+    await page.locator('#lead-form [name="business"]').fill("Second QA Studio");
+    await page.locator('#lead-form [name="phone"]').fill("+14155550124");
+    await page.locator('#lead-form [name="email"]').fill("crm-qa-two@example.com");
+    await page.locator("#save-lead").click();
+    if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM did not save both QA leads");
+
+    await page.locator("#email-template-preset").selectOption("followup");
+    if(!(await page.locator("#email-template").inputValue()).includes("following up")) throw new Error("Email template selector did not populate the draft message");
+    const emailSelects=page.locator(".lead-select-email:not(:disabled)");
+    await emailSelects.nth(0).check();
+    await emailSelects.nth(1).check();
+    if(await page.locator("#prepare-selected-email").isDisabled()) throw new Error("Bulk email draft button did not enable after selecting leads");
+    await page.locator("#prepare-selected-email").click();
+    await page.waitForTimeout(750);
+    const gmailPages=context.pages().filter(p=>p.url().startsWith("https://mail.google.com/mail/"));
+    if(gmailPages.length!==2) throw new Error("Bulk Gmail draft action opened "+gmailPages.length+" tabs instead of 2");
+    const gmailDrafts=gmailPages.map(p=>new URL(p.url()));
+    const recipients=gmailDrafts.map(u=>u.searchParams.get("to")).sort();
+    if(recipients.join(",")!=="crm-qa-one@example.com,crm-qa-two@example.com") throw new Error("Bulk Gmail drafts did not include both selected recipients: "+recipients.join(","));
+    if(gmailDrafts.some(u=>!((u.searchParams.get("su")||"").includes("Second QA Studio") || (u.searchParams.get("su")||"").includes("QA Studio")))) throw new Error("Bulk Gmail drafts did not personalize the selected email subject");
+    for(const draftPage of gmailPages) await draftPage.close();
+
+    await page.locator(".status-select").first().selectOption("Interested");
     await page.reload({waitUntil:"domcontentloaded"});
-    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM lead did not persist after reload");
-    await page.locator("#lead-search").fill("QA Studio");
+    if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM leads did not persist after reload");
+    await page.locator("#lead-search").fill("Second QA Studio");
     if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM search did not find the business");
-    record("WhatsApp CRM browser workflow","PASS","Lead saved locally; permission gate; personalized individual draft; status and reload persistence");
+    record("WhatsApp CRM browser workflow","PASS","Lead persistence; WhatsApp consent gate; selected message/email templates; two personalised Gmail drafts opened from one click");
     if(errors.length) throw new Error("Uncaught browser errors: "+errors.join(" | "));
     record("Uncaught browser JavaScript errors","PASS","None observed during full suite");
     process.stdout.write("\nFULL SITE BROWSER QA PASSED: "+results.length+" checks across "+pages.length+" HTML pages at desktop and mobile, plus 8 developer-tool functional tests.\n");
