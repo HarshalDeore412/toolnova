@@ -35,6 +35,39 @@
     if (!isValidEmail(address)) throw new Error("Enter a valid email address for this contact.");
     return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(address) + "&su=" + encodeURIComponent(String(subject || "")) + "&body=" + encodeURIComponent(String(body || ""));
   }
+  function base64Utf8(value) {
+    var bytes = new TextEncoder().encode(String(value || ""));
+    var binary = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
+  function buildRawEmail(to, subject, plainText, htmlBody) {
+    if (!isValidEmail(to)) throw new Error("Enter a valid email address for this contact.");
+    var boundary = "toolnova_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2);
+    var encodedSubject = base64Utf8(subject).replace(/=+$/, "");
+    var mime = [
+      "To: " + String(to).trim(),
+      "Subject: =?UTF-8?B?" + encodedSubject + "?=",
+      "MIME-Version: 1.0",
+      'Content-Type: multipart/alternative; boundary="' + boundary + '"',
+      "",
+      "--" + boundary,
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      base64Utf8(plainText),
+      "--" + boundary,
+      "Content-Type: text/html; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      base64Utf8(htmlBody),
+      "--" + boundary + "--",
+      ""
+    ].join("\r\n");
+    return base64Utf8(mime).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
@@ -124,6 +157,7 @@
     makeWhatsAppUrl: makeWhatsAppUrl,
     isValidEmail: isValidEmail,
     makeEmailUrl: makeEmailUrl,
+    buildRawEmail: buildRawEmail,
     renderEmailHtml: renderEmailHtml,
     parseCSV: parseCSV,
     serializeCSV: serializeCSV,

@@ -260,7 +260,28 @@ async function main() {
     await page.waitForFunction(()=>document.querySelector("#every-status")?.textContent==="Time is up!",null,{timeout:5000});
     record("Countdown Timer UI","PASS","One-second countdown completed and announced");
 
-    // Exercise the browser-only WhatsApp CRM: local persistence, consent gate, selected templates and batch Gmail drafts.
+    // Exercise the browser-only WhatsApp CRM. Mock Google OAuth and Gmail API so QA verifies actual MIME HTML draft payloads without accessing a real account.
+    const capturedGmailDrafts=[];
+    await page.addInitScript(()=>{
+      window.google={accounts:{oauth2:{
+        initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:"qa-access-token"})}),
+        revoke:(_token,callback)=>{if(callback)callback();}
+      }}};
+    });
+    await page.route("https://accounts.google.com/gsi/client",route=>route.abort());
+    await page.route("https://gmail.googleapis.com/gmail/v1/users/me/drafts",async route=>{
+      const request=route.request();
+      if(request.method()!=="POST") return route.fulfill({status:405,body:"Method not allowed"});
+      const payload=request.postDataJSON();
+      const raw=String(payload?.message?.raw||"");
+      const decoded=Buffer.from(raw.replace(/-/g,"+").replace(/_/g,"/"),"base64").toString("utf8");
+      const mimeParts=decoded.split(/\r\n--toolnova_[^\r\n]+\r\n/).slice(1).map(part=>{
+        const payload=part.split(/\r\n\r\n/).slice(1).join("\r\n\r\n").trim();
+        try { return Buffer.from(payload,"base64").toString("utf8"); } catch { return ""; }
+      });
+      capturedGmailDrafts.push({mime:decoded,parts:mimeParts});
+      return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({id:"qa-draft-"+capturedGmailDrafts.length,message:{id:"qa-message-"+capturedGmailDrafts.length}})});
+    });
     await page.goto(base+"/whatsapp-crm/",{waitUntil:"domcontentloaded"});
     await page.evaluate(()=>localStorage.removeItem("toolnova_whatsapp_crm_v1"));
     await page.reload({waitUntil:"domcontentloaded"});
@@ -292,28 +313,32 @@ async function main() {
     await page.locator("#save-lead").click();
     if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM did not save both QA leads");
 
+    await page.locator(".crm-template-settings > summary").click();
     await page.locator("#email-template-preset").selectOption("followup");
     if(!(await page.locator("#email-template").inputValue()).includes("following up")) throw new Error("Email template selector did not populate the draft message");
     const emailSelects=page.locator(".lead-select-email:not(:disabled)");
     await emailSelects.nth(0).check();
     await emailSelects.nth(1).check();
     if(await page.locator("#prepare-selected-email").isDisabled()) throw new Error("Bulk email draft button did not enable after selecting leads");
+    await page.locator("#gmail-client-id").fill("1234567890-abcdefghijklmnopqrstuvwxyz012345.apps.googleusercontent.com");
+    await page.locator("#save-gmail-client").click();
+    await page.locator("#connect-gmail").click();
+    await page.waitForFunction(()=>document.querySelector("#gmail-connection-status")?.textContent.includes("Connected to Google"));
     await page.locator("#prepare-selected-email").click();
-    await page.waitForTimeout(750);
-    const gmailPages=context.pages().filter(p=>p.url().startsWith("https://mail.google.com/mail/"));
-    if(gmailPages.length!==2) throw new Error("Bulk Gmail draft action opened "+gmailPages.length+" tabs instead of 2");
-    const gmailDrafts=gmailPages.map(p=>new URL(p.url()));
-    const recipients=gmailDrafts.map(u=>u.searchParams.get("to")).sort();
-    if(recipients.join(",")!=="crm-qa-one@example.com,crm-qa-two@example.com") throw new Error("Bulk Gmail drafts did not include both selected recipients: "+recipients.join(","));
-    if(gmailDrafts.some(u=>!((u.searchParams.get("su")||"").includes("Second QA Studio") || (u.searchParams.get("su")||"").includes("QA Studio")))) throw new Error("Bulk Gmail drafts did not personalize the selected email subject");
-    for(const draftPage of gmailPages) await draftPage.close();
+    await page.waitForFunction(()=>document.querySelector("#crm-status")?.textContent.includes("Successfully created 2 formatted HTML draft"));
+    if(capturedGmailDrafts.length!==2) throw new Error("Bulk Gmail action created "+capturedGmailDrafts.length+" drafts instead of 2");
+    if(!capturedGmailDrafts.some(d=>d.mime.includes("To: crm-qa-one@example.com")) || !capturedGmailDrafts.some(d=>d.mime.includes("To: crm-qa-two@example.com"))) throw new Error("Gmail API draft payloads did not include both selected recipients");
+    if(capturedGmailDrafts.some(d=>!d.mime.includes("multipart/alternative") || !d.mime.includes("Content-Type: text/html; charset=UTF-8"))) throw new Error("Gmail drafts did not include multipart HTML content");
+    if(capturedGmailDrafts.some(d=>!d.parts.some(p=>p.toLowerCase().includes("following up")))) throw new Error("Gmail drafts did not use the selected follow-up template");
+    if(capturedGmailDrafts.some(d=>!d.parts.some(p=>p.includes("View my portfolio")))) throw new Error("Gmail drafts did not include the HTML email design");
+    if(context.pages().some(p=>p.url().startsWith("https://mail.google.com/mail/"))) throw new Error("Gmail draft creation unexpectedly opened compose tabs");
 
     await page.locator(".status-select").first().selectOption("Interested");
     await page.reload({waitUntil:"domcontentloaded"});
     if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM leads did not persist after reload");
     await page.locator("#lead-search").fill("Second QA Studio");
     if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM search did not find the business");
-    record("WhatsApp CRM browser workflow","PASS","Lead persistence; WhatsApp consent gate; selected message/email templates; two personalised Gmail drafts opened from one click");
+    record("WhatsApp CRM browser workflow","PASS","Lead persistence; WhatsApp consent gate; selected message/email templates; two personalized multipart HTML Gmail drafts created through the mocked Gmail Drafts API");
     if(errors.length) throw new Error("Uncaught browser errors: "+errors.join(" | "));
     record("Uncaught browser JavaScript errors","PASS","None observed during full suite");
     process.stdout.write("\nFULL SITE BROWSER QA PASSED: "+results.length+" checks across "+pages.length+" HTML pages at desktop and mobile, plus 8 developer-tool functional tests.\n");

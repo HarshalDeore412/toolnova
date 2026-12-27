@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="whatsapp-crm.css">
   <script defer src="../assets/js/theme.js"></script>
   <script defer src="../assets/js/header.js"></script>
+  <script async defer src="https://accounts.google.com/gsi/client"></script>
   <script defer src="whatsapp-crm-core.js"></script>
   <script defer src="whatsapp-crm.js"></script>
 </head>
@@ -47,7 +48,7 @@ Harshal</textarea>
     <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
       <h2 id="email-template-heading">Email template</h2>
       <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
-      <label class="field">Email appearance (HTML preview only)<select id="email-design" aria-label="Choose HTML email appearance"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
+      <label class="field">Email appearance (HTML draft design)<select id="email-design" aria-label="Choose HTML email appearance"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
       <label class="field">Email template<select id="email-template-preset" aria-label="Choose email template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom email</option></select></label><label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
       <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
 
@@ -63,7 +64,15 @@ Regards,
 Harshal</textarea></label>
       <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy plain-text template</button><button class="btn-secondary" id="copy-email-html" type="button">Copy reusable HTML</button></div>
       <div class="email-preview-wrap"><div class="email-preview-heading"><strong>Live HTML preview</strong><span class="crm-small">Example contact: Alex · Example Business</span></div><iframe id="email-html-preview" title="HTML email template preview" sandbox="" loading="lazy"></iframe></div>
-      <p class="crm-small">The selected email template and subject are used when preparing Gmail drafts. Gmail compose links accept plain text, so the email appearance setting affects this preview and copied HTML only; it is not inserted into the Gmail compose window. Nothing is sent automatically.</p>
+      <p class="crm-small">The selected email template, subject and appearance are used to create a formatted HTML draft directly in Gmail. Drafts are saved for your review; ToolNova does not send them.</p>
+      <section class="gmail-connect-panel" aria-labelledby="gmail-connect-heading">
+        <div><p class="eyebrow">GMAIL INTEGRATION</p><h3 id="gmail-connect-heading">Connect Gmail to create formatted drafts</h3>
+        <p class="crm-small">Google Cloud setup: create a project, enable the Gmail API, configure the OAuth consent screen, add your Google account as a test user if the app is in Testing, then create an OAuth Client ID of type Web application. Add <code>https://toolnova.click</code> as an authorized JavaScript origin. No client secret or redirect URI is needed here.</p></div>
+        <label class="field">Google OAuth Client ID<input id="gmail-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="1234567890-...apps.googleusercontent.com"></label>
+        <div class="crm-actions"><button class="btn-secondary" id="save-gmail-client" type="button">Save Client ID</button><button class="btn-primary" id="connect-gmail" type="button">Connect Google account</button><button class="btn-quiet" id="disconnect-gmail" type="button">Disconnect</button></div>
+        <p id="gmail-connection-status" class="crm-small" role="status" aria-live="polite">Gmail is not connected. Your Client ID is stored only in this browser.</p>
+        <p class="crm-small">Google's Gmail compose permission can technically allow sending. ToolNova uses it only to create drafts through Gmail's Drafts API. Access tokens stay in memory and are not saved.</p>
+      </section>
     </section>
     </details>
     <div class="crm-layout">
@@ -103,7 +112,7 @@ Harshal</textarea></label>
         <div class="crm-bulk-toolbar">
           <label class="crm-select-all"><input id="select-all-email" type="checkbox"> Select all visible leads with email</label>
           <button class="btn-primary" id="prepare-selected-email" type="button" disabled>Prepare selected email drafts (0)</button>
-          <span class="crm-small">Up to 10 at a time. Allow pop-ups for ToolNova in Chrome.</span>
+          <span class="crm-small">Up to 10 at a time. Drafts are created directly in Gmail; no pop-ups are needed.</span>
         </div>
         <div id="lead-list" class="lead-list"><div class="crm-empty"><strong>No leads yet</strong><p>Add a contact or import a CSV file.</p></div></div>
       </section>
