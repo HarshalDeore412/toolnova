@@ -27,9 +27,9 @@ assert.throws(() => core.makeEmailUrl("bad-address", "Hello", "Hi"), /valid emai
 const classicHtml = core.renderEmailHtml("classic", "Hello {{name}}", "Hi {{name}},\n\nWelcome <script>alert(1)</script>", {name:"Alex"});
 assert.match(classicHtml, /Hello Alex/);
 assert.match(classicHtml, /Hi Alex,/);
-assert.match(classicHtml, /&lt;script&gt;alert\(1\)&lt;\\/script&gt;/);
+assert.ok(classicHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
 assert.match(classicHtml, /role="presentation"/);
-assert.match(classicHtml, /harshaldeore412\\.github\\.io\\/PortFolio-website/);
+assert.ok(classicHtml.includes("https://harshaldeore412.github.io/PortFolio-website/"));
 assert.match(core.renderEmailHtml("unknown", "Subject", "Body"), /background:#f3f5f8/);
 assert.match(core.renderEmailHtml("blue", "Subject", "Body"), /background:#edf5ff/);
 assert.match(core.renderEmailHtml("minimal", "Subject", "Body"), /background:#ffffff/);
