@@ -298,8 +298,22 @@
   });
   document.getElementById("cancel-edit").addEventListener("click", resetForm);
   document.getElementById("clear-form").addEventListener("click", resetForm);
-  search.addEventListener("input", render);
-  statusFilter.addEventListener("change", render);
+  search.addEventListener("input", function () { currentLeadPage = 1; render(); });
+  statusFilter.addEventListener("change", function () { currentLeadPage = 1; render(); });
+  document.getElementById("lead-page-size").addEventListener("change", function () { currentLeadPage = 1; render(); });
+  document.getElementById("lead-page-first").addEventListener("click", function () { currentLeadPage = 1; render(); });
+  document.getElementById("lead-page-prev").addEventListener("click", function () { currentLeadPage = Math.max(1, currentLeadPage - 1); render(); });
+  document.getElementById("lead-page-next").addEventListener("click", function () { currentLeadPage += 1; render(); });
+  document.getElementById("lead-page-last").addEventListener("click", function () {
+    var size = Number(document.getElementById("lead-page-size").value) || 10;
+    var query = search.value.trim().toLowerCase();
+    var filtered = leads.filter(function (lead) {
+      var haystack = [lead.name,lead.business,lead.phone,lead.email,lead.website,lead.notes].join(" ").toLowerCase();
+      return (!query || haystack.indexOf(query) >= 0) && (!statusFilter.value || lead.status === statusFilter.value);
+    });
+    currentLeadPage = Math.max(1, Math.ceil(filtered.length / size));
+    render();
+  });
   list.addEventListener("change", function (event) {
     if (event.target.matches(".lead-select-email")) {
       if (event.target.checked) selectedEmailLeadIds[event.target.dataset.id] = true;
