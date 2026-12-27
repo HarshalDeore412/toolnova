@@ -116,6 +116,21 @@ Harshal</textarea></label>
           <span class="crm-small">Up to 10 at a time. Drafts are created directly in Gmail; no pop-ups are needed.</span>
         </div>
         <div id="lead-list" class="lead-list"><div class="crm-empty"><strong>No leads yet</strong><p>Add a contact or import a CSV file.</p></div></div>
+        <nav class="crm-pagination" id="lead-pagination" aria-label="Lead list pages" hidden>
+          <span class="crm-page-summary" id="lead-page-summary" aria-live="polite"></span>
+          <label class="crm-page-size">Per page
+            <select id="lead-page-size" aria-label="Leads per page">
+              <option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </label>
+          <div class="crm-page-buttons">
+            <button class="btn-secondary" id="lead-page-first" type="button" aria-label="First page">First</button>
+            <button class="btn-secondary" id="lead-page-prev" type="button">Previous</button>
+            <span id="lead-page-indicator" class="crm-page-indicator"></span>
+            <button class="btn-secondary" id="lead-page-next" type="button">Next</button>
+            <button class="btn-secondary" id="lead-page-last" type="button" aria-label="Last page">Last</button>
+          </div>
+        </nav>
       </section>
     </div>
     <aside class="crm-privacy"><strong>Responsible outreach:</strong> Message only people who have agreed to receive WhatsApp messages or where you have another valid legal basis. Respect opt-outs and WhatsApp rules. A public phone number alone is not proof of consent.</aside>
