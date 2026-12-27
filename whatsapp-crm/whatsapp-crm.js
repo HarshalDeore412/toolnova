@@ -20,6 +20,13 @@
   var selectedEmailLeadIds = {};
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
+  var gmailAccessToken = null;
+  var gmailTokenClient = null;
+  var gmailClientIdInput = document.getElementById("gmail-client-id");
+  var gmailConnectionStatus = document.getElementById("gmail-connection-status");
+  var gmailClientId = "";
+  try { gmailClientId = localStorage.getItem("toolnova_gmail_oauth_client_id") || ""; } catch (error) {}
+  if (gmailClientIdInput) gmailClientIdInput.value = gmailClientId;
   var fields = ["name","business","phone","email","website","followUp","notes"];
   var messagePresets = {
     website: "Hello {{name}}, I am Harshal, an independent freelance website developer.\n\nI came across {{business}} and wanted to introduce my website development service. I build professional, mobile-friendly websites that help businesses explain their services and receive enquiries.\n\nWould you be open to discussing a website for your business?\n\nThank you,\nHarshal",
@@ -32,6 +39,95 @@
     followup: {subject:"Following up — {{business}} website", body:"Hi {{name}},\n\nI am following up on my earlier message about a website for {{business}}. If improving your online presence is a current priority, I would be happy to discuss your requirements and possible next steps.\n\nPortfolio: https://harshaldeore412.github.io/PortFolio-website/\n\nRegards,\nHarshal"}
   };
 
+  function setGmailStatus(message, isError) {
+    if (gmailConnectionStatus) {
+      gmailConnectionStatus.textContent = message;
+      gmailConnectionStatus.className = "crm-small" + (isError ? " is-error" : "");
+    }
+  }
+  function requestGmailToken() {
+    return new Promise(function (resolve, reject) {
+      if (!gmailClientId) { reject(new Error("Enter and save your Google OAuth Client ID first.")); return; }
+      if (!window.google || !google.accounts || !google.accounts.oauth2) { reject(new Error("Google sign-in did not load. Check your connection and reload the page.")); return; }
+      gmailTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: gmailClientId,
+        scope: "https://www.googleapis.com/auth/gmail.compose",
+        callback: function (response) {
+          if (response && response.access_token) {
+            gmailAccessToken = response.access_token;
+            setGmailStatus("Connected to Google. Drafts will be saved in this Gmail account.", false);
+            resolve(gmailAccessToken);
+          } else {
+            reject(new Error((response && response.error_description) || "Google authorization was not completed."));
+          }
+        },
+        error_callback: function (error) {
+          reject(new Error((error && error.message) || "Google sign-in was blocked or cancelled."));
+        }
+      });
+      gmailTokenClient.requestAccessToken({prompt:"consent"});
+    });
+  }
+  async function ensureGmailToken() {
+    if (gmailAccessToken) return gmailAccessToken;
+    return requestGmailToken();
+  }
+  async function createGmailDraft(lead) {
+    var token = await ensureGmailToken();
+    var subject = Core.interpolate(emailSubjectTemplate.value, lead);
+    var plainText = Core.interpolate(emailTemplate.value, lead);
+    var htmlBody = Core.renderEmailHtml(emailDesign.value, emailSubjectTemplate.value, emailTemplate.value, lead);
+    var raw = Core.buildRawEmail(lead.email, subject, plainText, htmlBody);
+    var response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/drafts", {
+      method: "POST",
+      headers: {"Authorization":"Bearer " + token,"Content-Type":"application/json"},
+      body: JSON.stringify({message:{raw:raw}})
+    });
+    if (response.status === 401) {
+      gmailAccessToken = null;
+      setGmailStatus("Google authorization expired. Reconnect Gmail and retry the remaining leads.", true);
+      throw new Error("Google authorization expired. Reconnect Gmail and retry.");
+    }
+    if (!response.ok) {
+      var details = {};
+      try { details = await response.json(); } catch (error) {}
+      throw new Error((details.error && details.error.message) || ("Gmail could not create a draft (HTTP " + response.status + ")."));
+    }
+    return response.json();
+  }
+  async function prepareGmailDrafts(selected) {
+    if (!selected.length) { announce("Select at least one lead with a valid email address.", true); return; }
+    var created = 0, failed = [];
+    var buttons = [document.getElementById("prepare-selected-email")];
+    Array.prototype.forEach.call(list.querySelectorAll(".prepare-email"), function (button) { buttons.push(button); });
+    buttons.forEach(function (button) { if (button) button.disabled = true; });
+    try {
+      await ensureGmailToken();
+      for (var i = 0; i < selected.length; i += 1) {
+        var lead = selected[i];
+        try {
+          await createGmailDraft(lead);
+          lead.status = "Draft Ready";
+          delete selectedEmailLeadIds[lead.id];
+          created += 1;
+          persist();
+          render();
+          announce("Created " + created + " of " + selected.length + " formatted Gmail drafts…");
+        } catch (error) {
+          failed.push(lead.name + ": " + error.message);
+        }
+      }
+    } catch (error) {
+      announce(error.message, true);
+    } finally {
+      render();
+      if (created && !failed.length) announce("Successfully created " + created + " formatted HTML draft(s) in Gmail Drafts. Nothing was sent.");
+      else if (created) announce("Created " + created + " draft(s). " + failed.length + " failed: " + failed.join(" | "), true);
+      else if (failed.length) announce("No drafts were created. " + failed.join(" | "), true);
+      buttons.forEach(function (button) { if (button) button.disabled = false; });
+      updateBulkDraftControls();
+    }
+  }
   function previewLead() {
     return {name:"Alex",business:"Example Business",phone:"+61 400 000 000",website:"https://example.com"};
   }
@@ -208,24 +304,7 @@
   });
   document.getElementById("prepare-selected-email").addEventListener("click", function () {
     var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); }).slice(0, 10);
-    if (!selected.length) { announce("Select at least one lead with a valid email address.", true); return; }
-    var openedCount = 0;
-    selected.forEach(function (lead) {
-      try {
-        var subject = Core.interpolate(emailSubjectTemplate.value, lead);
-        var body = Core.interpolate(emailTemplate.value, lead);
-        var draftWindow = window.open(Core.makeEmailUrl(lead.email, subject, body), "_blank");
-        if (!draftWindow) return;
-        draftWindow.opener = null;
-        lead.status = "Draft Ready";
-        delete selectedEmailLeadIds[lead.id];
-        openedCount += 1;
-      } catch (error) { announce(error.message, true); }
-    });
-    if (openedCount) { persist(); render(); }
-    if (openedCount === selected.length) announce("Opened " + openedCount + " personalised Gmail compose tabs. Review each draft and send manually; nothing was sent.");
-    else if (openedCount) announce("Opened " + openedCount + " of " + selected.length + " Gmail drafts. Chrome blocked the remaining tabs; allow pop-ups for ToolNova and retry the still-selected leads.", true);
-    else announce("Chrome blocked the Gmail tabs. Allow pop-ups for ToolNova, then try again.", true);
+    prepareGmailDrafts(selected);
   });
   list.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-id]");
@@ -241,17 +320,7 @@
     }
     if (button.classList.contains("prepare-email")) {
       if (!Core.isValidEmail(lead.email)) { announce("Add a valid email address to this lead before preparing an email draft.", true); return; }
-      var subject = Core.interpolate(emailSubjectTemplate.value, lead);
-      var body = Core.interpolate(emailTemplate.value, lead);
-      try {
-        var emailUrl = Core.makeEmailUrl(lead.email, subject, body);
-        var emailWindow = window.open(emailUrl, "_blank");
-        if (!emailWindow) { announce("Chrome blocked the Gmail tab. Allow pop-ups for ToolNova and try again.", true); return; }
-        emailWindow.opener = null;
-        lead.status = "Draft Ready";
-        persist(); render();
-        announce("Gmail opened in a new tab with your draft. Nothing was sent; review it and send it yourself.");
-      } catch (error) { announce(error.message, true); }
+      prepareGmailDrafts([lead]);
       return;
     }
     if (button.classList.contains("prepare-message")) {
@@ -320,6 +389,29 @@
   emailDesign.addEventListener("change", renderEmailPreview);
   emailSubjectTemplate.addEventListener("input", renderEmailPreview);
   emailTemplate.addEventListener("input", renderEmailPreview);
+  document.getElementById("save-gmail-client").addEventListener("click", function () {
+    var value = gmailClientIdInput.value.trim();
+    if (!/^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value)) {
+      setGmailStatus("Enter a valid Google OAuth Web application Client ID.", true); return;
+    }
+    gmailClientId = value;
+    try { localStorage.setItem("toolnova_gmail_oauth_client_id", value); } catch (error) {}
+    gmailAccessToken = null;
+    setGmailStatus("Client ID saved in this browser. Click Connect Google account to authorize Gmail drafts.", false);
+  });
+  document.getElementById("connect-gmail").addEventListener("click", function () {
+    gmailClientId = gmailClientIdInput.value.trim();
+    try { localStorage.setItem("toolnova_gmail_oauth_client_id", gmailClientId); } catch (error) {}
+    setGmailStatus("Waiting for Google authorization…", false);
+    requestGmailToken().catch(function (error) { setGmailStatus(error.message, true); });
+  });
+  document.getElementById("disconnect-gmail").addEventListener("click", function () {
+    if (gmailAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+      google.accounts.oauth2.revoke(gmailAccessToken, function () {});
+    }
+    gmailAccessToken = null;
+    setGmailStatus("Disconnected. The saved Client ID remains on this browser.", false);
+  });
   document.getElementById("copy-email-html").addEventListener("click", copyHtmlEmail);
   document.getElementById("copy-email-template").addEventListener("click", function () {
     var content = "Subject: " + emailSubjectTemplate.value + "\n\n" + emailTemplate.value;
