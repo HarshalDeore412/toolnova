@@ -84,19 +84,27 @@ Harshal</textarea>
     <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
       <h2 id="email-template-heading">Email template</h2>
       <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
+      <label class="field">Email design<select id="email-design" aria-label="Choose HTML email design"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
       <label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
       <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
 
-I’m Harshal, an independent freelance website developer. I came across {{business}} and wanted to introduce my website development service.
+I’m Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive more enquiries.
 
-I build professional, mobile-friendly websites that help small businesses explain their services and receive enquiries.
+My complete package is $599 and includes:
+• A professional, mobile-friendly website
+• Domain and hosting/server for 1 year
+• 2 business email accounts
+I take care of the setup from start to finish.
 
-Would you be open to discussing whether a website could be useful for your business?
+You can see my work here: https://harshaldeore412.github.io/PortFolio-website/
 
-Thank you,
+Would you be open to a quick conversation about a website for {{business}}?
+
+Regards,
 Harshal</textarea></label>
-      <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy email template</button></div>
-      <p class="crm-small">Choose “Prepare Email draft” on a lead to open a pre-filled Gmail compose window in a new browser tab. Review and send it yourself. This tool never sends emails automatically.</p>
+      <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy plain-text template</button><button class="btn-secondary" id="copy-email-html" type="button">Copy reusable HTML</button></div>
+      <div class="email-preview-wrap"><div class="email-preview-heading"><strong>Live HTML preview</strong><span class="crm-small">Example contact: Alex · Example Business</span></div><iframe id="email-html-preview" title="HTML email template preview" sandbox="" loading="lazy"></iframe></div>
+      <p class="crm-small">The preview and copied HTML use email-safe table layout and inline styles. Prepare Email draft opens Gmail with the editable plain-text version; to use the designed version, copy the HTML and paste it into the Gmail message body. Nothing is sent automatically.</p>
     </section>
     <aside class="crm-privacy"><strong>Responsible outreach:</strong> Message only people who have agreed to receive WhatsApp messages or where you have another valid legal basis. Respect opt-outs and WhatsApp rules. A public phone number alone is not proof of consent.</aside>
     <article class="content-block crm-content">
