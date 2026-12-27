@@ -275,8 +275,8 @@ async function main() {
       const payload=request.postDataJSON();
       const raw=String(payload?.message?.raw||"");
       const decoded=Buffer.from(raw.replace(/-/g,"+").replace(/_/g,"/"),"base64").toString("utf8");
-      const mimeParts=decoded.split(/\\r\\n--toolnova_[^\\r\\n]+\\r\\n/).slice(1).map(part=>{
-        const payload=part.split(/\\r\\n\\r\\n/).slice(1).join("\\r\\n\\r\\n").replace(/\\r\\n--?\\s*$/,"").trim();
+      const mimeParts=decoded.split(/\r\n--toolnova_[^\r\n]+\r\n/).slice(1).map(part=>{
+        const payload=part.split(/\r\n\r\n/).slice(1).join("\r\n\r\n").replace(/\r\n--?\\s*$/,"").trim();
         try { return Buffer.from(payload,"base64").toString("utf8"); } catch { return ""; }
       });
       capturedGmailDrafts.push({mime:decoded,parts:mimeParts});
