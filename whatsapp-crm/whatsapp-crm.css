@@ -29,3 +29,16 @@
 .btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 13px;border:1px solid #b42318;border-radius:8px;background:#b42318;color:#fff;font:700 12px "DM Sans",Arial,sans-serif;cursor:pointer}
 .btn-danger:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){#delete-all-leads{width:100%}}
+
+.crm-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft)}
+.crm-pagination[hidden]{display:none}
+.crm-page-size{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.crm-page-size select{min-height:34px;padding:6px 8px;border:1px solid var(--field-border);border-radius:7px;background:var(--field-bg);color:var(--ink);font:inherit}
+.crm-page-summary{font-size:11px;color:var(--muted)}
+.crm-page-controls,.crm-page-numbers{display:flex;align-items:center;gap:5px}
+.crm-page-controls .btn-secondary{min-height:34px;padding:6px 10px}
+.crm-page-controls button:disabled{opacity:.4;cursor:not-allowed}
+.crm-page-number{min-width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:600 11px inherit;cursor:pointer}
+.crm-page-number.is-current{border-color:var(--purple);background:var(--purple);color:#fff}
+.delete-lead.is-confirming,.btn-danger.is-confirming{border-color:#b42318;background:#fff1f0;color:#b42318}
+@media(max-width:560px){.crm-pagination{align-items:stretch}.crm-page-size,.crm-page-summary{justify-content:center}.crm-page-controls{justify-content:center;flex-wrap:wrap}}
