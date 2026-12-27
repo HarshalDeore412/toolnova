@@ -294,7 +294,9 @@ async function main() {
 
     await page.locator("#email-template-preset").selectOption("followup");
     if(!(await page.locator("#email-template").inputValue()).includes("following up")) throw new Error("Email template selector did not populate the draft message");
-    await page.locator(".lead-select-email:not(:disabled)").check();
+    const emailSelects=page.locator(".lead-select-email:not(:disabled)");
+    await emailSelects.nth(0).check();
+    await emailSelects.nth(1).check();
     if(await page.locator("#prepare-selected-email").isDisabled()) throw new Error("Bulk email draft button did not enable after selecting leads");
     await page.locator("#prepare-selected-email").click();
     await page.waitForTimeout(750);
