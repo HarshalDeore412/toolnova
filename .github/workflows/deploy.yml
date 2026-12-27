@@ -108,11 +108,11 @@ jobs:
               if parsed.scheme != "https" or parsed.netloc != "toolnova.click" or parsed.query or parsed.fragment:
                   raise SystemExit(f"Non-canonical or off-domain sitemap URL: {url}")
               route = unquote(parsed.path)
-              page = root / (route.strip("/") / "index.html") if route.strip("/") else root / "index.html"
+              page = root / (route.strip("/")) / "index.html") if route.strip("/") else root / "index.html"
               if not page.is_file():
                   raise SystemExit(f"Sitemap URL has no generated HTML page: {url}")
               markup = page.read_text(encoding="utf-8")
-              canonicals = re.findall(r'<link\\s+rel=["\\']canonical["\\']\\s+href=["\\']([^"\\']+)["\\']', markup, re.I)
+              canonicals = re.findall(r'<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']', markup, re.I)
               if canonicals != [url]:
                   raise SystemExit(f"Sitemap URL does not match the page's unique canonical: {url}; found {canonicals}")
 
