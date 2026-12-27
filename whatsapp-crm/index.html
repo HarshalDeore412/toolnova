@@ -28,16 +28,16 @@
       <div class="crm-stat"><strong id="count-interested">0</strong><span>Interested</span></div>
       <div class="crm-stat"><strong id="count-followup">0</strong><span>Follow-ups</span></div>
     </section>
+    <details class="crm-template-settings">
+      <summary><strong>Draft templates &amp; personalization</strong><span>Choose WhatsApp and email templates, edit their text, and preview email styling.</span></summary>
     <section class="crm-panel crm-template" aria-labelledby="template-heading">
       <div class="crm-template-heading"><div><p class="eyebrow">PERSONALIZED OUTREACH</p><h2 id="template-heading">Draft templates</h2><p class="crm-small">Choose a starting template, personalize it, then prepare one or several drafts from your lead list.</p></div></div>
       <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
-      <label class="field">WhatsApp template<select id="message-template-preset" aria-label="Choose WhatsApp message template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom message</option></select></label><textarea id="message-template" aria-label="WhatsApp message template">Hello {{name}}, I'm Harshal, a freelance web developer.
+      <label class="field">WhatsApp template<select id="message-template-preset" aria-label="Choose WhatsApp message template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom message</option></select></label><textarea id="message-template" aria-label="WhatsApp message template">Hello {{name}}, I am Harshal, an independent freelance website developer.
 
-I came across {{business}} and wanted to introduce my website service. I build professional websites that help small businesses showcase their services and receive enquiries.
+I came across {{business}} and wanted to introduce my website development service. I build professional, mobile-friendly websites that help businesses explain their services and receive enquiries.
 
-My package is $599, including the website, domain, hosting/server, and 2 business email accounts.
-
-Would you be interested in discussing a website for your business?
+Would you be open to discussing a website for your business?
 
 Thank you,
 Harshal</textarea>
@@ -51,17 +51,13 @@ Harshal</textarea>
       <label class="field">Email template<select id="email-template-preset" aria-label="Choose email template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom email</option></select></label><label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
       <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
 
-I’m Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive more enquiries.
+I am Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive enquiries.
 
-My complete package is $599 and includes:
-• A professional, mobile-friendly website
-• Domain and hosting/server for 1 year
-• 2 business email accounts
-I take care of the setup from start to finish.
+I can help with a mobile-friendly website, domain and hosting setup, and business email configuration.
 
 You can see my work here: https://harshaldeore412.github.io/PortFolio-website/
 
-Would you be open to a quick conversation about a website for {{business}}?
+Would you be open to a conversation about a website for {{business}}?
 
 Regards,
 Harshal</textarea></label>
@@ -69,6 +65,7 @@ Harshal</textarea></label>
       <div class="email-preview-wrap"><div class="email-preview-heading"><strong>Live HTML preview</strong><span class="crm-small">Example contact: Alex · Example Business</span></div><iframe id="email-html-preview" title="HTML email template preview" sandbox="" loading="lazy"></iframe></div>
       <p class="crm-small">The selected email template and subject are used when preparing Gmail drafts. Gmail compose links accept plain text, so the email appearance setting affects this preview and copied HTML only; it is not inserted into the Gmail compose window. Nothing is sent automatically.</p>
     </section>
+    </details>
     <div class="crm-layout">
       <section class="crm-panel" aria-labelledby="form-heading">
         <h2 id="form-heading">Add a lead</h2>
