@@ -231,6 +231,8 @@
       var safeUrl = safeWebsite(lead.website);
       var website = safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
       var permissionLabel = lead.permissionConfirmed ? '<span class="crm-consent yes">Permission confirmed</span>' : '<span class="crm-consent">Permission not confirmed</span>';
+      var deleteLabel = pendingDeleteId === lead.id ? "Confirm delete" : "Delete";
+      var deleteClass = pendingDeleteId === lead.id ? " is-confirming" : "";
       var canEmail = Core.isValidEmail(lead.email);
       return '<article class="lead-card" data-lead-id="' + escapeHtml(lead.id) + '">' +
         '<label class="lead-select-row"><input type="checkbox" class="lead-select-email" data-id="' + escapeHtml(lead.id) + '"' + (canEmail ? "" : " disabled") + (selectedEmailLeadIds[lead.id] ? " checked" : "") + '> <span>Select for email draft</span></label>' +
@@ -242,7 +244,7 @@
         '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title='Confirm permission before preparing a message'") + '>Prepare WhatsApp draft</button>' +
         '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
-        '<button type="button" class="btn-quiet delete-lead' + (pendingDeleteId === lead.id ? ' is-confirming' : '') + '" data-id="' + escapeHtml(lead.id) + '">' + (pendingDeleteId === lead.id ? 'Confirm delete' : 'Delete') + '</button></div></article>';
+        '<button type="button" class="btn-quiet delete-lead' + deleteClass + '" data-id="' + escapeHtml(lead.id) + '">' + deleteLabel + '</button></div></article>';
     }).join("");
     updateBulkDraftControls();
   }
