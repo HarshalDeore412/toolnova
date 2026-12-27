@@ -13,10 +13,39 @@
   var messageTemplate = document.getElementById("message-template");
   var emailTemplate = document.getElementById("email-template");
   var emailSubjectTemplate = document.getElementById("email-subject-template");
+  var emailDesign = document.getElementById("email-design");
+  var emailPreview = document.getElementById("email-html-preview");
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var fields = ["name","business","phone","email","website","followUp","notes"];
 
+  function previewLead() {
+    return {name:"Alex",business:"Example Business",phone:"+61 400 000 000",website:"https://example.com"};
+  }
+  function renderEmailPreview() {
+    if (!emailPreview) return;
+    emailPreview.srcdoc = Core.renderEmailHtml(emailDesign.value, emailSubjectTemplate.value, emailTemplate.value, previewLead());
+  }
+  function copyHtmlEmail() {
+    var markup = Core.renderEmailHtml(emailDesign.value, emailSubjectTemplate.value, emailTemplate.value);
+    if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
+      var item = new ClipboardItem({
+        "text/html": new Blob([markup], {type:"text/html"}),
+        "text/plain": new Blob([markup], {type:"text/plain"})
+      });
+      navigator.clipboard.write([item]).then(function () {
+        announce("Reusable HTML email copied. Paste it into the body of your Gmail message.");
+      }).catch(function () {
+        announce("Clipboard access was blocked. Use Copy plain-text template or try again from a secure browser context.", true);
+      });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(markup).then(function () {
+        announce("HTML source copied. Paste it into an HTML editor or email tool that accepts HTML source.");
+      }).catch(function () { announce("Clipboard access was blocked. Select the HTML source manually.", true); });
+    } else {
+      announce("Rich HTML clipboard is unavailable in this browser. Try a current Chrome or Edge browser.", true);
+    }
+  }
   function announce(message, isError) {
     statusMessage.textContent = message;
     statusMessage.className = "crm-status" + (isError ? " is-error" : "");
@@ -207,6 +236,10 @@
       navigator.clipboard.writeText(messageTemplate.value).then(function () { announce("Message template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the template manually.", true); });
     } else { messageTemplate.select(); announce("Select the template and copy it manually."); }
   });
+  emailDesign.addEventListener("change", renderEmailPreview);
+  emailSubjectTemplate.addEventListener("input", renderEmailPreview);
+  emailTemplate.addEventListener("input", renderEmailPreview);
+  document.getElementById("copy-email-html").addEventListener("click", copyHtmlEmail);
   document.getElementById("copy-email-template").addEventListener("click", function () {
     var content = "Subject: " + emailSubjectTemplate.value + "\n\n" + emailTemplate.value;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -220,6 +253,6 @@
     var anchor = document.createElement("a"); anchor.href = url; anchor.download = "toolnova-crm-import-template.csv";
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
   });
-  load(); render();
+  load(); render(); renderEmailPreview();
   if (!storageAvailable) announce("Browser storage is unavailable. Your changes may not persist.", true);
 })();
