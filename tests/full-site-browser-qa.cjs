@@ -338,7 +338,25 @@ async function main() {
     if(await page.locator("#lead-list .lead-card").count()!==2) throw new Error("WhatsApp CRM leads did not persist after reload");
     await page.locator("#lead-search").fill("Second QA Studio");
     if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("WhatsApp CRM search did not find the business");
-    record("WhatsApp CRM browser workflow","PASS","Lead persistence; WhatsApp consent gate; selected message/email templates; two personalized multipart HTML Gmail drafts created through the mocked Gmail Drafts API");
+    await page.locator("#lead-search").fill("");
+    for(let i=0;i<9;i++){
+      await page.locator('#lead-form [name="name"]').fill("Pagination QA Lead "+i);
+      await page.locator('#lead-form [name="phone"]').fill("+14155550"+String(200+i).padStart(3,"0"));
+      await page.locator("#save-lead").click();
+    }
+    if(await page.locator("#lead-list .lead-card").count()!==10) throw new Error("CRM pagination did not limit the first page to 10 leads");
+    if(!(await page.locator("#lead-page-summary").textContent()).includes("1–10 of 11")) throw new Error("CRM pagination summary is incorrect");
+    await page.locator("#lead-page-next").click();
+    if(await page.locator("#lead-list .lead-card").count()!==1) throw new Error("CRM next-page navigation did not show the remaining lead");
+    await page.locator("#lead-list .lead-card").first().locator(".delete-lead").click();
+    if(!(await page.locator("#lead-list .lead-card").first().locator(".delete-lead").textContent()).includes("Confirm delete")) throw new Error("CRM individual delete did not show inline confirmation");
+    await page.locator("#lead-list .lead-card").first().locator(".delete-lead").click();
+    if(await page.locator("#lead-list .lead-card").count()!==10) throw new Error("CRM individual delete did not remove the selected lead");
+    await page.locator("#delete-all-leads").click();
+    if(!(await page.locator("#delete-all-leads").textContent()).includes("Confirm delete all")) throw new Error("CRM delete-all did not show inline confirmation");
+    await page.locator("#delete-all-leads").click();
+    if(await page.locator("#lead-list .lead-card").count()!==0) throw new Error("CRM delete-all did not clear the lead list");
+    record("WhatsApp CRM browser workflow","PASS","Lead persistence; Gmail HTML drafts; existing pagination and next-page navigation; individual two-step deletion; delete-all confirmation and clearing");
     if(errors.length) throw new Error("Uncaught browser errors: "+errors.join(" | "));
     record("Uncaught browser JavaScript errors","PASS","None observed during full suite");
     process.stdout.write("\nFULL SITE BROWSER QA PASSED: "+results.length+" checks across "+pages.length+" HTML pages at desktop and mobile, plus 8 developer-tool functional tests.\n");
