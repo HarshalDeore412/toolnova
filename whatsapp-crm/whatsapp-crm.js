@@ -192,7 +192,8 @@
     var clearButton = document.getElementById("delete-all-leads");
     if (clearButton) {
       clearButton.disabled = leads.length === 0;
-      clearButton.textContent = "Delete all leads (" + leads.length + ")";
+      clearButton.textContent = (confirmDeleteAll ? "Confirm delete all (" : "Delete all leads (") + leads.length + ")";
+      clearButton.classList.toggle("is-confirming", confirmDeleteAll);
     }
   }
   function statusOptions(current) {
