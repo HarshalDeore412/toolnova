@@ -24,7 +24,7 @@ assert.equal(gmailComposeUrl.searchParams.get("to"), "alex@example.com");
 assert.equal(gmailComposeUrl.searchParams.get("su"), "Hello Alex");
 assert.equal(gmailComposeUrl.searchParams.get("body"), "Hi Alex");
 assert.throws(() => core.makeEmailUrl("bad-address", "Hello", "Hi"), /valid email address/);
-const classicHtml = core.renderEmailHtml("classic", "Hello {{name}}", "Hi {{name}},\\n\\nWelcome <script>alert(1)</script>", {name:"Alex"});
+const classicHtml = core.renderEmailHtml("classic", "Hello {{name}}", "Hi {{name}},\n\nWelcome <script>alert(1)</script>", {name:"Alex"});
 assert.match(classicHtml, /Hello Alex/);
 assert.match(classicHtml, /Hi Alex,/);
 assert.match(classicHtml, /&lt;script&gt;alert\(1\)&lt;\\/script&gt;/);
