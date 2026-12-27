@@ -28,6 +28,44 @@
       <div class="crm-stat"><strong id="count-interested">0</strong><span>Interested</span></div>
       <div class="crm-stat"><strong id="count-followup">0</strong><span>Follow-ups</span></div>
     </section>
+    <details class="crm-template-settings">
+      <summary><strong>Draft templates &amp; personalization</strong><span>Choose WhatsApp and email templates, edit their text, and preview email styling.</span></summary>
+    <section class="crm-panel crm-template" aria-labelledby="template-heading">
+      <div class="crm-template-heading"><div><p class="eyebrow">PERSONALIZED OUTREACH</p><h2 id="template-heading">Draft templates</h2><p class="crm-small">Choose a starting template, personalize it, then prepare one or several drafts from your lead list.</p></div></div>
+      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
+      <label class="field">WhatsApp template<select id="message-template-preset" aria-label="Choose WhatsApp message template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom message</option></select></label><textarea id="message-template" aria-label="WhatsApp message template">Hello {{name}}, I am Harshal, an independent freelance website developer.
+
+I came across {{business}} and wanted to introduce my website development service. I build professional, mobile-friendly websites that help businesses explain their services and receive enquiries.
+
+Would you be open to discussing a website for your business?
+
+Thank you,
+Harshal</textarea>
+      <div class="crm-actions"><button class="btn-secondary" id="copy-template" type="button">Copy template</button></div>
+      <p class="crm-small">The draft opens WhatsApp for one selected contact. Review the message and tap Send yourself. This tool never sends messages automatically.</p>
+    </section>
+    <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
+      <h2 id="email-template-heading">Email template</h2>
+      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
+      <label class="field">Email appearance (HTML preview only)<select id="email-design" aria-label="Choose HTML email appearance"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
+      <label class="field">Email template<select id="email-template-preset" aria-label="Choose email template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom email</option></select></label><label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
+      <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
+
+I am Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive enquiries.
+
+I can help with a mobile-friendly website, domain and hosting setup, and business email configuration.
+
+You can see my work here: https://harshaldeore412.github.io/PortFolio-website/
+
+Would you be open to a conversation about a website for {{business}}?
+
+Regards,
+Harshal</textarea></label>
+      <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy plain-text template</button><button class="btn-secondary" id="copy-email-html" type="button">Copy reusable HTML</button></div>
+      <div class="email-preview-wrap"><div class="email-preview-heading"><strong>Live HTML preview</strong><span class="crm-small">Example contact: Alex · Example Business</span></div><iframe id="email-html-preview" title="HTML email template preview" sandbox="" loading="lazy"></iframe></div>
+      <p class="crm-small">The selected email template and subject are used when preparing Gmail drafts. Gmail compose links accept plain text, so the email appearance setting affects this preview and copied HTML only; it is not inserted into the Gmail compose window. Nothing is sent automatically.</p>
+    </section>
+    </details>
     <div class="crm-layout">
       <section class="crm-panel" aria-labelledby="form-heading">
         <h2 id="form-heading">Add a lead</h2>
@@ -62,50 +100,14 @@
           <input id="lead-search" type="search" placeholder="Search name, business or phone" aria-label="Search leads">
           <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>Draft Ready</option><option>Contacted</option><option>Interested</option><option>Follow-up</option><option>Converted</option><option>Not Interested</option></select>
         </div>
+        <div class="crm-bulk-toolbar">
+          <label class="crm-select-all"><input id="select-all-email" type="checkbox"> Select all visible leads with email</label>
+          <button class="btn-primary" id="prepare-selected-email" type="button" disabled>Prepare selected email drafts (0)</button>
+          <span class="crm-small">Up to 10 at a time. Allow pop-ups for ToolNova in Chrome.</span>
+        </div>
         <div id="lead-list" class="lead-list"><div class="crm-empty"><strong>No leads yet</strong><p>Add a contact or import a CSV file.</p></div></div>
       </section>
     </div>
-    <section class="crm-panel crm-template" aria-labelledby="template-heading">
-      <h2 id="template-heading">Message template</h2>
-      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
-      <textarea id="message-template" aria-label="WhatsApp message template">Hello {{name}}, I'm Harshal, a freelance web developer.
-
-I came across {{business}} and wanted to introduce my website service. I build professional websites that help small businesses showcase their services and receive enquiries.
-
-My package is $599, including the website, domain, hosting/server, and 2 business email accounts.
-
-Would you be interested in discussing a website for your business?
-
-Thank you,
-Harshal</textarea>
-      <div class="crm-actions"><button class="btn-secondary" id="copy-template" type="button">Copy template</button></div>
-      <p class="crm-small">The draft opens WhatsApp for one selected contact. Review the message and tap Send yourself. This tool never sends messages automatically.</p>
-    </section>
-    <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
-      <h2 id="email-template-heading">Email template</h2>
-      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
-      <label class="field">Email design<select id="email-design" aria-label="Choose HTML email design"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
-      <label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
-      <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
-
-I’m Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive more enquiries.
-
-My complete package is $599 and includes:
-• A professional, mobile-friendly website
-• Domain and hosting/server for 1 year
-• 2 business email accounts
-I take care of the setup from start to finish.
-
-You can see my work here: https://harshaldeore412.github.io/PortFolio-website/
-
-Would you be open to a quick conversation about a website for {{business}}?
-
-Regards,
-Harshal</textarea></label>
-      <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy plain-text template</button><button class="btn-secondary" id="copy-email-html" type="button">Copy reusable HTML</button></div>
-      <div class="email-preview-wrap"><div class="email-preview-heading"><strong>Live HTML preview</strong><span class="crm-small">Example contact: Alex · Example Business</span></div><iframe id="email-html-preview" title="HTML email template preview" sandbox="" loading="lazy"></iframe></div>
-      <p class="crm-small">The preview and copied HTML use email-safe table layout and inline styles. Prepare Email draft opens Gmail with the editable plain-text version; to use the designed version, copy the HTML and paste it into the Gmail message body. Nothing is sent automatically.</p>
-    </section>
     <aside class="crm-privacy"><strong>Responsible outreach:</strong> Message only people who have agreed to receive WhatsApp messages or where you have another valid legal basis. Respect opt-outs and WhatsApp rules. A public phone number alone is not proof of consent.</aside>
     <article class="content-block crm-content">
       <h2>How this CRM works</h2>
