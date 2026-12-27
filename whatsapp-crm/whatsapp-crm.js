@@ -11,6 +11,8 @@
   var search = document.getElementById("lead-search");
   var statusFilter = document.getElementById("status-filter");
   var messageTemplate = document.getElementById("message-template");
+  var emailTemplate = document.getElementById("email-template");
+  var emailSubjectTemplate = document.getElementById("email-subject-template");
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var fields = ["name","business","phone","email","website","followUp","notes"];
@@ -75,6 +77,7 @@
         '<span class="lead-status"><select class="status-select" aria-label="Status for ' + escapeHtml(lead.name) + '">' + statusOptions(lead.status || "New") + "</select></span></div>" +
         (lead.notes ? '<p class="lead-notes">' + escapeHtml(lead.notes) + "</p>" : "") +
         '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\"Confirm permission before preparing a message\"") + '>Prepare WhatsApp draft</button>' +
+        '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled title="Add a valid email address to this lead first"") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
         '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
     }).join("");
@@ -139,6 +142,16 @@
       persist(); render(); announce("Lead deleted from this browser.");
       return;
     }
+    if (button.classList.contains("prepare-email")) {
+      if (!Core.isValidEmail(lead.email)) { announce("Add a valid email address to this lead before preparing an email draft.", true); return; }
+      var subject = Core.interpolate(emailSubjectTemplate.value, lead);
+      var body = Core.interpolate(emailTemplate.value, lead);
+      try {
+        window.location.href = Core.makeEmailUrl(lead.email, subject, body);
+        announce("Your email app should open with a draft. Nothing was sent; review it and send it yourself.");
+      } catch (error) { announce(error.message, true); }
+      return;
+    }
     if (button.classList.contains("prepare-message")) {
       if (!lead.permissionConfirmed) { announce("Confirm that you have permission to contact this person before preparing a WhatsApp draft.", true); return; }
       var text = Core.interpolate(messageTemplate.value, lead);
@@ -188,6 +201,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(messageTemplate.value).then(function () { announce("Message template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the template manually.", true); });
     } else { messageTemplate.select(); announce("Select the template and copy it manually."); }
+  });
+  document.getElementById("copy-email-template").addEventListener("click", function () {
+    var content = "Subject: " + emailSubjectTemplate.value + "\n\n" + emailTemplate.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(content).then(function () { announce("Email subject and template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the email template manually.", true); });
+    } else { emailTemplate.select(); announce("Select the email message and copy it manually."); }
   });
   document.getElementById("download-sample").addEventListener("click", function () {
     var sample = "name,business,phone,email,website,status,followUp,notes,permissionConfirmed\r\nAlex,Example Studio,+14155550123,,,,New,,,false\r\n";
