@@ -28,56 +28,7 @@ jobs:
           ./node_modules/.bin/esbuild node_modules/qrcode/lib/browser.js --bundle --minify --format=iife --global-name=QRCode --outfile=assets/js/vendor/qrcode.min.js
           test -s assets/js/vendor/qrcode.min.js
       - name: Validate required published pages and sitemap
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-          import runpy
-
-          root = Path(".")
-          required = [
-              "index.html",
-              "blog/index.html",
-              "blog/category/pdf/index.html",
-              "blog/category/calculators/index.html",
-              "blog/category/images/index.html",
-              "blog/category/developer/index.html",
-              "blog/category/text/index.html",
-              "blog/category/everyday/index.html",
-              "sitemap.xml",
-          ]
-          missing = [name for name in required if not (root / name).is_file()]
-          if missing:
-              raise SystemExit("Missing required Pages files: " + ", ".join(missing))
-
-          articles = [
-              path for path in (root / "blog").glob("*/index.html")
-              if path.parent.name != "category"
-          ]
-          expected_articles = len(runpy.run_path("scripts/build-blog.py")["POSTS"])
-          if len(articles) != expected_articles:
-              raise SystemExit(f"Expected {expected_articles} blog articles from the source registry, found {len(articles)}")
-
-          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-          sitemap = ET.parse(root / "sitemap.xml")
-          urls = {node.text for node in sitemap.findall(".//sm:loc", ns)}
-          required_urls = {
-              "https://toolnova.click/blog/",
-              "https://toolnova.click/blog/category/pdf/",
-              "https://toolnova.click/blog/category/calculators/",
-              "https://toolnova.click/blog/category/images/",
-              "https://toolnova.click/blog/category/developer/",
-              "https://toolnova.click/blog/category/text/",
-              "https://toolnova.click/blog/category/everyday/",
-          }
-          missing_urls = sorted(required_urls - urls)
-          if missing_urls:
-              raise SystemExit("Sitemap missing blog URLs: " + ", ".join(missing_urls))
-
-          for page in required:
-              print("OK:", page)
-          print(f"OK: {len(articles)} blog articles and {len(urls)} sitemap URLs")
-          PY
+        run: python3 scripts/validate-sitemap.py
       - name: Disable Jekyll processing for static assets
         run: touch .nojekyll
       - uses: actions/upload-pages-artifact@v3
@@ -92,6 +43,14 @@ jobs:
         run: |
           set -euo pipefail
           url="https://toolnova.click/sitemap.xml"
+          robots_url="https://toolnova.click/robots.txt"
+          robots_code=$(curl --silent --show-error --output /tmp/toolnova-robots.txt --write-out "%{http_code}" --retry 3 --retry-all-errors --retry-delay 5 --max-time 30 -H "Cache-Control: no-cache" -A "Googlebot" "$robots_url")
+          if [ "$robots_code" != "200" ] || ! grep -Fq "Sitemap: $url" /tmp/toolnova-robots.txt; then
+            echo "robots.txt is not accessible to Googlebot or does not advertise the canonical sitemap"
+            cat /tmp/toolnova-robots.txt || true
+            exit 1
+          fi
+          echo "PASS: robots.txt is HTTP 200 and advertises $url"
           for agent in "Mozilla/5.0 ToolNovaSitemapCheck" "Googlebot" "Google-InspectionTool/1.0"; do
             echo "Checking exact sitemap URL with user-agent: $agent"
             result=$(curl --silent --show-error --output /tmp/toolnova-sitemap.xml --dump-header /tmp/toolnova-sitemap.headers --write-out "%{http_code}|%{content_type}|%{url_effective}|%{num_redirects}" --retry 3 --retry-all-errors --retry-delay 5 --max-time 30 -H "Cache-Control: no-cache" -A "$agent" "$url")
