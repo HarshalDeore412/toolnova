@@ -185,6 +185,11 @@
     document.getElementById("count-total").textContent = leads.length;
     document.getElementById("count-followup").textContent = leads.filter(function (lead) { return lead.status === "Follow-up"; }).length;
     document.getElementById("count-interested").textContent = leads.filter(function (lead) { return lead.status === "Interested"; }).length;
+    var clearButton = document.getElementById("delete-all-leads");
+    if (clearButton) {
+      clearButton.disabled = leads.length === 0;
+      clearButton.textContent = "Delete all leads (" + leads.length + ")";
+    }
   }
   function statusOptions(current) {
     return statuses.map(function (status) {
@@ -344,6 +349,17 @@
     anchor.href = url; anchor.download = "toolnova-whatsapp-crm-leads.csv";
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
     announce("CSV backup exported. Keep it somewhere private.");
+  });
+  document.getElementById("delete-all-leads").addEventListener("click", function () {
+    if (!leads.length) return;
+    var count = leads.length;
+    if (!window.confirm("Delete all " + count + " leads from this browser's ToolNova CRM? This cannot be undone. Export a CSV backup first if you may need these contacts later.")) return;
+    leads = [];
+    selectedEmailLeadIds = {};
+    resetForm();
+    persist();
+    render();
+    announce("Deleted all " + count + " leads from this browser. Gmail drafts already created are not affected.");
   });
   document.getElementById("import-file").addEventListener("change", function (event) {
     var file = event.target.files && event.target.files[0];
