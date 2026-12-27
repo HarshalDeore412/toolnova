@@ -18,6 +18,7 @@
   var messageTemplatePreset = document.getElementById("message-template-preset");
   var emailTemplatePreset = document.getElementById("email-template-preset");
   var selectedEmailLeadIds = {};
+  var currentLeadPage = 1;
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var gmailAccessToken = null;
@@ -199,11 +200,24 @@
   function render() {
     var query = search.value.trim().toLowerCase();
     var selectedStatus = statusFilter.value;
-    var visible = leads.filter(function (lead) {
+    var filtered = leads.filter(function (lead) {
       var haystack = [lead.name,lead.business,lead.phone,lead.email,lead.website,lead.notes].join(" ").toLowerCase();
       return (!query || haystack.indexOf(query) >= 0) && (!selectedStatus || lead.status === selectedStatus);
     });
+    var pageSize = Number(document.getElementById("lead-page-size").value) || 10;
+    var pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+    currentLeadPage = Math.min(Math.max(1, currentLeadPage), pageCount);
+    var startIndex = (currentLeadPage - 1) * pageSize;
+    var visible = filtered.slice(startIndex, startIndex + pageSize);
     updateCounts();
+    var pagination = document.getElementById("lead-pagination");
+    pagination.hidden = filtered.length === 0;
+    document.getElementById("lead-page-summary").textContent = "Showing " + (filtered.length ? (startIndex + 1) : 0) + "–" + Math.min(startIndex + pageSize, filtered.length) + " of " + filtered.length + " matching leads";
+    document.getElementById("lead-page-indicator").textContent = "Page " + currentLeadPage + " of " + pageCount;
+    document.getElementById("lead-page-first").disabled = currentLeadPage === 1;
+    document.getElementById("lead-page-prev").disabled = currentLeadPage === 1;
+    document.getElementById("lead-page-next").disabled = currentLeadPage === pageCount;
+    document.getElementById("lead-page-last").disabled = currentLeadPage === pageCount;
     if (!visible.length) {
       list.innerHTML = '<div class="crm-empty"><strong>No matching leads</strong><p>Add a contact or change your search/filter.</p></div>';
       updateBulkDraftControls();
@@ -222,7 +236,7 @@
         '<p class="lead-meta">' + website + " · " + permissionLabel + (lead.followUp ? " · Follow-up: " + escapeHtml(lead.followUp) : "") + "</p></div>" +
         '<span class="lead-status"><select class="status-select" aria-label="Status for ' + escapeHtml(lead.name) + '">' + statusOptions(lead.status || "New") + "</select></span></div>" +
         (lead.notes ? '<p class="lead-notes">' + escapeHtml(lead.notes) + "</p>" : "") +
-        '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\"Confirm permission before preparing a message\"") + '>Prepare WhatsApp draft</button>' +
+        '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\\"Confirm permission before preparing a message\\"") + '>Prepare WhatsApp draft</button>' +
         '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
         '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
