@@ -26,6 +26,15 @@
     if (!isValidPhone(digits)) throw new Error("Enter a valid international phone number with country code.");
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(String(message || ""));
   }
+  function isValidEmail(value) {
+    var email = String(value || "").trim();
+    return email.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+  function makeEmailUrl(email, subject, body) {
+    var address = String(email || "").trim();
+    if (!isValidEmail(address)) throw new Error("Enter a valid email address for this contact.");
+    return "mailto:" + address + "?subject=" + encodeURIComponent(String(subject || "")) + "&body=" + encodeURIComponent(String(body || ""));
+  }
   function parseCSV(input) {
     var text = String(input || "").replace(/^\uFEFF/, "");
     var rows = [], row = [], cell = "", quoted = false;
@@ -85,6 +94,8 @@
     isValidPhone: isValidPhone,
     interpolate: interpolate,
     makeWhatsAppUrl: makeWhatsAppUrl,
+    isValidEmail: isValidEmail,
+    makeEmailUrl: makeEmailUrl,
     parseCSV: parseCSV,
     serializeCSV: serializeCSV,
     importCSV: importCSV,

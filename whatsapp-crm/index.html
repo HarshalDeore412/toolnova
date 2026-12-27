@@ -81,6 +81,23 @@ Harshal</textarea>
       <div class="crm-actions"><button class="btn-secondary" id="copy-template" type="button">Copy template</button></div>
       <p class="crm-small">The draft opens WhatsApp for one selected contact. Review the message and tap Send yourself. This tool never sends messages automatically.</p>
     </section>
+    <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
+      <h2 id="email-template-heading">Email template</h2>
+      <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
+      <label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
+      <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
+
+I’m Harshal, an independent freelance website developer. I came across {{business}} and wanted to introduce my website development service.
+
+I build professional, mobile-friendly websites that help small businesses explain their services and receive enquiries.
+
+Would you be open to discussing whether a website could be useful for your business?
+
+Thank you,
+Harshal</textarea></label>
+      <div class="crm-actions"><button class="btn-secondary" id="copy-email-template" type="button">Copy email template</button></div>
+      <p class="crm-small">Choose “Prepare Email draft” on a lead to open a pre-filled message in your default email app. Review and send it yourself. This tool never sends emails automatically.</p>
+    </section>
     <aside class="crm-privacy"><strong>Responsible outreach:</strong> Message only people who have agreed to receive WhatsApp messages or where you have another valid legal basis. Respect opt-outs and WhatsApp rules. A public phone number alone is not proof of consent.</aside>
     <article class="content-block crm-content">
       <h2>How this CRM works</h2>
