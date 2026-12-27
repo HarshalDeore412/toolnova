@@ -19,6 +19,8 @@
   var emailTemplatePreset = document.getElementById("email-template-preset");
   var selectedEmailLeadIds = {};
   var currentLeadPage = 1;
+  var pendingDeleteId = null;
+  var confirmDeleteAll = false;
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var gmailAccessToken = null;
@@ -189,7 +191,8 @@
     var clearButton = document.getElementById("delete-all-leads");
     if (clearButton) {
       clearButton.disabled = leads.length === 0;
-      clearButton.textContent = "Delete all leads (" + leads.length + ")";
+      clearButton.textContent = (confirmDeleteAll ? "Confirm delete all (" : "Delete all leads (") + leads.length + ")";
+      clearButton.classList.toggle("is-confirming", confirmDeleteAll);
     }
   }
   function statusOptions(current) {
@@ -239,7 +242,7 @@
         '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\\"Confirm permission before preparing a message\\"") + '>Prepare WhatsApp draft</button>' +
         '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
-        '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
+        '<button type="button" class="btn-quiet delete-lead' + (pendingDeleteId === lead.id ? ' is-confirming' : '') + '" data-id="' + escapeHtml(lead.id) + '">' + (pendingDeleteId === lead.id ? 'Confirm delete' : 'Delete') + '</button></div></article>';
     }).join("");
     updateBulkDraftControls();
   }
@@ -347,8 +350,15 @@
     if (!lead) return;
     if (button.classList.contains("edit-lead")) { setForm(lead); return; }
     if (button.classList.contains("delete-lead")) {
-      if (!window.confirm("Delete " + lead.name + " from this browser's CRM?")) return;
+      if (pendingDeleteId !== lead.id) {
+        pendingDeleteId = lead.id;
+        render();
+        announce("Click Confirm delete to permanently remove " + lead.name + ".");
+        return;
+      }
       leads = leads.filter(function (item) { return item.id !== lead.id; });
+      delete selectedEmailLeadIds[lead.id];
+      pendingDeleteId = null;
       persist(); render(); announce("Lead deleted from this browser.");
       return;
     }
@@ -381,10 +391,17 @@
   });
   document.getElementById("delete-all-leads").addEventListener("click", function () {
     if (!leads.length) return;
+    if (!confirmDeleteAll) {
+      confirmDeleteAll = true;
+      updateCounts();
+      announce("Click Confirm delete all to permanently remove every lead. Export a CSV backup first if needed.");
+      return;
+    }
     var count = leads.length;
-    if (!window.confirm("Delete all " + count + " leads from this browser's ToolNova CRM? This cannot be undone. Export a CSV backup first if you may need these contacts later.")) return;
     leads = [];
     currentLeadPage = 1;
+    pendingDeleteId = null;
+    confirmDeleteAll = false;
     selectedEmailLeadIds = {};
     resetForm();
     persist();
