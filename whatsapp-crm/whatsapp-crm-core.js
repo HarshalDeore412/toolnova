@@ -28,7 +28,7 @@
   }
   function isValidEmail(value) {
     var email = String(value || "").trim();
-    return email.length <= 160 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+    return email.length <= 160 && /^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email);
   }
   function makeEmailUrl(email, subject, body) {
     var address = String(email || "").trim();
