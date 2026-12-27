@@ -15,9 +15,22 @@
   var emailSubjectTemplate = document.getElementById("email-subject-template");
   var emailDesign = document.getElementById("email-design");
   var emailPreview = document.getElementById("email-html-preview");
+  var messageTemplatePreset = document.getElementById("message-template-preset");
+  var emailTemplatePreset = document.getElementById("email-template-preset");
+  var selectedEmailLeadIds = {};
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var fields = ["name","business","phone","email","website","followUp","notes"];
+  var messagePresets = {
+    website: "Hello {{name}}, I am Harshal, an independent freelance website developer.\n\nI came across {{business}} and wanted to introduce my website development service. I build professional, mobile-friendly websites that help businesses explain their services and receive enquiries.\n\nWould you be open to discussing a website for your business?\n\nThank you,\nHarshal",
+    short: "Hi {{name}}, I am Harshal, a freelance website developer. I came across {{business}} and wanted to ask if you would be interested in a professional website for your business.\n\nMy portfolio: https://harshaldeore412.github.io/PortFolio-website/\n\nRegards,\nHarshal",
+    followup: "Hi {{name}}, I wanted to follow up on my earlier message about a website for {{business}}. If this is something you are considering, I would be happy to share how I could help.\n\nPortfolio: https://harshaldeore412.github.io/PortFolio-website/\n\nRegards,\nHarshal"
+  };
+  var emailPresets = {
+    website: {subject:"A website idea for {{business}}", body:"Hi {{name}},\n\nI am Harshal, an independent freelance website developer. I came across {{business}} and wanted to share how a professional website could help your business build trust and receive enquiries.\n\nI can help with a mobile-friendly website, domain and hosting setup, and business email configuration.\n\nYou can see my work here: https://harshaldeore412.github.io/PortFolio-website/\n\nWould you be open to a conversation about a website for {{business}}?\n\nRegards,\nHarshal"},
+    short: {subject:"Website development for {{business}}", body:"Hi {{name}},\n\nI am Harshal, an independent freelance website developer. I wanted to introduce my services and share my portfolio: https://harshaldeore412.github.io/PortFolio-website/\n\nWould you be open to discussing a website for {{business}}?\n\nRegards,\nHarshal"},
+    followup: {subject:"Following up — {{business}} website", body:"Hi {{name}},\n\nI am following up on my earlier message about a website for {{business}}. If improving your online presence is a current priority, I would be happy to discuss your requirements and possible next steps.\n\nPortfolio: https://harshaldeore412.github.io/PortFolio-website/\n\nRegards,\nHarshal"}
+  };
 
   function previewLead() {
     return {name:"Alex",business:"Example Business",phone:"+61 400 000 000",website:"https://example.com"};
