@@ -147,8 +147,13 @@
       var subject = Core.interpolate(emailSubjectTemplate.value, lead);
       var body = Core.interpolate(emailTemplate.value, lead);
       try {
-        window.location.href = Core.makeEmailUrl(lead.email, subject, body);
-        announce("Your email app should open with a draft. Nothing was sent; review it and send it yourself.");
+        var emailUrl = Core.makeEmailUrl(lead.email, subject, body);
+        var emailWindow = window.open(emailUrl, "_blank");
+        if (!emailWindow) { announce("Chrome blocked the Gmail tab. Allow pop-ups for ToolNova and try again.", true); return; }
+        emailWindow.opener = null;
+        lead.status = "Draft Ready";
+        persist(); render();
+        announce("Gmail opened in a new tab with your draft. Nothing was sent; review it and send it yourself.");
       } catch (error) { announce(error.message, true); }
       return;
     }

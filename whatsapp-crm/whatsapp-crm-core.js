@@ -33,7 +33,7 @@
   function makeEmailUrl(email, subject, body) {
     var address = String(email || "").trim();
     if (!isValidEmail(address)) throw new Error("Enter a valid email address for this contact.");
-    return "mailto:" + address + "?subject=" + encodeURIComponent(String(subject || "")) + "&body=" + encodeURIComponent(String(body || ""));
+    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(address) + "&su=" + encodeURIComponent(String(subject || "")) + "&body=" + encodeURIComponent(String(body || ""));
   }
   function parseCSV(input) {
     var text = String(input || "").replace(/^\uFEFF/, "");
