@@ -286,6 +286,19 @@
       navigator.clipboard.writeText(messageTemplate.value).then(function () { announce("Message template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the template manually.", true); });
     } else { messageTemplate.select(); announce("Select the template and copy it manually."); }
   });
+  messageTemplatePreset.addEventListener("change", function () {
+    if (messagePresets[messageTemplatePreset.value]) messageTemplate.value = messagePresets[messageTemplatePreset.value];
+  });
+  emailTemplatePreset.addEventListener("change", function () {
+    var preset = emailPresets[emailTemplatePreset.value];
+    if (!preset) return;
+    emailSubjectTemplate.value = preset.subject;
+    emailTemplate.value = preset.body;
+    renderEmailPreview();
+  });
+  messageTemplate.addEventListener("input", function () { messageTemplatePreset.value = "custom"; });
+  emailTemplate.addEventListener("input", function () { emailTemplatePreset.value = "custom"; renderEmailPreview(); });
+  emailSubjectTemplate.addEventListener("input", function () { emailTemplatePreset.value = "custom"; renderEmailPreview(); });
   emailDesign.addEventListener("change", renderEmailPreview);
   emailSubjectTemplate.addEventListener("input", renderEmailPreview);
   emailTemplate.addEventListener("input", renderEmailPreview);
