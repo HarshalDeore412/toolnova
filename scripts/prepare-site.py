@@ -364,15 +364,49 @@ for path in html_files:
     if re.search(r'<script\b[^>]*src=["\'][^"\']*(?:adsense\.js|pagead2?\.googlesyndication\.com/pagead/js/adsbygoogle\.js)[^"\']*["\'][^>]*>', markup, re.I | re.S):
         raise SystemExit(f"AdSense build failed: legacy or direct ad script remains on {rel}")
 
-# Generate sitemap from the actual published HTML files to prevent missing pages.
-urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+# Generate the sitemap from the final, publishable HTML after blog generation
+# and SEO transformations. The sitemap is a build artifact, not a manually
+# maintained source file; respect explicit noindex directives and self-canonicals.
+sitemap_urls = []
 for path in html_files:
     if ".git" in path.parts or "node_modules" in path.parts:
         continue
-    loc = ET.SubElement(urlset, "url")
-    ET.SubElement(loc, "loc").text = page_url(path)
+
+    markup = path.read_text(encoding="utf-8")
+    noindex = False
+    for meta_tag in re.findall(r"<meta\\b[^>]*>", markup, re.I):
+        name_match = re.search(r"""\\bname=["']([^"']+)["']""", meta_tag, re.I)
+        content_match = re.search(r"""\\bcontent=["']([^"']*)["']""", meta_tag, re.I)
+        if name_match and content_match and name_match.group(1).lower() in ("robots", "googlebot"):
+            directives = {item.strip().lower() for item in content_match.group(1).split(",")}
+            if "noindex" in directives:
+                noindex = True
+                break
+    if noindex:
+        continue
+
+    loc = page_url(path)
+    canonicals = re.findall(r"""<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']""", markup, re.I)
+    if canonicals != [loc]:
+        raise SystemExit(
+            f"Sitemap build failed: {path.relative_to(ROOT)} must have exactly one self-canonical {loc}; found {canonicals}"
+        )
+    sitemap_urls.append(loc)
+
+if len(sitemap_urls) != len(set(sitemap_urls)):
+    raise SystemExit("Sitemap build failed: duplicate canonical URLs were generated")
+if not sitemap_urls:
+    raise SystemExit("Sitemap build failed: no indexable HTML pages were found")
+if any(not url.startswith(DOMAIN + "/") for url in sitemap_urls):
+    raise SystemExit("Sitemap build failed: a URL points outside the canonical ToolNova domain")
+
+urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+for url in sorted(sitemap_urls):
+    entry = ET.SubElement(urlset, "url")
+    ET.SubElement(entry, "loc").text = url
 ET.indent(urlset, space="  ")
-(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(urlset, encoding="unicode") + "\n", encoding="utf-8")
+sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + ET.tostring(urlset, encoding="unicode") + "\\n"
+(ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
 css_path = ROOT / "assets/css/style.css"
 css = css_path.read_text(encoding="utf-8")
