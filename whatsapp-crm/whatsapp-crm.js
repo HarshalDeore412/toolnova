@@ -92,7 +92,6 @@
     updateCounts();
     if (!visible.length) {
       list.innerHTML = '<div class="crm-empty"><strong>No matching leads</strong><p>Add a contact or change your search/filter.</p></div>';
-      updateBulkDraftControls();
       return;
     }
     list.innerHTML = visible.map(function (lead) {
@@ -100,9 +99,7 @@
       var safeUrl = safeWebsite(lead.website);
       var website = safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
       var permissionLabel = lead.permissionConfirmed ? '<span class="crm-consent yes">Permission confirmed</span>' : '<span class="crm-consent">Permission not confirmed</span>';
-      var canEmail = Core.isValidEmail(lead.email);
       return '<article class="lead-card" data-lead-id="' + escapeHtml(lead.id) + '">' +
-        '<label class="lead-select-row"><input type="checkbox" class="lead-select-email" data-id="' + escapeHtml(lead.id) + '"' + (canEmail ? "" : " disabled") + (selectedEmailLeadIds[lead.id] ? " checked" : "") + '> <span>Select for email draft</span></label>' +
         '<div class="lead-main"><div><h3>' + escapeHtml(lead.name) + "</h3>" + business +
         '<p class="lead-contact">' + escapeHtml(lead.phone) + (lead.email ? " · " + escapeHtml(lead.email) : "") + "</p>" +
         '<p class="lead-meta">' + website + " · " + permissionLabel + (lead.followUp ? " · Follow-up: " + escapeHtml(lead.followUp) : "") + "</p></div>" +
@@ -113,22 +110,6 @@
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
         '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
     }).join("");
-    updateBulkDraftControls();
-  }
-  function updateBulkDraftControls() {
-    var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); });
-    var button = document.getElementById("prepare-selected-email");
-    var selectAll = document.getElementById("select-all-email");
-    if (button) {
-      var batchCount = Math.min(selected.length, 10);
-      button.disabled = batchCount === 0;
-      button.textContent = (selected.length > 10 ? "Prepare next " : "Prepare ") + "email drafts (" + batchCount + ")";
-    }
-    if (selectAll) {
-      var visibleChecks = Array.prototype.slice.call(list.querySelectorAll(".lead-select-email:not(:disabled)"));
-      selectAll.checked = visibleChecks.length > 0 && visibleChecks.every(function (input) { return !!selectedEmailLeadIds[input.dataset.id]; });
-      selectAll.indeterminate = visibleChecks.some(function (input) { return !!selectedEmailLeadIds[input.dataset.id]; }) && !selectAll.checked;
-    }
   }
   function resetForm() {
     form.reset();
@@ -173,46 +154,10 @@
   search.addEventListener("input", render);
   statusFilter.addEventListener("change", render);
   list.addEventListener("change", function (event) {
-    if (event.target.matches(".lead-select-email")) {
-      if (event.target.checked) selectedEmailLeadIds[event.target.dataset.id] = true;
-      else delete selectedEmailLeadIds[event.target.dataset.id];
-      updateBulkDraftControls();
-      return;
-    }
     if (!event.target.matches(".status-select")) return;
     var card = event.target.closest("[data-lead-id]");
     var lead = leads.find(function (item) { return item.id === card.dataset.leadId; });
     if (lead) { lead.status = event.target.value; persist(); render(); announce("Lead status updated."); }
-  });
-  document.getElementById("select-all-email").addEventListener("change", function (event) {
-    Array.prototype.forEach.call(list.querySelectorAll(".lead-card"), function (card) {
-      var checkbox = card.querySelector(".lead-select-email");
-      if (!checkbox || checkbox.disabled) return;
-      if (event.target.checked) selectedEmailLeadIds[checkbox.dataset.id] = true;
-      else delete selectedEmailLeadIds[checkbox.dataset.id];
-    });
-    render();
-  });
-  document.getElementById("prepare-selected-email").addEventListener("click", function () {
-    var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); }).slice(0, 10);
-    if (!selected.length) { announce("Select at least one lead with a valid email address.", true); return; }
-    var openedCount = 0;
-    selected.forEach(function (lead) {
-      try {
-        var subject = Core.interpolate(emailSubjectTemplate.value, lead);
-        var body = Core.interpolate(emailTemplate.value, lead);
-        var draftWindow = window.open(Core.makeEmailUrl(lead.email, subject, body), "_blank");
-        if (!draftWindow) return;
-        draftWindow.opener = null;
-        lead.status = "Draft Ready";
-        delete selectedEmailLeadIds[lead.id];
-        openedCount += 1;
-      } catch (error) { announce(error.message, true); }
-    });
-    if (openedCount) { persist(); render(); }
-    if (openedCount === selected.length) announce("Opened " + openedCount + " personalised Gmail compose tabs. Review each draft and send manually; nothing was sent.");
-    else if (openedCount) announce("Opened " + openedCount + " of " + selected.length + " Gmail drafts. Chrome blocked the remaining tabs; allow pop-ups for ToolNova and retry the still-selected leads.", true);
-    else announce("Chrome blocked the Gmail tabs. Allow pop-ups for ToolNova, then try again.", true);
   });
   list.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-id]");
@@ -291,19 +236,6 @@
       navigator.clipboard.writeText(messageTemplate.value).then(function () { announce("Message template copied."); }).catch(function () { announce("Clipboard access was blocked. Select and copy the template manually.", true); });
     } else { messageTemplate.select(); announce("Select the template and copy it manually."); }
   });
-  messageTemplatePreset.addEventListener("change", function () {
-    if (messagePresets[messageTemplatePreset.value]) messageTemplate.value = messagePresets[messageTemplatePreset.value];
-  });
-  emailTemplatePreset.addEventListener("change", function () {
-    var preset = emailPresets[emailTemplatePreset.value];
-    if (!preset) return;
-    emailSubjectTemplate.value = preset.subject;
-    emailTemplate.value = preset.body;
-    renderEmailPreview();
-  });
-  messageTemplate.addEventListener("input", function () { messageTemplatePreset.value = "custom"; });
-  emailTemplate.addEventListener("input", function () { emailTemplatePreset.value = "custom"; renderEmailPreview(); });
-  emailSubjectTemplate.addEventListener("input", function () { emailTemplatePreset.value = "custom"; renderEmailPreview(); });
   emailDesign.addEventListener("change", renderEmailPreview);
   emailSubjectTemplate.addEventListener("input", renderEmailPreview);
   emailTemplate.addEventListener("input", renderEmailPreview);
