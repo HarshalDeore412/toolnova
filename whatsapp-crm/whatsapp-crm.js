@@ -18,6 +18,10 @@
   var messageTemplatePreset = document.getElementById("message-template-preset");
   var emailTemplatePreset = document.getElementById("email-template-preset");
   var selectedEmailLeadIds = {};
+  var currentPage = 1;
+  var pageSize = 10;
+  var pendingDeleteId = null;
+  var confirmDeleteAll = false;
   var permission = document.getElementById("permission-confirmed");
   var statusMessage = document.getElementById("crm-status");
   var gmailAccessToken = null;
@@ -204,12 +208,39 @@
       return (!query || haystack.indexOf(query) >= 0) && (!selectedStatus || lead.status === selectedStatus);
     });
     updateCounts();
+    var pagination = document.getElementById("lead-pagination");
+    var totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
     if (!visible.length) {
       list.innerHTML = '<div class="crm-empty"><strong>No matching leads</strong><p>Add a contact or change your search/filter.</p></div>';
+      if (pagination) pagination.hidden = true;
       updateBulkDraftControls();
       return;
     }
-    list.innerHTML = visible.map(function (lead) {
+    var startIndex = (currentPage - 1) * pageSize;
+    var pageLeads = visible.slice(startIndex, startIndex + pageSize);
+    if (pagination) {
+      pagination.hidden = visible.length <= pageSize && currentPage === 1;
+      document.getElementById("lead-page-summary").textContent = "Showing " + (startIndex + 1) + "–" + Math.min(startIndex + pageSize, visible.length) + " of " + visible.length + " leads";
+      document.getElementById("lead-page-prev").disabled = currentPage === 1;
+      document.getElementById("lead-page-next").disabled = currentPage === totalPages;
+      var numberHost = document.getElementById("lead-page-numbers");
+      var firstPage = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
+      var lastPage = Math.min(totalPages, firstPage + 4);
+      numberHost.innerHTML = "";
+      for (var pageNumber = firstPage; pageNumber <= lastPage; pageNumber += 1) {
+        var pageButton = document.createElement("button");
+        pageButton.type = "button";
+        pageButton.className = "crm-page-number" + (pageNumber === currentPage ? " is-current" : "");
+        pageButton.dataset.page = String(pageNumber);
+        pageButton.textContent = String(pageNumber);
+        pageButton.setAttribute("aria-label", "Page " + pageNumber);
+        pageButton.setAttribute("aria-current", pageNumber === currentPage ? "page" : "false");
+        numberHost.appendChild(pageButton);
+      }
+    }
+    list.innerHTML = pageLeads.map(function (lead) {
       var business = lead.business ? '<span class="crm-business">' + escapeHtml(lead.business) + "</span>" : "";
       var safeUrl = safeWebsite(lead.website);
       var website = safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
@@ -225,7 +256,7 @@
         '<div class="lead-actions"><button type="button" class="btn-primary prepare-message" data-id="' + escapeHtml(lead.id) + '"' + (lead.permissionConfirmed ? "" : " disabled title=\"Confirm permission before preparing a message\"") + '>Prepare WhatsApp draft</button>' +
         '<button type="button" class="btn-primary prepare-email" data-id="' + escapeHtml(lead.id) + '"' + (Core.isValidEmail(lead.email) ? "" : " disabled") + '>Prepare Email draft</button>' +
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
-        '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
+        '<button type="button" class="btn-quiet delete-lead' + (pendingDeleteId === lead.id ? ' is-confirming' : '') + '" data-id="' + escapeHtml(lead.id) + '">' + (pendingDeleteId === lead.id ? 'Confirm delete' : 'Delete') + '</button></div></article>';
     }).join("");
     updateBulkDraftControls();
   }
@@ -278,14 +309,37 @@
       lead.id = makeId();
       lead.status = "New";
       leads.unshift(lead);
+      currentPage = 1;
       announce("Lead saved on this browser.");
     }
     persist(); resetForm(); render();
   });
   document.getElementById("cancel-edit").addEventListener("click", resetForm);
   document.getElementById("clear-form").addEventListener("click", resetForm);
-  search.addEventListener("input", render);
-  statusFilter.addEventListener("change", render);
+  search.addEventListener("input", function () { currentPage = 1; render(); });
+  statusFilter.addEventListener("change", function () { currentPage = 1; render(); });
+  document.getElementById("lead-page-size").addEventListener("change", function (event) {
+    pageSize = Math.max(1, Number(event.target.value) || 10);
+    currentPage = 1;
+    render();
+  });
+  document.getElementById("lead-page-prev").addEventListener("click", function () {
+    if (currentPage > 1) { currentPage -= 1; render(); }
+  });
+  document.getElementById("lead-page-next").addEventListener("click", function () {
+    var count = leads.filter(function (lead) {
+      var q = search.value.trim().toLowerCase();
+      var haystack = [lead.name,lead.business,lead.phone,lead.email,lead.website,lead.notes].join(" ").toLowerCase();
+      return (!q || haystack.indexOf(q) >= 0) && (!statusFilter.value || lead.status === statusFilter.value);
+    }).length;
+    if (currentPage < Math.ceil(count / pageSize)) { currentPage += 1; render(); }
+  });
+  document.getElementById("lead-page-numbers").addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-page]");
+    if (!button) return;
+    currentPage = Number(button.dataset.page) || 1;
+    render();
+  });
   list.addEventListener("change", function (event) {
     if (event.target.matches(".lead-select-email")) {
       if (event.target.checked) selectedEmailLeadIds[event.target.dataset.id] = true;
@@ -318,8 +372,16 @@
     if (!lead) return;
     if (button.classList.contains("edit-lead")) { setForm(lead); return; }
     if (button.classList.contains("delete-lead")) {
-      if (!window.confirm("Delete " + lead.name + " from this browser's CRM?")) return;
+      if (pendingDeleteId !== lead.id) {
+        pendingDeleteId = lead.id;
+        button.textContent = "Confirm delete";
+        button.classList.add("is-confirming");
+        announce("Click Confirm delete to permanently remove " + lead.name + ".");
+        return;
+      }
       leads = leads.filter(function (item) { return item.id !== lead.id; });
+      delete selectedEmailLeadIds[lead.id];
+      pendingDeleteId = null;
       persist(); render(); announce("Lead deleted from this browser.");
       return;
     }
@@ -350,12 +412,22 @@
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
     announce("CSV backup exported. Keep it somewhere private.");
   });
-  document.getElementById("delete-all-leads").addEventListener("click", function () {
+  document.getElementById("delete-all-leads").addEventListener("click", function (event) {
     if (!leads.length) return;
+    var button = event.currentTarget;
+    if (!confirmDeleteAll) {
+      confirmDeleteAll = true;
+      button.textContent = "Confirm delete all (" + leads.length + ")";
+      button.classList.add("is-confirming");
+      announce("Click Confirm delete all to permanently remove every lead. Export a CSV backup first if needed.");
+      return;
+    }
     var count = leads.length;
-    if (!window.confirm("Delete all " + count + " leads from this browser's ToolNova CRM? This cannot be undone. Export a CSV backup first if you may need these contacts later.")) return;
     leads = [];
     selectedEmailLeadIds = {};
+    pendingDeleteId = null;
+    confirmDeleteAll = false;
+    currentPage = 1;
     resetForm();
     persist();
     render();
@@ -376,6 +448,7 @@
           lead.permissionConfirmed = !!lead.permissionConfirmed;
           leads.push(lead); added += 1;
         });
+        currentPage = 1;
         persist(); render();
         announce("Imported " + added + " leads. Skipped " + duplicates + " duplicate phone numbers.");
       } catch (error) { announce("Could not import CSV: " + error.message, true); }
