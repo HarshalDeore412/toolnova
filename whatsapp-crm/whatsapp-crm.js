@@ -99,7 +99,9 @@
       var safeUrl = safeWebsite(lead.website);
       var website = safeUrl ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '<span class="crm-muted">No website recorded</span>';
       var permissionLabel = lead.permissionConfirmed ? '<span class="crm-consent yes">Permission confirmed</span>' : '<span class="crm-consent">Permission not confirmed</span>';
+      var canEmail = Core.isValidEmail(lead.email);
       return '<article class="lead-card" data-lead-id="' + escapeHtml(lead.id) + '">' +
+        '<label class="lead-select-row"><input type="checkbox" class="lead-select-email" data-id="' + escapeHtml(lead.id) + '"' + (canEmail ? "" : " disabled") + (selectedEmailLeadIds[lead.id] ? " checked" : "") + '> <span>Select for email draft</span></label>' +
         '<div class="lead-main"><div><h3>' + escapeHtml(lead.name) + "</h3>" + business +
         '<p class="lead-contact">' + escapeHtml(lead.phone) + (lead.email ? " · " + escapeHtml(lead.email) : "") + "</p>" +
         '<p class="lead-meta">' + website + " · " + permissionLabel + (lead.followUp ? " · Follow-up: " + escapeHtml(lead.followUp) : "") + "</p></div>" +
@@ -110,6 +112,18 @@
         '<button type="button" class="btn-secondary edit-lead" data-id="' + escapeHtml(lead.id) + '">Edit</button>' +
         '<button type="button" class="btn-quiet delete-lead" data-id="' + escapeHtml(lead.id) + '">Delete</button></div></article>';
     }).join("");
+    updateBulkDraftControls();
+  }
+  function updateBulkDraftControls() {
+    var selected = leads.filter(function (lead) { return !!selectedEmailLeadIds[lead.id] && Core.isValidEmail(lead.email); });
+    var button = document.getElementById("prepare-selected-email");
+    var selectAll = document.getElementById("select-all-email");
+    if (button) { button.disabled = selected.length === 0; button.textContent = "Prepare selected email drafts (" + selected.length + ")"; }
+    if (selectAll) {
+      var visibleChecks = Array.prototype.slice.call(list.querySelectorAll(".lead-select-email:not(:disabled)"));
+      selectAll.checked = visibleChecks.length > 0 && visibleChecks.every(function (input) { return !!selectedEmailLeadIds[input.dataset.id]; });
+      selectAll.indeterminate = visibleChecks.some(function (input) { return !!selectedEmailLeadIds[input.dataset.id]; }) && !selectAll.checked;
+    }
   }
   function resetForm() {
     form.reset();
@@ -154,6 +168,12 @@
   search.addEventListener("input", render);
   statusFilter.addEventListener("change", render);
   list.addEventListener("change", function (event) {
+    if (event.target.matches(".lead-select-email")) {
+      if (event.target.checked) selectedEmailLeadIds[event.target.dataset.id] = true;
+      else delete selectedEmailLeadIds[event.target.dataset.id];
+      updateBulkDraftControls();
+      return;
+    }
     if (!event.target.matches(".status-select")) return;
     var card = event.target.closest("[data-lead-id]");
     var lead = leads.find(function (item) { return item.id === card.dataset.leadId; });
