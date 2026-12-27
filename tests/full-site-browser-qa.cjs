@@ -275,7 +275,11 @@ async function main() {
       const payload=request.postDataJSON();
       const raw=String(payload?.message?.raw||"");
       const decoded=Buffer.from(raw.replace(/-/g,"+").replace(/_/g,"/"),"base64").toString("utf8");
-      capturedGmailDrafts.push(decoded);
+      const mimeParts=decoded.split(/\\r\\n--toolnova_[^\\r\\n]+\\r\\n/).slice(1).map(part=>{
+        const payload=part.split(/\\r\\n\\r\\n/).slice(1).join("\\r\\n\\r\\n").replace(/\\r\\n--?\\s*$/,"").trim();
+        try { return Buffer.from(payload,"base64").toString("utf8"); } catch { return ""; }
+      });
+      capturedGmailDrafts.push({mime:decoded,parts:mimeParts});
       return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({id:"qa-draft-"+capturedGmailDrafts.length,message:{id:"qa-message-"+capturedGmailDrafts.length}})});
     });
     await page.goto(base+"/whatsapp-crm/",{waitUntil:"domcontentloaded"});
@@ -322,10 +326,10 @@ async function main() {
     await page.locator("#prepare-selected-email").click();
     await page.waitForFunction(()=>document.querySelector("#crm-status")?.textContent.includes("Successfully created 2 formatted HTML draft"));
     if(capturedGmailDrafts.length!==2) throw new Error("Bulk Gmail action created "+capturedGmailDrafts.length+" drafts instead of 2");
-    if(!capturedGmailDrafts.some(m=>m.includes("To: crm-qa-one@example.com")) || !capturedGmailDrafts.some(m=>m.includes("To: crm-qa-two@example.com"))) throw new Error("Gmail API draft payloads did not include both selected recipients");
-    if(capturedGmailDrafts.some(m=>!m.includes("multipart/alternative") || !m.includes("Content-Type: text/html; charset=UTF-8"))) throw new Error("Gmail drafts did not include multipart HTML content");
-    if(capturedGmailDrafts.some(m=>!m.includes("following up"))) throw new Error("Gmail drafts did not use the selected follow-up template");
-    if(capturedGmailDrafts.some(m=>!m.includes("View my portfolio"))) throw new Error("Gmail drafts did not include the HTML email design");
+    if(!capturedGmailDrafts.some(d=>d.mime.includes("To: crm-qa-one@example.com")) || !capturedGmailDrafts.some(d=>d.mime.includes("To: crm-qa-two@example.com"))) throw new Error("Gmail API draft payloads did not include both selected recipients");
+    if(capturedGmailDrafts.some(d=>!d.mime.includes("multipart/alternative") || !d.mime.includes("Content-Type: text/html; charset=UTF-8"))) throw new Error("Gmail drafts did not include multipart HTML content");
+    if(capturedGmailDrafts.some(d=>!d.parts.some(p=>p.toLowerCase().includes("following up")))) throw new Error("Gmail drafts did not use the selected follow-up template");
+    if(capturedGmailDrafts.some(d=>!d.parts.some(p=>p.includes("View my portfolio")))) throw new Error("Gmail drafts did not include the HTML email design");
     if(context.pages().some(p=>p.url().startsWith("https://mail.google.com/mail/"))) throw new Error("Gmail draft creation unexpectedly opened compose tabs");
 
     await page.locator(".status-select").first().selectOption("Interested");
