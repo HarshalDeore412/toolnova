@@ -18,3 +18,10 @@
 .lead-select-row input:disabled{cursor:not-allowed}
 #prepare-selected-email:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.crm-template-settings>summary{align-items:flex-start;flex-direction:column;gap:5px}.crm-template-settings>summary span{text-align:left;margin:0}.crm-template-settings>summary:after{margin-top:4px}.crm-bulk-toolbar{align-items:stretch}.crm-bulk-toolbar button{width:100%}}
+
+.gmail-connect-panel{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}
+.gmail-connect-panel h3{margin:0 0 7px;font-size:16px;color:var(--ink)}
+.gmail-connect-panel .field{max-width:680px}
+.gmail-connect-panel input{width:100%;display:block;margin-top:6px;padding:10px 11px;border:1px solid var(--field-border);border-radius:8px;background:var(--field-bg);color:var(--ink);font:inherit;font-size:13px}
+.gmail-connect-panel code{overflow-wrap:anywhere}
+.gmail-connect-panel .is-error{color:#b42318}
