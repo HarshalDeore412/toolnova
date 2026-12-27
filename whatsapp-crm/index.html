@@ -48,7 +48,7 @@ Harshal</textarea>
     <section class="crm-panel crm-template" aria-labelledby="email-template-heading">
       <h2 id="email-template-heading">Email template</h2>
       <p class="crm-template-help">Personalization fields: <code>{{name}}</code>, <code>{{business}}</code>, <code>{{phone}}</code>, <code>{{website}}</code>.</p>
-      <label class="field">Email appearance (HTML preview only)<select id="email-design" aria-label="Choose HTML email appearance"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
+      <label class="field">Email appearance (HTML draft design)<select id="email-design" aria-label="Choose HTML email appearance"><option value="classic">Classic business</option><option value="blue">Modern blue</option><option value="minimal">Minimal</option></select></label>
       <label class="field">Email template<select id="email-template-preset" aria-label="Choose email template"><option value="website">Website introduction</option><option value="short">Short introduction</option><option value="followup">Follow-up</option><option value="custom">Custom email</option></select></label><label class="field">Email subject<input id="email-subject-template" type="text" maxlength="180" value="A website idea for {{business}}" aria-label="Email subject template"></label>
       <label class="field">Email message<textarea id="email-template" aria-label="Email message template">Hi {{name}},
 
@@ -67,7 +67,7 @@ Harshal</textarea></label>
       <p class="crm-small">The selected email template, subject and appearance are used to create a formatted HTML draft directly in Gmail. Drafts are saved for your review; ToolNova does not send them.</p>
       <section class="gmail-connect-panel" aria-labelledby="gmail-connect-heading">
         <div><p class="eyebrow">GMAIL INTEGRATION</p><h3 id="gmail-connect-heading">Connect Gmail to create formatted drafts</h3>
-        <p class="crm-small">Create a Google OAuth Web application Client ID, enable the Gmail API, and add <code>https://toolnova.click</code> as an authorized JavaScript origin. Use the Gmail compose scope. The Client ID is public; never enter a client secret here.</p></div>
+        <p class="crm-small">Google Cloud setup: create a project, enable the Gmail API, configure the OAuth consent screen, add your Google account as a test user if the app is in Testing, then create an OAuth Client ID of type Web application. Add <code>https://toolnova.click</code> as an authorized JavaScript origin. No client secret or redirect URI is needed here.</p></div>
         <label class="field">Google OAuth Client ID<input id="gmail-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="1234567890-...apps.googleusercontent.com"></label>
         <div class="crm-actions"><button class="btn-secondary" id="save-gmail-client" type="button">Save Client ID</button><button class="btn-primary" id="connect-gmail" type="button">Connect Google account</button><button class="btn-quiet" id="disconnect-gmail" type="button">Disconnect</button></div>
         <p id="gmail-connection-status" class="crm-small" role="status" aria-live="polite">Gmail is not connected. Your Client ID is stored only in this browser.</p>
