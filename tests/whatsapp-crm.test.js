@@ -16,7 +16,13 @@ assert.equal(
 assert.throws(() => core.makeWhatsAppUrl("123", "Hi"), /valid international/);
 assert.equal(core.isValidEmail("alex@example.com"), true);
 assert.equal(core.isValidEmail("not-an-email"), false);
-assert.equal(core.makeEmailUrl("alex@example.com", "Hello Alex", "Hi Alex"), "mailto:alex@example.com?subject=Hello%20Alex&body=Hi%20Alex");
+const gmailComposeUrl = new URL(core.makeEmailUrl("alex@example.com", "Hello Alex", "Hi Alex"));
+assert.equal(gmailComposeUrl.origin + gmailComposeUrl.pathname, "https://mail.google.com/mail/");
+assert.equal(gmailComposeUrl.searchParams.get("view"), "cm");
+assert.equal(gmailComposeUrl.searchParams.get("fs"), "1");
+assert.equal(gmailComposeUrl.searchParams.get("to"), "alex@example.com");
+assert.equal(gmailComposeUrl.searchParams.get("su"), "Hello Alex");
+assert.equal(gmailComposeUrl.searchParams.get("body"), "Hi Alex");
 assert.throws(() => core.makeEmailUrl("bad-address", "Hello", "Hi"), /valid email address/);
 const rows = core.parseCSV('name,notes\n"Ada","Line one, line two"\n"Sam","Said ""hello"""');
 assert.deepEqual(rows, [["name","notes"],["Ada","Line one, line two"],["Sam",'Said "hello"']]);
