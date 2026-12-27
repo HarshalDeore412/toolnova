@@ -14,6 +14,10 @@ assert.equal(
   "https://wa.me/14155550123?text=Hello%20there"
 );
 assert.throws(() => core.makeWhatsAppUrl("123", "Hi"), /valid international/);
+assert.equal(core.isValidEmail("alex@example.com"), true);
+assert.equal(core.isValidEmail("not-an-email"), false);
+assert.equal(core.makeEmailUrl("alex@example.com", "Hello Alex", "Hi Alex"), "mailto:alex@example.com?subject=Hello%20Alex&body=Hi%20Alex");
+assert.throws(() => core.makeEmailUrl("bad-address", "Hello", "Hi"), /valid email address/);
 const rows = core.parseCSV('name,notes\n"Ada","Line one, line two"\n"Sam","Said ""hello"""');
 assert.deepEqual(rows, [["name","notes"],["Ada","Line one, line two"],["Sam",'Said "hello"']]);
 assert.throws(() => core.parseCSV('name,notes\nAda,"unfinished'), /unclosed quoted/);
