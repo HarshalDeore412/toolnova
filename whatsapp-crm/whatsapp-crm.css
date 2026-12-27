@@ -39,3 +39,5 @@
 .crm-page-buttons button{min-height:34px;padding:7px 10px}
 .crm-page-buttons button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:560px){.crm-pagination{align-items:stretch;flex-direction:column}.crm-page-buttons{justify-content:space-between}.crm-page-buttons button{flex:1 1 auto}}
+
+.delete-lead.is-confirming,.btn-danger.is-confirming{border-color:#b42318!important;background:#fff1f0!important;color:#b42318!important}
