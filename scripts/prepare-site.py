@@ -374,9 +374,9 @@ for path in html_files:
 
     markup = path.read_text(encoding="utf-8")
     noindex = False
-    for meta_tag in re.findall(r"<meta\\b[^>]*>", markup, re.I):
-        name_match = re.search(r"""\\bname=["']([^"']+)["']""", meta_tag, re.I)
-        content_match = re.search(r"""\\bcontent=["']([^"']*)["']""", meta_tag, re.I)
+    for meta_tag in re.findall(r"<meta\b[^>]*>", markup, re.I):
+        name_match = re.search(r"""\bname=["']([^"']+)["']""", meta_tag, re.I)
+        content_match = re.search(r"""\bcontent=["']([^"']*)["']""", meta_tag, re.I)
         if name_match and content_match and name_match.group(1).lower() in ("robots", "googlebot"):
             directives = {item.strip().lower() for item in content_match.group(1).split(",")}
             if "noindex" in directives:
@@ -386,7 +386,7 @@ for path in html_files:
         continue
 
     loc = page_url(path)
-    canonicals = re.findall(r"""<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']""", markup, re.I)
+    canonicals = re.findall(r"""<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']""", markup, re.I)
     if canonicals != [loc]:
         raise SystemExit(
             f"Sitemap build failed: {path.relative_to(ROOT)} must have exactly one self-canonical {loc}; found {canonicals}"
@@ -405,7 +405,7 @@ for url in sorted(sitemap_urls):
     entry = ET.SubElement(urlset, "url")
     ET.SubElement(entry, "loc").text = url
 ET.indent(urlset, space="  ")
-sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + ET.tostring(urlset, encoding="unicode") + "\\n"
+sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(urlset, encoding="unicode") + "\n"
 (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
 css_path = ROOT / "assets/css/style.css"
