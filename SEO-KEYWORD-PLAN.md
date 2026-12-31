@@ -240,3 +240,12 @@ Competitor review: iXam, SwipeAtelier and WAZA TOOLS currently describe text/log
 | /blog/how-to-validate-yaml-before-converting-to-json/ | how to validate YAML before converting to JSON | Practical developer how-to: identify indentation, quoting and type pitfalls, parse YAML, inspect JSON output, and distinguish syntax validity from schema validation | /developer-tools/yaml-to-json/ |
 
 Competitor review: WebToolSpark, FormatDesk, LearnVist and OpenVibe offer YAML validation and conversion flows, often with richer line/column feedback or schema/tree inspection. ToolNova's article focuses on a careful, accurate workflow using its existing converter and makes the limitation explicit: successful parsing is not schema or deployment validation. This is an intent-led topic, not a measured search-volume or ranking-difficulty claim. Reassess query demand using Search Console after indexing. Competitor review checked 28 December 2026.
+
+
+## New informational article target — 31 December 2026
+
+| Article URL | Primary long-tail query | Search intent | Related ToolNova tool |
+|---|---|---|---|
+| /blog/how-to-compress-jpg-without-resizing/ | how to compress JPG without resizing | Practical image how-to: lower JPG file size while retaining pixel width and height, choose quality based on visible artefacts, and check exact upload constraints | /image-tools/image-compressor/ |
+
+Competitor review checked 31 December 2026: Pressmaster describes re-encoding without changing pixel dimensions; ThousandTools and PixelResize add target-KB and resizing controls; ToolNova's current compressor is simpler and does not provide target-KB or resize controls. The article therefore focuses on the exact supported workflow: select JPG output, adjust quality, process at the source image's natural dimensions and inspect the actual file size. It explicitly notes that PNG output is lossless and that the quality slider is not a PNG compression control. This is an intent-led topic, not a measured search-volume or ranking-difficulty claim. Reassess with Search Console after indexing.
