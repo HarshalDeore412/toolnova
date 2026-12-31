@@ -49,9 +49,9 @@ async function main(){
     response=await page.goto(base+"/blog/category/calculators/",{waitUntil:"networkidle"});
     check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
-    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===12);
+    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===13);
     response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
-    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===8,"Expected eight developer guides");
+    check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===7,"Expected seven developer guides");
     response=await page.goto(base+"/blog/how-to-schedule-cron-job-every-15-minutes/",{waitUntil:"networkidle"});
     check("Cron guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Schedule a Cron Job Every 15 Minutes");
     check("Cron guide links to the correct builder",await page.locator(".blog-tool-cta a").getAttribute("href")==="/developer-tools/cron-expression-builder/");
