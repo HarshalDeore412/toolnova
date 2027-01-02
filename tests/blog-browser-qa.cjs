@@ -23,7 +23,7 @@ async function main(){
     const pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
     let response=await page.goto(base+"/blog/",{waitUntil:"networkidle"});
     check("Blog index route loads",!!response&&response.status()===200);
-    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===42,"Expected 42 published guides");
+    check("Blog index renders article cards",await page.locator("#blog-grid .blog-card").count()===43,"Expected 43 published guides");
     check("Blog search control exists",await page.locator("#blog-search").isVisible());
     await page.locator("#blog-search").fill("GST");
     check("Blog search filters results",await page.locator("#blog-grid .blog-card:visible").count()===1);
@@ -35,7 +35,7 @@ async function main(){
     check("PDF category filter works",await page.locator("#blog-grid .blog-card:visible").count()===8);
     check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
     await page.locator('[data-filter="all"]').click();
-    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===42);
+    check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===43);
     await page.locator('#blog-grid .blog-card h2 a').first().click();
     await page.waitForLoadState("domcontentloaded");
     check("Article links open a full guide",page.url().includes("/blog/")&&!page.url().endsWith("/blog/")&&await page.locator(".blog-article h1").isVisible());
@@ -49,7 +49,7 @@ async function main(){
     response=await page.goto(base+"/blog/category/calculators/",{waitUntil:"networkidle"});
     check("Calculator archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/images/",{waitUntil:"networkidle"});
-    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===12);
+    check("Image archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===13);
     response=await page.goto(base+"/blog/category/developer/",{waitUntil:"networkidle"});
     check("Developer archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===7,"Expected seven developer guides");
     response=await page.goto(base+"/blog/how-to-schedule-cron-job-every-15-minutes/",{waitUntil:"networkidle"});
@@ -68,6 +68,10 @@ async function main(){
     check("YAML validation guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Validate YAML Before Converting It to JSON");
     check("YAML guide links to the correct converter",await page.locator(".blog-tool-cta a").getAttribute("href")==="/developer-tools/yaml-to-json/");
     check("YAML guide illustration loads",await page.locator(".blog-featured-image img").evaluate(img=>img.complete&&img.naturalWidth>0));
+    response=await page.goto(base+"/blog/how-to-compress-jpg-without-resizing/",{waitUntil:"networkidle"});
+    check("JPG compression guide route loads",!!response&&response.status()===200&&await page.locator(".blog-article h1").innerText()==="How to Compress a JPG Without Changing Its Dimensions");
+    check("JPG compression guide links to the correct tool",await page.locator(".blog-tool-cta a").getAttribute("href")==="/image-tools/image-compressor/");
+    check("JPG compression guide illustration loads",await page.locator(".blog-featured-image img").evaluate(img=>img.complete&&img.naturalWidth>0));
     response=await page.goto(base+"/blog/category/text/",{waitUntil:"networkidle"});
     check("Text archive route loads",!!response&&response.status()===200&&await page.locator(".blog-grid .blog-card").count()===5);
     response=await page.goto(base+"/blog/category/everyday/",{waitUntil:"networkidle"});
