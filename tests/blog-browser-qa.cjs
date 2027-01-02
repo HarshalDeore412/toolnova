@@ -36,6 +36,25 @@ async function main(){
     check("PDF filter hides non-PDF cards",await page.locator("#blog-grid .blog-card:visible").evaluateAll(cards=>cards.every(c=>c.dataset.category==="pdf")));
     await page.locator('[data-filter="all"]').click();
     check("All guides filter restores full list",await page.locator("#blog-grid .blog-card:visible").count()===42);
+    const articlePaths=await page.locator("#blog-grid .blog-card h2 a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
+    const articleIssues=[];
+    for(const articlePath of articlePaths){
+      const articleResponse=await page.goto(base+articlePath,{waitUntil:"domcontentloaded"});
+      const audit=await page.evaluate(()=>({
+        title:!!document.querySelector(".blog-article h1")?.textContent.trim(),
+        imageAlt:!!document.querySelector(".blog-featured-image img")?.getAttribute("alt")?.trim(),
+        creditLinks:[...document.querySelectorAll(".blog-featured-image figcaption a")].map(a=>a.href),
+        sections:document.querySelectorAll(".blog-article > section").length,
+        faqs:document.querySelectorAll(".blog-article .faq").length,
+        toolLink:document.querySelector(".blog-tool-cta a")?.getAttribute("href")||""
+      }));
+      if(!articleResponse||articleResponse.status()!==200) articleIssues.push(articlePath+": HTTP response");
+      if(!audit.title||!audit.imageAlt) articleIssues.push(articlePath+": missing title or descriptive image alt");
+      if(audit.creditLinks.length<2||audit.creditLinks.some(url=>!url.startsWith("https://"))) articleIssues.push(articlePath+": missing image source or licence link");
+      if(audit.sections<3||audit.faqs<3) articleIssues.push(articlePath+": incomplete article sections or FAQs");
+      if(!audit.toolLink.startsWith("/")) articleIssues.push(articlePath+": missing internal tool CTA");
+    }
+    check("All 42 articles pass structure, image-credit and tool-link audit",articlePaths.length===42&&articleIssues.length===0,articleIssues.slice(0,8).join("; ")||"42 article pages checked");
     await page.locator('#blog-grid .blog-card h2 a').first().click();
     await page.waitForLoadState("domcontentloaded");
     check("Article links open a full guide",page.url().includes("/blog/")&&!page.url().endsWith("/blog/")&&await page.locator(".blog-article h1").isVisible());
