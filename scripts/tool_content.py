@@ -675,11 +675,19 @@ FAQS = {
     "qr-code-generator": [
         [
             "Can I create a QR code for plain text as well as a website link?",
-            "Yes. Enter plain text, a message or a URL in the input field. A phone camera can display text directly or offer to open a decoded link."
+            "Yes. Enter text or a URL. A phone camera can display decoded text directly or offer to open a decoded web address; the QR code stores the content you enter and does not host or shorten a destination."
+        ],
+        [
+            "What does the error-correction setting change?",
+            "It controls how much damage or obstruction a QR code may tolerate. Higher correction can make the code denser, so it may need more space; test the finished image at its intended size."
+        ],
+        [
+            "Does the QR generator send my text or URL to a remote QR service?",
+            "No. The QR code is generated in your browser using a library served from ToolNova's own static site. The entered content is not sent to a QR-generation service. Scan the exported image with a separate device before sharing or printing."
         ],
         [
             "How can I check that a QR code works before printing it?",
-            "Scan the preview or downloaded image with a separate phone camera and verify the exact decoded content and destination before sharing or printing."
+            "Scan the preview or downloaded PNG with a separate phone camera and verify the exact decoded content and destination. Test it at the final display or print size and keep adequate contrast and a clear margin."
         ]
     ],
     "password-generator": [
