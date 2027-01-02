@@ -14,13 +14,13 @@ CATEGORIES = {
     "text": ("Text Guides", "Practical ways to count, clean, compare and prepare text for writing and web publishing."),
     "everyday": ("Everyday Guides", "Step-by-step help for common QR code, password, unit and time-zone tasks.")
 }
-# Curated Unsplash photos. Each source page is linked in the article caption.
+# Category fallback photos. Use individual photographer credits only when the exact photo page is known.
 BLOG_IMAGES = {
     "pdf": {"src": "https://images.unsplash.com/photo-1583521214690-73421a1829a9?auto=format&fit=crop&w=1200&q=80", "alt": "Paper documents and file folders arranged in an office", "photographer": "Wesley Tingey", "page": "https://unsplash.com/photos/stacks-of-paper-documents-and-file-folders-snNHKZ-mGfE"},
     "calculators": {"src": "https://images.unsplash.com/photo-1767423802472-f5fd07dfdb10?auto=format&fit=crop&w=1200&q=80", "alt": "Financial paperwork and money arranged on a desk", "photographer": "Jakub Żerdzicki", "page": "https://unsplash.com/photos/money-and-documents-on-a-desk-kA5YVMRfDxc"},
     "images": {"src": "https://images.unsplash.com/photo-1679312995862-b6a43db982d6?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop and camera in a digital photography workspace", "photographer": "Kawê Rodrigues", "page": "https://unsplash.com/photos/a-person-sitting-at-a-desk-with-a-laptop-and-a-camera-d_XiPToXk3E"},
-    "developer": {"src": "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop displaying a code editor in a developer workspace", "photographer": "Unsplash contributor", "page": "https://unsplash.com/s/photos/laptop-code"},
-    "text": {"src": "https://images.unsplash.com/photo-1743796055651-41c743ff2465?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop and notebook used for writing and editing", "photographer": "Unsplash contributor", "page": "https://unsplash.com/s/photos/writing-notebook-laptop"},
+    "developer": {"src": "https://images.unsplash.com/photo-1555066931-bf19f8fd1085?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop displaying a code editor in a developer workspace", "photographer": "Unsplash image", "credit_label": "Image source:", "page": "https://images.unsplash.com/photo-1555066931-bf19f8fd1085"},
+    "text": {"src": "https://images.unsplash.com/photo-1743796055651-41c743ff2465?auto=format&fit=crop&w=1200&q=80", "alt": "Laptop and notebook used for writing and editing", "photographer": "Unsplash image", "credit_label": "Image source:", "page": "https://images.unsplash.com/photo-1743796055651-41c743ff2465"},
     "everyday": {"src": "https://images.unsplash.com/photo-1682072155213-856c2ab9d629?auto=format&fit=crop&w=1200&q=80", "alt": "Smartphone scanning a QR code", "photographer": "Marielle Ursua", "page": "https://unsplash.com/photos/a-person-holding-a-smart-phone-in-their-hand-wRrhYoqYIvM"}
 }
 
