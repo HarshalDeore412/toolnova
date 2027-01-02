@@ -446,6 +446,13 @@ def validate_posts():
             raise SystemExit(f"Blog build failed: {slug} links to a missing tool page")
         if not image_markup(post):
             raise SystemExit(f"Blog build failed: {slug} has no usable featured image markup")
+        photo = post.get("image", BLOG_IMAGES[post["category"]])
+        credit_page = photo.get("page", "")
+        photographer = photo.get("photographer", "").strip()
+        if not credit_page.startswith("https://"):
+            raise SystemExit(f"Blog build failed: {slug} image credit must link to an HTTPS source page")
+        if "/s/photos/" in credit_page or photographer.casefold() == "unsplash contributor":
+            raise SystemExit(f"Blog build failed: {slug} image credit must identify the actual image, not a generic search page or contributor label")
 
 
 def main():
