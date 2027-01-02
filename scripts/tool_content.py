@@ -1080,9 +1080,17 @@ if set(HOW_TO) != set(DETAILS):
     missing = sorted(set(DETAILS) - set(HOW_TO))
     extra = sorted(set(HOW_TO) - set(DETAILS))
     raise RuntimeError(f"Tool guide coverage mismatch: missing={missing}, extra={extra}")
+if set(FAQS) != set(DETAILS):
+    missing = sorted(set(DETAILS) - set(FAQS))
+    extra = sorted(set(FAQS) - set(DETAILS))
+    raise RuntimeError(f"Tool FAQ coverage mismatch: missing={missing}, extra={extra}")
 for _slug, _steps in HOW_TO.items():
     if len(_steps) < 3 or len(set(_steps)) != len(_steps):
         raise RuntimeError(f"Tool guide for {_slug} must contain at least three distinct steps")
+for _slug, _faqs in FAQS.items():
+    _questions = [question.strip().casefold() for question, _answer in _faqs]
+    if len(_faqs) < 2 or len(set(_questions)) != len(_questions):
+        raise RuntimeError(f"Tool FAQ for {_slug} must contain at least two distinct questions")
 
 def quick_intro_block(path, source):
     """Return a concise, tool-specific explanation placed before the interactive UI."""
