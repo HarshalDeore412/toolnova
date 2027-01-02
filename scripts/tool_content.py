@@ -63,7 +63,7 @@ DETAILS = {
 "regex-tester": ("Test a regular expression against sample text and inspect which portions match.", "The expression \\bcat\\b matches the standalone word “cat” but not “cat” inside “catalogue”.", "Regex syntax and flags vary between engines. Test edge cases and performance in the same runtime as your application."),
 "yaml-to-json": ("Convert YAML configuration text into JSON for systems that expect JSON.", "A YAML mapping with name: ToolNova and enabled: true becomes a JSON object with string and boolean values.", "Indentation is significant in YAML. Review strings, dates, anchors, aliases and scalar types against the target application's parser."),
 "qr-code-generator": ("Create a downloadable QR code image from text or a URL. The code stores the exact content entered; it does not host or shorten the destination.", "Enter https://example.com, generate the code and scan it with a phone to confirm it opens the intended page.", "A QR code may be difficult to scan if too small, low contrast or damaged. Test the PNG at its final display or print size."),
-"password-generator": ("Create a random password using the browser's cryptographic random-number generator, with controls for length and character groups.", "A 20-character password using lowercase, uppercase, digits and symbols has a much larger search space than a short dictionary word.", "Generate a unique password for every account and store it in a trusted password manager. Do not reuse or expose generated credentials."),
+"password-generator": ("Create a random password using the browser's cryptographic random-number generator, with controls for length and character groups. The generator includes at least one character from every selected group.", "A 20-character password using lowercase, uppercase, digits and symbols includes all four selected groups; the generator requires the length to be at least the number of selected groups.", "Generate a unique password for every account and store it in a trusted password manager. Do not reuse or expose generated credentials; a password's strength also depends on length and the size of its selected character set."),
 "unit-converter": ("Convert values between supported length, weight, volume, area and speed units, as well as Celsius, Fahrenheit and Kelvin.", "1 kilometre converts to 1,000 metres; 0°C converts to 32°F.", "Choose units from the same physical category. Results do not account for measurement uncertainty or context-specific definitions."),
 "time-zone-converter": ("Convert a selected date and time between supported time zones using the browser's internationalization time-zone data.", "A meeting at 10:00 in Asia/Kolkata can be converted to the corresponding local time in Europe/London for the selected date.", "Offsets can change with daylight-saving rules. Some local times are ambiguous or skipped when clocks change; confirm critical meetings."),
 "countdown-timer": ("Run a browser-based countdown using hours, minutes and seconds, with start, pause and reset controls.", "Set 0 hours, 25 minutes and 0 seconds to time a focused work session.", "Keep the tab open while the timer runs and prevent the device from being suspended. It is not a safety-critical alarm.")
@@ -698,6 +698,10 @@ FAQS = {
         [
             "Does ToolNova save the password it generates?",
             "The generator creates the password in your browser and does not send it to ToolNova's servers. Copy it directly into a reputable password manager and avoid sharing it."
+        ],
+        [
+            "Why must the password length be at least the number of selected character groups?",
+            "The generator includes at least one character from each selected group. For example, if lowercase, uppercase, numbers and symbols are all selected, choose a length of at least four. The remaining characters are selected from the combined groups."
         ]
     ],
     "unit-converter": [
