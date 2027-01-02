@@ -19,9 +19,22 @@ if(category==="temperature"){const c=from==="C"?n:from==="F"?(n-32)*5/9:n-273.15
 if(!units[category]||!units[category][from]||!units[category][to])throw Error("Choose valid units.");
 return n*units[category][from]/units[category][to];
 }
+function randomIndex(max){
+if(!globalThis.crypto||typeof globalThis.crypto.getRandomValues!=="function")throw Error("A secure browser random-number generator is not available.");
+const range=0x100000000,limit=Math.floor(range/max)*max,buffer=new Uint32Array(1);
+do{globalThis.crypto.getRandomValues(buffer);}while(buffer[0]>=limit);
+return buffer[0]%max;
+}
 function generatePassword(length,options){
-const sets=[];if(options.lower)sets.push("abcdefghijklmnopqrstuvwxyz");if(options.upper)sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");if(options.numbers)sets.push("0123456789");if(options.symbols)sets.push("!@#$%^&*()-_=+[]{};:,.?");if(!sets.length)throw Error("Select at least one character type.");
-const all=sets.join("");const size=Math.max(1,Math.min(128,Math.floor(Number(length)||16)));const bytes=new Uint32Array(size+sets.length*2);crypto.getRandomValues(bytes);const chars=sets.map(s=>s[bytes[sets.indexOf(s)]%s.length]);for(let i=sets.length;i<size;i++)chars.push(all[bytes[i]%all.length]);for(let i=chars.length-1;i>0;i--){const j=bytes[i+sets.length]% (i+1);const t=chars[i];chars[i]=chars[j];chars[j]=t;}return chars.slice(0,size).join("");
+options=options||{};
+const sets=[];if(options.lower)sets.push("abcdefghijklmnopqrstuvwxyz");if(options.upper)sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");if(options.numbers)sets.push("0123456789");if(options.symbols)sets.push("!@#$%^&*()-_=+[]{};:,.?");
+if(!sets.length)throw Error("Select at least one character type.");
+const numericLength=Number(length);const size=Math.max(1,Math.min(128,Math.floor(Number.isFinite(numericLength)&&numericLength>0?numericLength:16)));
+if(size<sets.length)throw Error("Choose a length of at least "+sets.length+" to include every selected character type.");
+const all=sets.join("");const chars=sets.map(set=>set[randomIndex(set.length)]);
+while(chars.length<size)chars.push(all[randomIndex(all.length)]);
+for(let i=chars.length-1;i>0;i--){const j=randomIndex(i+1);const t=chars[i];chars[i]=chars[j];chars[j]=t;}
+return chars.join("");
 }
 function formatTime(ms){const total=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":");}
 const api={tools,convertUnit,generatePassword,formatTime,units};if(typeof globalThis!=="undefined")globalThis.ToolNovaEveryday=api;if(typeof document==="undefined")return;
@@ -40,7 +53,7 @@ qrText.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();gen
 document.getElementById("qr-size").addEventListener("change",()=>{if(qrText.value.trim())generateQr()});
 document.getElementById("qr-level").addEventListener("change",()=>{if(qrText.value.trim())generateQr()});
 document.getElementById("qr-download").onclick=function(){if(!qrCanvas.width){qrStatus.textContent="Generate a QR code first.";return}const a=document.createElement("a");a.href=qrCanvas.toDataURL("image/png");a.download="toolnova-qr-code.png";a.click()};
-loadQr().then(()=>{qrReady=true;qrStatus.textContent="QR generator ready. Enter text or a URL."}).catch(e=>{qrStatus.textContent=e.message});
+loadQr().then(()=>{qrStatus.textContent="QR generator ready. Enter text or a URL."}).catch(e=>{qrStatus.textContent=e.message});
 }
 if(cfg.mode==="password"){
 mount.innerHTML='<section class="tool-panel">'+field("Password length","pw-length",'type="number" min="1" max="128" value="20"')+'<div style="display:grid;gap:10px;margin:15px 0"><label><input id="pw-lower" type="checkbox" checked> Lowercase letters</label><label><input id="pw-upper" type="checkbox" checked> Uppercase letters</label><label><input id="pw-numbers" type="checkbox" checked> Numbers</label><label><input id="pw-symbols" type="checkbox" checked> Symbols</label></div>'+button("pw-generate","Generate password")+'<p id="every-status" class="helper" role="status"></p>'+field("Generated password","pw-output",'type="text" readonly')+button("pw-copy","Copy password")+'</section>';
