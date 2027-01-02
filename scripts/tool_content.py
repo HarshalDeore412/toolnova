@@ -5,7 +5,7 @@ import re
 DETAILS = {
 "age-calculator": ("Find completed age from a birth date using calendar years, months and days rather than dividing elapsed days by 365.", "A birth date of 15 March 2000 is compared with the current date; the result shows completed years plus remaining months and days.", "The result changes at calendar boundaries. It is not legal proof of age; official applications may require a date-of-birth document."),
 "percentage-calculator": ("Calculate a percentage amount using base value × percentage ÷ 100.", "15% of 800 is 800 × 15 ÷ 100 = 120.", "This calculates a percentage of a number, not percentage increase or decrease. Confirm that the starting value is the correct base."),
-"bmi-calculator": ("Estimate body mass index from height in centimetres and weight in kilograms. BMI is weight in kilograms divided by height in metres squared.", "At 70 kg and 175 cm, BMI = 70 ÷ (1.75 × 1.75), or about 22.9.", "BMI is a screening measure, not a diagnosis. It does not directly measure body fat or account for every individual factor; discuss health concerns with a qualified clinician."),
+"bmi-calculator": ("Estimate body mass index (BMI) from height in centimetres and weight in kilograms. The calculator converts centimetres to metres and divides weight by height squared: BMI = kg ÷ m².", "For 70 kg and 175 cm, height is 1.75 m and BMI = 70 ÷ (1.75 × 1.75) = 22.9. The page displays the result to one decimal place.", "The displayed labels use fixed adult screening bands: below 18.5, 18.5–24.9, 25–29.9 and 30 or above. These are not a diagnosis and may not suit children, teenagers, pregnancy, athletes or every population. BMI does not directly measure body fat; discuss health concerns with a qualified clinician."),
 "discount-calculator": ("Calculate the saving and sale price after applying a percentage discount to an original price.", "A ₹2,000 item with a 15% discount saves ₹300, leaving a sale price of ₹1,700.", "Delivery charges, taxes and extra offers are excluded unless already included in the entered price."),
 "gst-calculator": ("Estimate GST in exclusive mode (add tax to the base price) or inclusive mode (extract tax contained in the entered total).", "For ₹1,000 before tax at 18%, GST is ₹180 and the total is ₹1,180. If ₹1,180 is tax-inclusive, its GST portion is ₹180.", "Choose the correct inclusive or exclusive mode and applicable rate. This is arithmetic, not tax advice; confirm classification and current rates with official guidance."),
 "loan-emi-calculator": ("Estimate a fixed monthly instalment for a reducing-balance loan from principal, annual interest rate and tenure in years.", "A ₹5,00,000 loan at 10% annual interest for 5 years produces an estimated EMI of about ₹10,624.", "The estimate assumes a constant rate and regular monthly payments. Fees, insurance, floating-rate changes and lender rounding are not included."),
@@ -13,7 +13,7 @@ DETAILS = {
 "compound-interest-calculator": ("Estimate growth when interest is added to the balance at a selected frequency: yearly, half-yearly, quarterly or monthly.", "₹10,000 at 8% for 2 years compounded annually becomes ₹11,664; other frequencies produce different totals.", "Assumes a constant rate and regular compounding. Tax, fees, deposits, withdrawals and changing returns are not modelled."),
 "date-difference-calculator": ("Count elapsed calendar days between two selected dates. The result is an absolute difference, regardless of which date comes first.", "From 1 January 2026 to 11 January 2026 is a difference of 10 days.", "This is elapsed days and does not add one for an inclusive count. For contracts, leave or deadlines, confirm whether both endpoint dates count."),
 "salary-calculator": ("Estimate monthly take-home pay by subtracting employee PF, TDS or tax, and other deductions from monthly gross salary.", "If gross pay is ₹30,000 and deductions are ₹1,800 PF, ₹500 tax and ₹700 other, estimated take-home is ₹27,000.", "This is a simplified estimate, not a payroll or income-tax computation. Allowances, employer contributions and statutory rules can change payslip amounts."),
-"word-counter": ("Count words, characters, characters excluding whitespace, sentence-ending punctuation, paragraphs and approximate reading time.", "A 600-word draft gives an estimated reading time of 3 minutes at the tool's 200-words-per-minute assumption.", "Counting rules vary between editors, especially for hyphenated terms, abbreviations and languages without spaces. Reading time is an estimate."),
+"word-counter": ("Count words, characters, characters excluding whitespace, sentence-ending punctuation, paragraphs and approximate reading time. The counter updates as you type or paste text.", "A 600-word draft gives an estimated reading time of 3 minutes because the page rounds up using its 200-words-per-minute estimate.", "Words are separated by whitespace; sentence totals count runs of . ! or ? when followed by whitespace or the end of the text. Paragraphs are separated by blank lines. Character totals use JavaScript UTF-16 code units, so emoji may count as more than one. Other editors can use different rules."),
 "character-counter": ("Measure total characters, characters excluding whitespace, words and line count. Useful when a platform or form enforces a text limit.", "“Tool Nova” contains 9 characters including its space and 8 characters without whitespace.", "The count follows JavaScript string length; some emoji and combined Unicode symbols may count as multiple code units. Compare with the destination platform for strict limits."),
 "case-converter": ("Change letter casing using uppercase, lowercase, title case, sentence case or alternating case.", "“welcome to toolnova” becomes “WELCOME TO TOOLNOVA” in uppercase mode.", "Casing rules are language-sensitive. Review names, acronyms, product codes and special capitalization before publishing."),
 "remove-extra-spaces": ("Normalize repeated spaces and tabs, trim whitespace on each line, and optionally remove blank lines.", "“Hello     world” is reduced to “Hello world”; the blank-line option controls whether empty lines remain.", "This changes whitespace, not punctuation or spelling. Preserve source text when line breaks or indentation carry meaning in code."),
@@ -39,7 +39,7 @@ DETAILS = {
 "favicon-generator": ("Create a downloadable icon pack from an image, including common PNG dimensions, an app icon, web manifest and HTML link snippet.", "A square brand mark can be exported in 16, 32, 48, 180, 192 and 512 pixel PNG sizes.", "The source is cropped to fit square icons. Check legibility at 16 × 16 pixels and adjust HTML paths to match your upload location."),
 "passport-photo-maker": ("Crop a portrait into a common print-size preset and export a JPEG at 300 DPI. Position, zoom and background controls help prepare a draft.", "The India preset produces a 35 × 45 mm image at 300 DPI, approximately 413 × 531 pixels.", "Rules differ by passport office, visa type and application. This tool does not verify face size, expression or official acceptance; check the authority's current specifications."),
 "image-to-pdf": ("Place selected images into a multi-page PDF. Each image becomes a separate page, with A4, Letter or image-sized page options and margins.", "Selecting three scanned receipts creates a three-page PDF in the order files are selected.", "The workflow embeds JPEG image data, so pages are image-based rather than searchable text. Large photos can create large PDFs."),
-"pdf-merger": ("Combine multiple PDF documents into one file. Select source documents in the intended sequence and download the merged result.", "Choose a cover sheet, signed form and supporting pages in that order to create one application PDF.", "Check page order, page count and orientation. Password-protected or damaged PDFs may not load; preserve originals."),
+"pdf-merger": ("Combine two or more PDF documents into a single PDF. Select the source files in the order you want their pages to appear; the tool previews pages before merging.", "If you select a cover sheet, a signed form and then supporting evidence, the merged file places the cover first, the form second and the evidence after it.", "The merger combines existing PDF pages; it does not run OCR or make scanned text searchable. Encrypted, damaged or unusually complex files may fail to load. Check page order, orientation, page count, forms and annotations in the downloaded file, and keep the originals."),
 "pdf-compressor": ("Reduce PDF size by rendering pages and rebuilding them as images at the tool's output settings.", "A scanned handout may become smaller after its pages are re-encoded as images.", "This image-based approach can remove selectable text, links, forms, annotations, vector detail and accessibility structure. Keep the original and compare readability."),
 "pdf-splitter": ("Divide a PDF into smaller documents using page intervals or the page selection controls offered by the tool.", "A 30-page document split into groups of 10 pages produces three smaller PDFs.", "Confirm whether ranges are inclusive and inspect the first and last page of each output. Encrypted or malformed PDFs may not be supported."),
 "pdf-extractor": ("Save selected pages from a PDF into a separate document when only a few pages need to be shared or reviewed.", "Extract pages 2, 5 and 8 from a longer report to create a short reference PDF.", "Extraction copies pages; it does not redact the original. Check page numbers and use a proper redaction workflow for confidential data."),
@@ -92,12 +92,16 @@ FAQS = {
     ],
     "bmi-calculator": [
         [
-            "Which units should I enter?",
-            "Enter height in centimetres and weight in kilograms. The calculator converts height to metres before dividing weight by height squared."
+            "Which units and formula does the calculator use?",
+            "Enter height in centimetres and weight in kilograms. The page converts centimetres to metres and calculates weight in kilograms divided by height in metres squared."
+        ],
+        [
+            "What do the result labels mean?",
+            "The page uses common adult screening bands: below 18.5, 18.5–24.9, 25–29.9 and 30 or above. These labels are not a diagnosis and should not be applied to children or teenagers."
         ],
         [
             "Does a BMI result diagnose a health condition?",
-            "No. BMI is a screening measure and does not directly measure body fat or account for every individual factor. Discuss health concerns with a qualified clinician."
+            "No. BMI is a screening measure, does not directly measure body fat and may not reflect every individual's circumstances. Discuss health concerns with a qualified clinician."
         ]
     ],
     "discount-calculator": [
@@ -172,12 +176,16 @@ FAQS = {
     ],
     "word-counter": [
         [
-            "How is reading time estimated?",
-            "The tool uses an approximate reading speed of 200 words per minute. Actual reading time depends on language, subject complexity and the reader."
+            "Does the counter update while I type?",
+            "Yes. The word and character results update as text is entered or pasted; there is no need to submit the form for those live counts."
+        ],
+        [
+            "How does this page count words and paragraphs?",
+            "Words are separated by one or more whitespace characters. Paragraphs are counted by splitting non-empty text at blank lines. Sentence punctuation is counted when a run of periods, exclamation marks or question marks is followed by whitespace or the end of the text."
         ],
         [
             "Will this count match Microsoft Word or Google Docs exactly?",
-            "Not always. Editors can use different rules for hyphenated words, punctuation, abbreviations and languages. Use the destination editor's count when an exact limit applies."
+            "Not always. Hyphenated terms, abbreviations, languages without spaces and Unicode symbols can be handled differently. Use the destination editor's count when an exact limit applies."
         ]
     ],
     "character-counter": [
@@ -432,12 +440,16 @@ FAQS = {
     ],
     "pdf-merger": [
         [
+            "How do I control the order of pages in the merged PDF?",
+            "Select the source PDF files in the intended order. Check the live page previews before merging, then open the downloaded PDF to verify the final sequence."
+        ],
+        [
             "Can I merge more than two PDFs?",
-            "Yes. Select multiple PDF files and arrange them in the sequence you want before starting the merge."
+            "Yes. Select multiple PDF files in the file picker. The selected documents are combined in the order shown by the selection and preview."
         ],
         [
             "Will merging turn scanned pages into searchable text?",
-            "No. Merging generally combines existing pages; scanned pages remain image-based. Use OCR if searchable text is required."
+            "No. Merging combines existing pages; it does not perform OCR. Scanned pages remain image-based, so use a separate OCR tool if searchable text is required."
         ]
     ],
     "pdf-compressor": [
@@ -781,9 +793,9 @@ HOW_TO = {
         "Calculate to see estimated take-home pay and total deductions; this simplified result is not a statutory payroll or income-tax calculation."
     ],
     "word-counter": [
-        "Paste or type the text you want to measure into the input area.",
-        "Run the counter to view words, characters, characters without spaces, sentences, paragraphs and estimated reading time.",
-        "If a publisher or form enforces a limit, compare its own count because word and Unicode counting rules can differ."
+        "Type or paste text into the Your text box; the results update immediately as the text changes.",
+        "Read the live totals for words, characters, characters without whitespace, sentences, paragraphs and estimated reading time.",
+        "For a strict application, publication or social-platform limit, verify the final text in that destination because counting and Unicode rules can differ."
     ],
     "character-counter": [
         "Paste the text into the input area, including any spaces or line breaks you want counted.",
